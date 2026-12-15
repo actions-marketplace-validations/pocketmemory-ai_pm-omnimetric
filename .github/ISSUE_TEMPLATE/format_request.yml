@@ -1,0 +1,24 @@
+name: File format request
+description: Ask us to support a file format the checker does not read yet.
+labels: ["format"]
+body:
+  - type: input
+    id: format
+    attributes:
+      label: Format
+      description: File extension and the program that writes it.
+      placeholder: ".jt from ..."
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: What you would check
+      description: What you convert from and to, and roughly how large the files are.
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: Sample file (optional)
+      description: A link to a file we may use for testing, and its license.

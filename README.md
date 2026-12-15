@@ -1,0 +1,274 @@
+# PM OmniMetric
+
+**Did the converted model keep what mattered?**
+
+[![PyPI](https://img.shields.io/pypi/v/pm-omnimetric)](https://pypi.org/project/pm-omnimetric/)
+[![Python](https://img.shields.io/pypi/pyversions/pm-omnimetric)](https://pypi.org/project/pm-omnimetric/)
+[![install-test](https://github.com/pocketmemory-ai/pm-omnimetric/actions/workflows/install-test.yml/badge.svg)](https://github.com/pocketmemory-ai/pm-omnimetric/actions/workflows/install-test.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/LICENSE)
+[![Try it on Hugging Face](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-sm.svg)](https://huggingface.co/spaces/pocketmemory-ai/omnimetric?utm_source=github&utm_medium=readme&utm_campaign=omnimetric-launch)
+
+PM OmniMetric compares an original 3D model with its converted or optimized copy and gives you a report of what was kept, what was lost and where: shape, parts, names and structure.
+
+**No install needed to try it:** drop two files into the [browser demo on Hugging Face](https://huggingface.co/spaces/pocketmemory-ai/omnimetric?utm_source=github&utm_medium=readme&utm_campaign=omnimetric-launch) (GLB, glTF, OBJ, STL or PLY, up to 50 MB each). For your own files, install it and everything runs on your computer.
+
+```bash
+pip install pm-omnimetric
+omnimetric original.glb converted.glb --out result    # open result/report_en.html
+```
+
+Try it on the robot cell in this repository, where one M8 cap screw (13 × 33 mm) is missing out of 72 parts (the example files are in the repository, not in the pip package):
+
+```bash
+git clone https://github.com/pocketmemory-ai/pm-omnimetric && cd pm-omnimetric
+omnimetric examples/real/cell_base.glb examples/real/cell_missing_screw.glb --out demo   # verdict: fail, MISSING
+omnimetric examples/real/cell_base.glb examples/real/cell_merged_no_names.glb --out demo2   # shape score 100, still fail: part names and hierarchy lost
+```
+
+The second file has exactly the same shape, but its 72 parts were merged into one unnamed mesh. A shape-only comparison would pass it; OmniMetric fails it because the part names and hierarchy are gone.
+
+The report shows where it happened, original on the left and result on the right:
+
+![The missing M8 screw: red in the original, gone in the result](https://raw.githubusercontent.com/pocketmemory-ai/pm-omnimetric/main/docs/missing_screw_original_vs_result.png)
+
+### Why not just a distance check?
+
+- **Part by part, not one number.** A single average distance for the whole model hides a missing screw. OmniMetric measures every part against its own size, so the screw above fails the check.
+- **More than shape.** Part names, the part tree and attributes are compared too, so a model that looks right but lost its structure is caught.
+- **A verdict with the reason.** Pass, review or fail for the use you pick (viewing, simulation or rendering), with the part and the criterion that decided it.
+- **Anyone can check the report.** Each report carries a fingerprint of its inputs, settings and results, and `omnimetric-verify` confirms it was not edited. The measurement rules are open (Apache-2.0).
+
+### When to use it
+
+- You exported CAD to GLB or OpenUSD for the web, AR or a game engine, and want to know that no part went missing.
+- You made a model lighter for robot or physics simulation, and the parts and their volumes have to stay right.
+- A supplier or another team sent you a converted model, and you want a report you can attach to your reply.
+- An automated conversion runs in CI, and the build should stop when it loses parts.
+
+It does not matter which tool made the converted file: OmniMetric only needs the two files.
+
+<details><summary>First page of the report (demo/report_en.html)</summary>
+
+![PM OmniMetric report, first page](https://raw.githubusercontent.com/pocketmemory-ai/pm-omnimetric/main/docs/report_example.png)
+
+</details>
+
+## Install
+
+```bash
+pip install pm-omnimetric            # core: GLB/glTF, OBJ, STL, PLY
+pip install "pm-omnimetric[usd]"     # + OpenUSD input
+pip install "pm-omnimetric[ifc]"     # + IFC input (installs ifcopenshell, LGPL-3.0)
+pip install "pm-omnimetric[cad]"     # + STEP/IGES input
+```
+
+| Input | Install | Unit |
+|---|---|---|
+| GLB / glTF, OBJ, STL, PLY | `pm-omnimetric` | read as metres; add `--unit mm` for files made in millimetres |
+| OpenUSD | `pm-omnimetric[usd]` | taken from the file |
+| IFC | `pm-omnimetric[ifc]` | taken from the file |
+| STEP / IGES | `pm-omnimetric[cad]` | taken from the file |
+
+Python 3.10 or newer. Tested on Windows, macOS (Apple Silicon) and Ubuntu. The first install takes about 2 minutes and pulls in about 90 packages (mainly the 3D libraries open3d and vtk); in CI, cache the pip folder.
+
+On Linux, Open3D needs the system graphics libraries even on a server without a screen:
+
+```bash
+sudo apt-get install -y libegl1 libgl1 libgomp1   # Debian / Ubuntu
+```
+
+No GPU is needed. If the machine cannot draw with OpenGL, the color comparison images are skipped and the verdict and scores stay the same.
+
+### Compressed GLB (optional)
+
+To read GLB files with Draco, meshopt or normalized quantization, install the decoder once. It needs Node.js 18 or newer and uses glTF-Transform (MIT), draco3dgltf (Apache-2.0) and meshoptimizer (MIT):
+
+```bash
+npm install --prefix "$(python -c "import omnimetric, os; print(os.path.join(os.path.dirname(omnimetric.__file__), 'tools_node'))")"
+```
+
+Without it, these files stop with exit code `2` and a message that says so. To keep the decoder somewhere else, set `OMNIMETRIC_NODE_DIR` to that folder.
+
+## Quick start
+
+```bash
+omnimetric original.glb optimized.glb --out result --lang en --brief
+```
+
+`--brief` prints one summary line, plus one line per missing part, or per part whose shape changed beyond the limit, with its name and where it is (for example `missing part: cap_screw_M8_07 (right part of the model)`; up to 3, the rest are in the report), and a `unit:` line when the sizes look like millimetres read as metres. Without it, the whole result is printed as JSON (useful for tools, long for people).
+
+The `result` folder gets:
+
+| File | What it is |
+|---|---|
+| `report.json` | every number and the verdict, machine-readable |
+| `report_en.html` | the same report for people (open in a browser) |
+| `heatmap.png` | the result seen from two sides (front right, and the opposite side); red and orange = where the shape moved most |
+
+### Reading the result
+
+Exit code `0` means the check ran. The verdict is `verdict_code` in `report.json`: `pass`, `review` or `fail`.
+
+### Use in CI
+
+In a script or CI job, add `--fail-on fail` (or `--fail-on review`) and the command exits with `1` when the verdict is that bad or worse:
+
+```bash
+omnimetric original.glb optimized.glb --out result --brief --fail-on fail || exit 1
+```
+
+### More about the result
+
+`report.json` is UTF-8. On Windows, read it with `open(path, encoding="utf-8")`.
+
+The checks in this package are the same as in PM AutoTwin Studio. Studio also runs a few more checks that are not in this package, so for some models its report lists more findings and can give a stricter verdict.
+
+On the same kind of processor (x86-64, as on Windows and Linux) the same files and settings give the same report ID. On Apple Silicon (ARM) the last digits of some sampled numbers can differ, so the report ID and, in rare cases, the order of the largest-difference spots can differ too. The verdict and scores stay the same.
+
+Each flag has a `code` (for example `MISSING`, `HOLES`) and a `level_code`: `critical`, `warning` or `info`. The verdict comes from the score (`fidelity`) and the flags: a `critical` flag means `fail`, a `warning` flag means at least `review`, and `info` flags never change it. Two `info` flags you may see on a pass: `NORMALS_LOST` (the result has no vertex normals, so viewers recompute shading; shape is not affected) and `STUDIO_TOL` (on one part the largest error is above 0.5% of that part's size, the limit where PM AutoTwin Studio's quality mode stops reducing; a hint, not a failure).
+
+A file with no unit information (GLB, OBJ, STL) is read as metres. If the numbers look like millimetres, you get the `UNIT_SUSPECT` info flag; it does not change the verdict. Tell OmniMetric the unit with `--unit mm` (also `cm`, `m`, `in`); files that carry their own unit (USD, IFC, STEP) keep it. Exit code `2` means it could not measure; the reason is printed and saved in `error.json` (`msg_en` in English).
+
+Without `--brief`, the command prints the result in English: `verdict` and each flag's `level` are the English codes, and each `msg` is the same sentence as in `report_en.html`. `report.json` itself is the engine's record and is not translated: read `verdict_code`, `flags[].code` and `flags[].level_code` from it. Each flag's English sentence is in `flags[].msgs.en` (`flags[].msg` is the engine's original Korean text). If a Windows console shows encoding errors, set `PYTHONUTF8=1`.
+
+When the whole model is scaled, moved, mirrored or rotated, almost every other check fails too. Those follow-on flags get `"derived": true`; the HTML report lists the real causes first (at most three) and folds the rest. The verdict does not change.
+
+### Purpose presets
+
+| `--preset` | Use it when the result is for |
+|---|---|
+| `general` (default) | viewing, review, sharing |
+| `simulation` | physics or robot simulation (parts and volume matter more) |
+| `visual` | rendering (surface look matters more) |
+
+`--tol-mm 0.5` adds your own tolerance line to the report. `--norender` skips the 3D pictures and is faster; the report ID then differs from a run with pictures.
+
+## Examples
+
+A robot work cell with one small part removed (`examples/real/`): a UR10e arm with a Robotiq 2F-85 gripper over a work table with a drilled jig plate, dowel pins, 12 M8 cap screws, a workpiece and two toggle clamps. 72 parts, about 1.4 m wide; one M8 cap screw (13 × 33 mm) is missing in the second file; the report gives part size corner to corner, about 38 mm for this screw. The close-up picture at the top of this page was cropped from the 3D view for this README; the report itself shows the whole model with the missing part marked. Arm and gripper from MuJoCo Menagerie (BSD-3-Clause and BSD-2-Clause, see `NOTICE.md`). The files are in metres, so no `--unit` is needed:
+
+```bash
+omnimetric examples/real/cell_base.glb examples/real/cell_missing_screw.glb --out ex0   # Fail: one cap screw is missing
+omnimetric examples/real/cell_base.glb examples/real/cell_merged_no_names.glb --out ex0b   # Fail: same shape, 72 named parts merged into 1 unnamed mesh
+```
+
+Three small synthetic cases (a bracket with a block, boss, thin plate and 8 bolts, made for this test set, in millimetres, hence `--unit mm`):
+
+```bash
+omnimetric examples/00_base.glb examples/01_same.glb          --unit mm --out ex1   # Pass
+omnimetric examples/00_base.glb examples/04_holes.glb         --unit mm --out ex2   # Review: holes in the surface
+omnimetric examples/00_base.glb examples/08_missing_bolts.glb --unit mm --out ex3   # Fail: parts missing
+```
+
+The numbers in these example reports describe these example files only.
+
+## Result format
+
+The core fields of `report.json` are described as a JSON Schema in [`schema/report.schema.json`](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/schema/report.schema.json): input fingerprints, settings, measures, each failed criterion and the verdict. Other tools can write the same fields so their results can be checked the same way.
+
+## Check that a report was not changed
+
+Every report carries an ID such as `OMF-68e3b6ef-97e40467-0d94ff14`, built from fingerprints of the input files, the settings and the result numbers.
+
+```bash
+omnimetric-verify ex1/report.json                                  # numbers and settings
+omnimetric-verify ex1/report.json examples/00_base.glb examples/01_same.glb   # + the two input files
+```
+
+`ALL PASS` means the numbers were not edited after OmniMetric wrote them and, if you gave the files, that these are the files that were measured. The fingerprints are short. They catch mistakes and casual edits. They are not a cryptographic signature.
+
+## Compare several results at once
+
+```bash
+omnimetric-compare original.glb toolA.glb toolB.glb --names A,B --out compare
+```
+
+You get `compare/compare.csv` and `compare/compare.html`, sorted best first. Add `--unit mm` for files made in millimetres, the same as for a single check.
+
+## Use from an AI tool (MCP)
+
+The checker can run as an MCP server, so an AI assistant (Claude, Cursor, VS Code and others) can check a converted file for you. It runs on your computer: no network, no upload, no login.
+
+```bash
+pip install "pm-omnimetric[mcp]"
+```
+
+Add it to your MCP client settings. Desktop clients usually start servers outside your virtual environment, so give the full path to `omnimetric-mcp` (find it with `where omnimetric-mcp` on Windows or `which omnimetric-mcp` on macOS and Linux, with the environment active):
+
+```json
+{"mcpServers": {"pm-omnimetric": {"command": "C:/work/om/.venv/Scripts/omnimetric-mcp.exe"}}}
+```
+
+On macOS and Linux the path looks like `/home/me/om/.venv/bin/omnimetric-mcp`. If you installed it globally (for example with `pipx`), `"command": "omnimetric-mcp"` is enough.
+
+In the check result, `missing_parts` gives each missing part's name, its size corner to corner (`size_mm`) and where it was (`where`, for example "right part of the model"). `badly_changed_parts` lists parts that are still there but whose shape changed beyond the limit, in the same form.
+
+Tools:
+
+- `omnimetric_check(original_path, optimized_path, unit=None, preset="general", tol_mm=None, out_dir=None)`: returns the verdict, scores, flags, the names and sizes of any missing parts (`missing_parts`) and the report path. Give `unit="mm"` for GLB, OBJ, STL or PLY files made in millimetres. A check takes from about 15 seconds for small files up to a minute or more for large ones.
+- `omnimetric_verify(report_json, original_path=None, optimized_path=None)`: checks that a report was not changed.
+
+Add `[usd]`, `[ifc]` or `[cad]` to the install line above for those input formats.
+
+mcp-name: io.github.pocketmemory-ai/omnimetric-check
+
+## FAQ
+
+**Are my files uploaded anywhere?**
+No. The `omnimetric` command and the MCP server run on your computer. Only the browser demo on Hugging Face receives the files you drop into it. It deletes them, and the results, within about 20 minutes.
+
+**The converted model looks fine in my viewer. Why does it fail?**
+Usually because something small is gone (a screw, a clip) or the part names and tree were lost. The report lists the real causes first, with the part, its size and where it was.
+
+**Do I need a GPU?**
+No. Without OpenGL, the color comparison pictures are skipped; the verdict and scores stay the same.
+
+**How long does a check take?**
+Seconds for small files, about a minute for 1–2 million faces, 10 minutes or more above 3 million faces with thousands of parts.
+
+**Can I use it at work?**
+Yes. The code is Apache-2.0, including commercial use.
+
+**Is the result the same as in PM AutoTwin Studio?**
+For the checks in this package, yes. Studio runs a few more checks, so for some models it finds more and can be stricter.
+
+## Limits
+
+- A few checks that PM AutoTwin Studio runs are not in this package (see above).
+- Large originals are slow: 10 minutes or more above 3 million faces with thousands of parts.
+- The browser demo reads GLB, glTF, OBJ, STL and PLY up to 50 MB. USD, IFC and STEP need the installed package.
+- Compressed GLB (Draco, meshopt) needs the optional Node.js decoder (see Install).
+- Report fingerprints catch mistakes and casual edits. They are not a cryptographic signature.
+
+## Cite
+
+If you use PM OmniMetric in a paper or a report, please cite it. GitHub shows the citation under "Cite this repository" (from [`CITATION.cff`](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/CITATION.cff)).
+
+## Version and changes
+
+`omnimetric --version` prints the package version and the measuring engine version, for example `pm-omnimetric 0.1.0 (engine 2.9.9-rd31)`. Every report shows the engine version next to its result, and `omnimetric-verify` uses it to recompute the report ID. The engine number is the same one PM AutoTwin Studio uses for these checks. What changed in each release: [CHANGELOG.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/CHANGELOG.md).
+
+## What is open and what is not
+
+Open: the measurement rules, the result format, this checker, the calibration set. Not included: PM AutoTwin's own reduction engine.
+
+## License
+
+Patent pending (KR 10-2026-0258020). Apache-2.0 section 3 gives every user a patent license for this code.
+
+Code: [Apache-2.0](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/LICENSE). The calibration set on Hugging Face: CC BY 4.0, except third-party models, which keep their own licenses (listed next to each model).
+
+Reports are measurements to help you review a converted model. A pass is a measurement result, not a certification or approval of the model. Reports are provided as is, without warranty (see LICENSE). For safety-critical or contractual use, confirm the parts that matter against your own requirements.
+
+The names PocketMemory, PM AutoTwin and PM OmniMetric and their logos are not licensed under Apache-2.0 (section 6). You may say that your tool works with PM OmniMetric.
+
+## Questions and problems
+
+- A result looks wrong, or you need another file format: open an issue (there is a form for each). See [CONTRIBUTING.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/CONTRIBUTING.md).
+- A security problem: email us, do not open a public issue. See [SECURITY.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/SECURITY.md).
+
+We aim to reply within 5 business days.
+
+## Need help with a model?
+
+PM OmniMetric is made by PocketMemory. The checker, the report format and `omnimetric-verify` are free under Apache-2.0, and they stay free. What we offer on top is help: fixing a model that a report flags, running this check on your own files without installing anything, or making models lighter in PM AutoTwin Studio, which adds this report to each result. Email contact@pmautotwin.com or see https://www.pocketmemory.co.kr/omnimetric?utm_source=github&utm_medium=readme&utm_campaign=omnimetric-launch

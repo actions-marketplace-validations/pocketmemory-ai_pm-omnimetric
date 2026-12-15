@@ -1,0 +1,1119 @@
+{
+"pre": {
+"ko": [
+{
+"cur": "위 숫자는 실제로 잰 최대(확정) · 이보다 클 수 없는 상한은 시간 안에 다 좁히지 못함 → 실제 최대는 위 범위 안",
+"new": "실제로 잰 최대(확정) · 상한은 제한 시간 안에 다 좁히지 못함 → 실제 최대는 위 범위 안"
+},
+{
+"cur": "PM OmniMetric 리포트 — 형상·정보 보존",
+"new": "PM OmniMetric 리포트 — 형상·정보 보존 평가"
+},
+{
+"cur": "전체 충실도의 대표값",
+"new": "전체가 얼마나 원본에 가까운지 보는 대표값"
+},
+{
+"cur": "가장 많이 벗어난 곳(부품 크기 대비). 최악의 경우",
+"new": "가장 많이 벗어난 곳(부품 크기 대비) — 가장 나쁜 한 점"
+}
+],
+"en": [
+{
+"cur": "The value above is a measured maximum (confirmed) · the upper bound could not be narrowed fully in the time limit → the true max lies within the range above",
+"new": "Measured maximum (confirmed) · upper bound not fully narrowed within the time limit → true maximum lies within this range"
+},
+{
+"cur": "Actual color of visible surfaces compared directly with the original — ΔE = color difference (0 = same, under about 2 hard to see, over 5 noticeable)",
+"new": "Color of visible surfaces compared directly with the original. ΔE = color difference (0 = identical; below about 2 is hard to see; above 5 is noticeable)"
+},
+{
+"cur": "Pictures from 14 directions laid over the original — SSIM = how alike the pictures look (1 = identical), silhouette = how much the outlines overlap",
+"new": "Renders from 14 views overlaid on the original. SSIM = image similarity (1 = identical); silhouette = outline overlap"
+},
+{
+"cur": "Error basis: relative to the size of each part (connected piece). For a one-piece model this equals the overall diagonal.",
+"new": "Error basis: relative to the size of each part (connected component). For a single-part model, this equals the overall diagonal."
+},
+{
+"cur": "A mesh reused in several places is counted once (as in the Studio Polygons count) · measurement uses all expanded faces",
+"new": "A mesh instanced in several places is counted once (as in the Studio Polygons count). Measurement uses all expanded faces."
+},
+{
+"cur": "Mean distance between the original and result surfaces (relative to part size). The main indicator of overall fidelity",
+"new": "Mean distance between the original and result surfaces (relative to part size). Main indicator of overall fidelity"
+},
+{
+"cur": "One number for \"covers all of the original\" and \"adds nothing extra\" (100 = both met) — catches one-sided errors",
+"new": "Combines coverage of the original (recall) and absence of extra surface (precision) in one number. 100 = both met. Catches one-sided errors."
+},
+{
+"cur": "Method: measured maximum narrowed with per-triangle upper bounds — the true maximum lies within the range",
+"new": "Method: measured maximum, narrowed with per-triangle upper bounds. The true maximum lies within the range."
+},
+{
+"re": "Overall\\ score\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ /\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ \\(reference\\ —\\ the\\ verdict\\ comes\\ from\\ the\\ table\\ below\\ and\\ the\\ reasons\\)",
+"new": [
+"Overall score ",
+" / ",
+" (for reference only; the verdict is based on the table below and the stated reasons)"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"cur": "Weighted mean of the 7 scores above (N/A metrics are left out and the weights re-divided)",
+"new": "Weighted mean of the 7 scores above (N/A metrics excluded, weights renormalized)"
+},
+{
+"cur": "Same input files + same settings give the same fingerprint (input · settings · result)",
+"new": "Same input files and settings give the same fingerprint (parts: input · settings · result)"
+},
+{
+"re": "No\\ visible\\ difference\\ —\\ largest\\ deviation\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm\\ \\((-?\\d[\\d,]*(?:\\.\\d+)?)%\\ vs\\.\\ part\\ size\\)",
+"new": [
+"No visible difference. Largest deviation: ",
+" mm (",
+"% of part size)"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"cur": "Face direction match + newly opened holes (open edges) + sharp edges kept",
+"new": "Face-normal agreement, newly opened holes (open edges), and sharp edges preserved"
+},
+{
+"cur": "The place that deviates most (relative to part size). The worst case",
+"new": "Largest deviation anywhere on the surface (relative to part size): the worst case"
+},
+{
+"cur": "Problem areas — Original | Result (same camera, same zoom)",
+"new": "Problem areas: Original vs. Result (same camera, same zoom)"
+},
+{
+"cur": "PM OmniMetric Report — Shape and Information Retention",
+"new": "PM OmniMetric Report: Shape and Information Retention"
+},
+{
+"re": "faces\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ ·\\ open\\ edges\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ ·\\ color\\ no\\ ·\\ texture\\ no",
+"new": [
+"faces: ",
+" · open edges: ",
+" · color: no · texture: no"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"cur": "below 90, or any caution item, means Review",
+"new": "a score below 90, or any caution item, means Review"
+},
+{
+"cur": "Independent re-measurement of max distance",
+"new": "Max distance, independent re-measurement"
+},
+{
+"re": "Result:\\ <span\\ …>Pass</span>\\ ·\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ /\\ (-?\\d[\\d,]*(?:\\.\\d+)?)",
+"new": [
+"Verdict: <span …>Pass</span> · ",
+" / ",
+""
+],
+"comma": [
+false,
+false
+]
+},
+{
+"cur": "Scope: the items listed in this report",
+"new": "Scope: items listed in this report"
+},
+{
+"cur": "Same files + same engine = same score",
+"new": "Same files + same settings = same result"
+},
+{
+"cur": "sha1 c84881c9849d / sha1 9332f28c8ae2",
+"new": "SHA-1 c84881c9849d / SHA-1 9332f28c8ae2"
+},
+{
+"cur": "N/A · excluded from the calculation",
+"new": "N/A · excluded from score"
+},
+{
+"re": "(-?\\d[\\d,]*(?:\\.\\d+)?)%:\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%\\ /\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%:\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%",
+"new": [
+"at ",
+"%: ",
+"% / at ",
+"%: ",
+"%"
+],
+"comma": [
+false,
+false,
+false,
+false
+]
+},
+{
+"cur": "Part count (by source part)",
+"new": "Part count (source parts)"
+},
+{
+"re": "(-?\\d[\\d,]*(?:\\.\\d+)?)%\\ of\\ diagonal\\ =\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm",
+"new": [
+"",
+"% of diagonal (",
+" mm)"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"re": "range\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm\\ –\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm",
+"new": [
+"range ",
+"–",
+" mm"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"cur": "Position (center) offset",
+"new": "Center offset"
+},
+{
+"cur": "Reproduction fingerprint",
+"new": "Reproducibility fingerprint"
+},
+{
+"cur": "Within tolerance",
+"new": "Points within tolerance"
+},
+{
+"cur": "Purpose: General",
+"new": "Use profile: General"
+},
+{
+"cur": "Texture · color",
+"new": "Texture · color score"
+},
+{
+"re": "compute\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ s",
+"new": [
+"compute time ",
+" s"
+],
+"comma": [
+false
+]
+},
+{
+"cur": "Shape visual",
+"new": "Visual shape score"
+},
+{
+"cur": "Summary",
+"new": "Verdict summary"
+},
+{
+"cur": "Ref.",
+"new": "Info"
+},
+{
+"re": "sha1 ([0-9a-f]{12})",
+"new": [
+"SHA-1 ",
+""
+],
+"comma": [
+false
+],
+"grp": true
+},
+{
+"re": " · faces ([\\d,]+) · open edges ([\\d,]+) · color (yes|no) · texture (yes|no)",
+"new": [
+" · faces: ",
+" · open edges: ",
+" · color: ",
+" · texture: ",
+""
+],
+"comma": [
+false,
+false,
+false,
+false
+],
+"grp": true
+}
+],
+"ja": [
+{
+"cur": "判定ルール：致命的な項目が1つでもあれば不合格 · スコア75未満は不合格 · 90未満または注意項目があれば要確認 · それ以外は合格",
+"new": "判定ルール：致命的な項目が1つでもあれば不合格／スコア75未満は不合格／90未満または要注意項目があれば要確認／上記以外は合格"
+},
+{
+"cur": "原本の表面を差の大きさで色分け：グレー（小）→ 琥珀 → 赤（誤差が部品サイズの2%以上、またはその部分の厚みの半分以上 = 崩れ）",
+"new": "元モデルの表面をずれの大きさで色分け：グレー（小）→ 琥珀色 → 赤（誤差が部品寸法の2%以上、または薄肉部の肉厚の半分以上 = 形状崩れ）"
+},
+{
+"cur": "14方向から撮った画像を原本と重ねて比較 — SSIM = 画像の似ている度合い（1 = 同一）、シルエット = 外形の重なり",
+"new": "14方向のレンダリング画像を元モデルと重ねて比較。SSIM = 画像の類似度（1 = 同一）、シルエット = 外形の一致率"
+},
+{
+"cur": "同じメッシュを複数箇所で使う場合は1回だけ数える（Studio画面のPolygonsと同じ基準）· 測定は展開した全ての面",
+"new": "固有形状：同一メッシュが複数箇所で使われる場合は1回のみ計上（Studio画面のPolygonsと同じ基準）。測定は展開後の全面が対象"
+},
+{
+"cur": "見える表面の実際の色を原本と直接比較 — ΔE = 色の差（0 = 同じ、約2未満は見分けにくい、5超で目立つ）",
+"new": "可視表面の実際の色を元モデルと直接比較。ΔE = 色差（0 = 同一、約2未満は判別困難、5超で明確に識別可能）"
+},
+{
+"cur": "原本を漏れなく覆うか・余計なものがないかを一つの数で（100 = 両方とも満たす）。片側だけの誤りを捉える",
+"new": "元モデルを漏れなく覆っているか、余分な形状がないかを1つの値で示す（100 = 両方を満たす）。片側だけの誤りを検出"
+},
+{
+"cur": "上の値は実測した最大（確定）· これより大きくならない上限は時間内に絞り切れず → 真の最大は上の範囲内",
+"new": "上記は実測最大値（確定）。上限値は制限時間内に収束せず、真の最大値は上記範囲内"
+},
+{
+"cur": "誤差の基準：各部品（つながった塊）の大きさに対する比。1つの塊のモデルなら全体の対角線に対する比と同じ。",
+"new": "誤差の基準：各部品（連結形状）の寸法に対する比率。単一の連結形状からなるモデルでは、全体の対角線長に対する比率と同じ。"
+},
+{
+"cur": "原本との比較 · 用途基準：一般 · 同じファイル + 同じエンジン = 同じスコア",
+"new": "元モデルとの比較 · 評価用途：一般 · 同一ファイル・同一設定なら同一結果"
+},
+{
+"re": "サンプル\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ ·\\ シード\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ ·\\ 計算\\ (-?\\d[\\d,]*(?:\\.\\d+)?)秒",
+"new": [
+"サンプル数 ",
+" · シード値 ",
+" · 計算時間 ",
+"秒"
+],
+"comma": [
+false,
+false,
+false
+]
+},
+{
+"re": "一致\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%\\ ·\\ 平均角度\\ (-?\\d[\\d,]*(?:\\.\\d+)?)°\\ ·\\ 新しい穴\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%",
+"new": [
+"法線一致 ",
+"% · 平均角度差 ",
+"° · 新規の穴 ",
+"%"
+],
+"comma": [
+false,
+false,
+false
+]
+},
+{
+"cur": "面の向きの一致 + 新しくできた穴（開いたエッジ）+ 鋭いエッジの維持",
+"new": "法線方向の一致、新たに生じた穴（開放エッジ）、シャープエッジの維持"
+},
+{
+"cur": "測定方法：全三角形の上限で絞り込んだ実測最大 — 真の最大は範囲内",
+"new": "測定方法：全三角形の上界で絞り込んだ実測最大値（真の最大値は上記範囲内）"
+},
+{
+"cur": "原本と結果の表面間の平均距離（部品サイズ比）。全体の忠実度の代表値",
+"new": "元モデルと結果の表面間の平均距離（部品寸法比）。全体の再現度を代表する値"
+},
+{
+"cur": "上の7つのスコアの加重平均（該当なしの指標は除いて重みを再配分）",
+"new": "上記7スコアの加重平均（該当なしの指標を除外し、重みを再配分）"
+},
+{
+"cur": "同じ入力ファイル + 同じ設定なら同じ値（入力・設定・結果）",
+"new": "同一の入力ファイル・設定であれば同一の値（入力・設定・結果の順に生成）"
+},
+{
+"cur": "部品サイズの1%・1.5%以内に入る表面点の割合（双方向）",
+"new": "部品寸法の1%・1.5%以内に収まる表面点の割合（双方向）"
+},
+{
+"cur": "PM OmniMetric レポート — 形状・情報保持",
+"new": "PM OmniMetric レポート — 形状・情報の保持評価"
+},
+{
+"re": "<td\\ class=num>部品サイズの(-?\\d[\\d,]*(?:\\.\\d+)?)%</td>",
+"new": [
+"<td class=num>部品寸法の",
+"%</td>"
+],
+"comma": [
+false
+]
+},
+{
+"re": "色・法線は外から見える表面\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%\\ のみ比較",
+"new": [
+"色・法線は外部から見える表面（",
+"%）のみで比較"
+],
+"comma": [
+false
+]
+},
+{
+"cur": "（参考 — 判定は下の表と判定の理由による）",
+"new": "（参考値。判定は下表および「判定の理由」に基づく）"
+},
+{
+"cur": "最も外れた箇所（部品サイズ比）。最悪のケース",
+"new": "最もずれが大きい箇所（部品寸法比）。ワーストケース"
+},
+{
+"cur": "<th class=num>偏差</th>",
+"new": "<th class=num>差</th>"
+},
+{
+"cur": "<th class=num>公差</th>",
+"new": "<th class=num>許容差</th>"
+},
+{
+"re": "対角線の(-?\\d[\\d,]*(?:\\.\\d+)?)%\\ =\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm",
+"new": [
+"対角線長の",
+"%（",
+" mm）"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"cur": "測定範囲:本レポートに記載の項目",
+"new": "測定範囲：本レポート記載の項目"
+},
+{
+"cur": "セルフチェック（正式番号なし）",
+"new": "ドラフト（レポート番号未採番）"
+},
+{
+"cur": "目に見える差なし — 最大の差",
+"new": "目視で判別できる差なし — 最大差"
+},
+{
+"cur": "<div>サンプル<br>",
+"new": "<div>サンプル点数<br>"
+},
+{
+"re": "(-?\\d[\\d,]*(?:\\.\\d+)?)%点\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm",
+"new": [
+"",
+"パーセンタイル ",
+" mm"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"cur": "該当なし · 計算から除外",
+"new": "該当なし（計算対象外）"
+},
+{
+"cur": "平均形状偏差（単純平均）",
+"new": "形状のずれ（単純平均）"
+},
+{
+"cur": "全体サイズ（対角線比）",
+"new": "全体寸法（対角線長比）"
+},
+{
+"cur": "部品ごとの移動（最大）",
+"new": "部品単位の移動量（最大）"
+},
+{
+"cur": "部品数（元の部品基準）",
+"new": "部品数（元モデルの部品単位）"
+},
+{
+"cur": "<th>意味</th>",
+"new": "<th>説明</th>"
+},
+{
+"cur": "致命・注意の項目なし",
+"new": "致命的・要注意の項目なし"
+},
+{
+"cur": "複数方向の形状スコア",
+"new": "多方向形状スコア"
+},
+{
+"cur": "面の向き・穴・エッジ",
+"new": "法線・穴・エッジ"
+},
+{
+"cur": "位置（中心）のずれ",
+"new": "中心位置のずれ"
+},
+{
+"cur": "<b>F1</b>",
+"new": "<b>F1スコア</b>"
+},
+{
+"cur": "部品（かたまり）",
+"new": "部品（連結形状）"
+},
+{
+"cur": "許容範囲内の割合",
+"new": "許容範囲内の点の割合"
+},
+{
+"cur": "同じ方向での比較",
+"new": "同一方向からの比較"
+},
+{
+"cur": "形状ビジュアル",
+"new": "外観形状スコア"
+},
+{
+"cur": "テクスチャ・色",
+"new": "テクスチャ・色スコア"
+},
+{
+"cur": "最大形状偏差",
+"new": "形状のずれ（最大）"
+},
+{
+"cur": "平均形状誤差",
+"new": "形状のずれ（平均）"
+},
+{
+"cur": "最大形状誤差",
+"new": "形状のずれ（最大）"
+},
+{
+"cur": "開いたエッジ",
+"new": "開放エッジ"
+},
+{
+"cur": "判定の要約",
+"new": "判定概要"
+},
+{
+"cur": "8つの指標",
+"new": "評価指標（8項目）"
+},
+{
+"cur": "判定: ",
+"new": "判定："
+},
+{
+"cur": "原本",
+"new": "元モデル"
+}
+]
+},
+"after": {
+"ko": [
+{
+"cur": "hero-reason s'>판정 이유: 없음",
+"new": "hero-reason s'>판정 이유(치명·주의 항목): 없음"
+},
+{
+"cur": "hero-concl>눈에 보이는 차이 없음 — 가장 큰 차이 ",
+"new": "hero-concl>눈에 보이는 형상 차이 없음 — 실측 최대 "
+},
+{
+"cur": "hero-concl>눈에 보이는 차이 없음<",
+"new": "hero-concl>눈에 보이는 형상 차이 없음<"
+},
+{
+"cur": "<h3>8개 지표</h3>",
+"new": "<h3>평가 지표(7개 + 종합 점수)</h3>"
+}
+],
+"en": [
+{
+"cur": "hero-reason s'>Why this verdict: None",
+"new": "hero-reason s'>Flagged items: none"
+},
+{
+"cur": "Largest deviation anywhere on the surface (relative to part size): the worst case",
+"new": "Largest measured deviation (relative to part size): the worst point found"
+},
+{
+"cur": "Shape and Information Retention",
+"new": "Shape and Information Retention Assessment"
+},
+{
+"cur": "hero-concl>No visible difference. Largest deviation: ",
+"new": "hero-concl>No visible shape difference. Largest measured deviation: "
+},
+{
+"cur": "hero-concl>No visible difference<",
+"new": "hero-concl>No visible shape difference<"
+},
+{
+"cur": ": Original | Result<",
+"new": ": Original vs. Result<"
+},
+{
+"cur": "<h3>8 metrics</h3>",
+"new": "<h3>Metrics (7 + overall score)</h3>"
+}
+],
+"ja": [
+{
+"cur": "hero-reason s'>判定の理由: なし",
+"new": "hero-reason s'>判定の理由（致命的・要注意項目）：なし"
+},
+{
+"re": "(-?\\d[\\d,]*(?:\\.\\d+)?)超で明確に識別可能",
+"new": [
+"",
+"超で目立つ"
+],
+"comma": [
+false
+]
+},
+{
+"cur": "上限値は制限時間内に収束せず、真の最大値は上記範囲内",
+"new": "上限は制限時間内に絞り込みきれず、真の最大値は上記範囲内"
+},
+{
+"cur": "全三角形の上界で絞り込んだ",
+"new": "全三角形の上限で絞り込んだ"
+},
+{
+"cur": "（入力・設定・結果の順に生成）",
+"new": "（入力・設定・結果の3部構成）"
+},
+{
+"cur": "hero-concl>目視で判別できる差なし — 最大差 ",
+"new": "hero-concl>形状に目視で判別できる差なし — 実測最大差 "
+},
+{
+"cur": "部品サイズ比",
+"new": "部品寸法比"
+},
+{
+"cur": "hero-concl>目視で判別できる差なし<",
+"new": "hero-concl>形状に目視で判別できる差なし<"
+},
+{
+"cur": "<h3>評価指標（8項目）</h3>",
+"new": "<h3>評価指標（7項目＋総合スコア）</h3>"
+}
+]
+},
+"fail": {
+"ko": [],
+"en": [
+{
+"re": "(-?\\d[\\d,]*(?:\\.\\d+)?)%\\ \\((-?\\d[\\d,]*(?:\\.\\d+)?)\\)\\ of\\ the\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ faces\\ in\\ the\\ result\\ file\\ are\\ zero\\-area\\ or\\ duplicate\\ faces\\ \\(original\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%\\)\\ —\\ invisible,\\ only\\ add\\ file\\ size;\\ excluded\\ from\\ measurement",
+"new": [
+"",
+"% (",
+") of the ",
+" faces in the result file are zero-area or duplicate faces (original ",
+"%): invisible, they only add file size, and are excluded from measurement"
+],
+"comma": [
+false,
+false,
+true,
+false
+]
+},
+{
+"cur": "Original surface colored by deviation: grey (small) → amber → red (error of 2% of part size or more, or at least half of the local thickness = collapse)",
+"new": "Original surface colored by deviation: grey (small), amber, red (deviation of 2% of part size or more, or at least half of the local thickness = collapse)"
+},
+{
+"re": "Mass\\ property\\ change\\ —\\ volume\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%,\\ center\\ of\\ mass\\ shift\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%\\ of\\ diagonal,\\ rotational\\ inertia\\ up\\ to\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%\\ \\(same\\ density\\ assumed\\)",
+"new": [
+"Mass property change: volume ",
+"%, center of mass shift ",
+"% of diagonal, moment of inertia change up to ",
+"% (same density assumed)"
+],
+"comma": [
+false,
+false,
+false
+]
+},
+{
+"re": "Non\\-manifold\\ edges\\ \\((-?\\d[\\d,]*(?:\\.\\d+)?)\\+\\ faces\\ on\\ one\\ edge\\)\\ increased\\ by\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ \\(original\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ →\\ result\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\)\\ —\\ mesh\\ errors\\ for\\ (-?\\d[\\d,]*(?:\\.\\d+)?)D\\ printing\\ and\\ physics",
+"new": [
+"Non-manifold edges (",
+"+ faces sharing one edge) increased by ",
+" (original ",
+" → result ",
+"): mesh errors for ",
+"D printing and physics"
+],
+"comma": [
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"re": "Max\\ shape\\ error\\ is\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%\\ of\\ part\\ size\\ —\\ above\\ the\\ Studio\\ quality\\-mode\\ stop\\ limit\\ \\((-?\\d[\\d,]*(?:\\.\\d+)?)%\\)",
+"new": [
+"Max shape error is ",
+"% of part size, above the Studio quality-mode stop limit (",
+"%)"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"re": "Structure\\ \\&amp;\\ information\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ —\\ less\\ kept:\\ Part\\ names\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%,\\ Attributes\\ \\(metadata\\)\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%",
+"new": [
+"Information retention score ",
+" (lowest: part names ",
+"%, attributes (metadata) ",
+"%)"
+],
+"comma": [
+false,
+false,
+false
+]
+},
+{
+"cur": "2 part(s) likely missing (most of the part’s visible surface is gone in the result)",
+"new": "Likely missing parts: 2 (most of each part’s visible surface is gone in the result)"
+},
+{
+"re": "(-?\\d[\\d,]*(?:\\.\\d+)?)\\ part\\(s\\)\\ likely\\ collapsed\\ \\(error\\ is\\ at\\ least\\ half\\ of\\ the\\ local\\ thickness\\ or\\ size\\)",
+"new": [
+"Likely collapsed parts: ",
+" (deviation is at least half of the local thickness or size)"
+],
+"comma": [
+false
+]
+},
+{
+"re": "No\\ visible\\ difference\\ —\\ largest\\ deviation\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm\\ \\((-?\\d[\\d,]*(?:\\.\\d+)?)%\\ vs\\.\\ part\\ size\\)",
+"new": [
+"No visible shape difference. Largest deviation: ",
+" mm (",
+"% of part size)"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"cur": "sha1 2a9687e67fc3 · faces 1,664 · open edges 0 · color yes · texture no",
+"new": "SHA-1 2a9687e67fc3 · faces: 1,664 · open edges: 0 · color: yes · texture: no"
+},
+{
+"cur": "(reference — the verdict comes from the table below and the reasons)",
+"new": "(for reference only; the verdict is based on the table below and the stated reasons)"
+},
+{
+"re": "mean\\ ΔE\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ ·\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%\\ ΔE\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ ·\\ noticeable\\ difference\\ \\(ΔE>(-?\\d[\\d,]*(?:\\.\\d+)?)\\)\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%",
+"new": [
+"mean ΔE ",
+" · ",
+"th percentile ΔE ",
+" · noticeable (ΔE > ",
+") ",
+"%"
+],
+"comma": [
+false,
+false,
+false,
+false,
+false
+]
+},
+{
+"re": "(-?\\d[\\d,]*(?:\\.\\d+)?)\\.\\ Deviation\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm\\ ·\\ red\\ =\\ differs\\ from\\ the\\ original",
+"new": [
+"",
+". Deviation ",
+" mm · red = differs from original"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"re": "samples\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ ·\\ seed\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ ·\\ compute\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ s",
+"new": [
+"samples: ",
+" · seed: ",
+" · compute time: ",
+" s"
+],
+"comma": [
+false,
+false,
+false
+]
+},
+{
+"re": "Texture\\ ·\\ color\\ score\\ score\\ is\\ low\\ \\((-?\\d[\\d,]*(?:\\.\\d+)?)\\)",
+"new": [
+"Texture · color score is low (",
+")"
+],
+"comma": [
+false
+]
+},
+{
+"cur": "<span class=lab>Overall score</span>",
+"new": "<span class=lab>Overall retention score</span>"
+},
+{
+"cur": "Visible color and texture score",
+"new": "Color and texture score (visible surfaces)"
+},
+{
+"cur": "Self-check (no report number)",
+"new": "Self-check (no report no.)"
+},
+{
+"re": "(-?\\d[\\d,]*(?:\\.\\d+)?)%:\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%\\ /\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%:\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%",
+"new": [
+"at ",
+"%: ",
+"% / at ",
+"%: ",
+"%"
+],
+"comma": [
+false,
+false,
+false,
+false
+]
+},
+{
+"re": "range\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm\\ –\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm",
+"new": [
+"range ",
+"–",
+" mm"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"re": "View\\ (-?\\d[\\d,]*(?:\\.\\d+)?):\\ Original\\ \\|\\ Result",
+"new": [
+"View ",
+": Original vs. Result"
+],
+"comma": [
+false
+]
+},
+{
+"re": "(-?\\d[\\d,]*(?:\\.\\d+)?)%\\ of\\ diagonal\\ =\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm",
+"new": [
+"",
+"% of diagonal (",
+" mm)"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"re": "<h(-?\\d[\\d,]*(?:\\.\\d+)?)>Reproduction</h(-?\\d[\\d,]*(?:\\.\\d+)?)>",
+"new": [
+"<h",
+">Reproducibility</h",
+">"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"cur": "<th>Max error</th>",
+"new": "<th>Max deviation</th>"
+},
+{
+"cur": "upper of the model",
+"new": "upper part of the model"
+},
+{
+"re": "<h(-?\\d[\\d,]*(?:\\.\\d+)?)>Error\\ map</h(-?\\d[\\d,]*(?:\\.\\d+)?)>",
+"new": [
+"<h",
+">Deviation map</h",
+">"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"cur": "<th>Result</th>",
+"new": "<th>Verdict</th>"
+},
+{
+"cur": "<th>Where</th>",
+"new": "<th>Location</th>"
+},
+{
+"cur": "(0.0% fewer)",
+"new": "(no change)"
+},
+{
+"cur": "near block",
+"new": "near the block"
+},
+{
+"cur": "hero-concl>No visible shape difference. Largest deviation: ",
+"new": "hero-concl>No visible shape difference. Largest measured deviation: "
+}
+],
+"ja": [
+{
+"cur": "非多様体エッジ（1本の辺に面3枚以上）",
+"new": "非多様体エッジ（3面以上が共有する辺）"
+},
+{
+"cur": "— 3Dプリント・物理シミュレーションのメッシュエラー原因",
+"new": "— 3Dプリント・物理シミュレーションでメッシュエラーの原因となる"
+},
+{
+"re": "質量特性の変化\\ —\\ 体積\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%、重心の移動\\ 対角線の(-?\\d[\\d,]*(?:\\.\\d+)?)%、回転慣性\\ 最大\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%（密度は同じと仮定）",
+"new": [
+"質量特性の変化 — 体積 ",
+"%、重心移動 対角線長の",
+"%、慣性モーメント 最大 ",
+"%（密度一定と仮定）"
+],
+"comma": [
+false,
+false,
+false
+]
+},
+{
+"re": "構造・情報の保存\\ (-?\\d[\\d,]*(?:\\.\\d+)?)点\\ —\\ 残りが少ない項目:\\ 部品名\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%、属性（メタデータ）\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%",
+"new": [
+"構造・情報の保持 ",
+"点 — 保持率が低い項目：部品名 ",
+"%、属性（メタデータ）",
+"%"
+],
+"comma": [
+false,
+false,
+false
+]
+},
+{
+"re": "が部品サイズの\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%\\ —\\ Studio\\ 品質優先の停止基準（(-?\\d[\\d,]*(?:\\.\\d+)?)%）を超えています",
+"new": [
+"が部品寸法の ",
+"% — Studio 品質優先モードの停止基準（",
+"%）を超過"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"re": "目視で判別できる差なし\\ —\\ 最大差\\ (-?\\d[\\d,]*(?:\\.\\d+)?)\\ mm（部品サイズ比\\ (-?\\d[\\d,]*(?:\\.\\d+)?)%）",
+"new": [
+"形状に目視で判別できる差なし — 最大差 ",
+" mm（部品寸法比 ",
+"%）"
+],
+"comma": [
+false,
+false
+]
+},
+{
+"cur": "が面積0・重複面（元モデル ",
+"new": "が面積ゼロ面・重複面（元モデル "
+},
+{
+"cur": "）— 見えず容量だけ増加、測定からは除外",
+"new": "）— 表示されずファイル容量のみ増加、測定対象外"
+},
+{
+"re": "形状の崩れの疑いがある部品\\ (-?\\d[\\d,]*(?:\\.\\d+)?)個（誤差がその部分の厚み・大きさの半分以上）",
+"new": [
+"形状崩れの疑いがある部品 ",
+"個（誤差が当該部位の肉厚・寸法の半分以上）"
+],
+"comma": [
+false
+]
+},
+{
+"cur": "中央の線をドラッグすると、同じ位置の元モデルと結果を重ねて比べられます",
+"new": "中央の線をドラッグすると、元モデルと結果を同じ位置で重ねて比較できます"
+},
+{
+"re": "消えた部品の疑い\\ (-?\\d[\\d,]*(?:\\.\\d+)?)個（その部品の見える表面の大部分が結果にない）",
+"new": [
+"消失の疑いがある部品 ",
+"個（当該部品の可視表面の大部分が結果に存在しない）"
+],
+"comma": [
+false
+]
+},
+{
+"cur": "（参考値。判定は下表および「判定の理由」に基づく）",
+"new": "（参考値。判定は下表と「判定の理由」による）"
+},
+{
+"cur": "元モデルと結果の境界 — ドラッグまたは矢印キー",
+"new": "境界線：ドラッグまたは矢印キーで移動"
+},
+{
+"cur": "コピーできません — 文字を直接選択してください",
+"new": "コピーできませんでした。テキストを直接選択してください"
+},
+{
+"re": "テクスチャ・色スコアのスコアが低い（(-?\\d[\\d,]*(?:\\.\\d+)?)）",
+"new": [
+"テクスチャ・色スコアが低い（",
+"）"
+],
+"comma": [
+false
+]
+},
+{
+"cur": "<th>その部分の厚み・大きさ</th>",
+"new": "<th>当該部位の肉厚・寸法</th>"
+},
+{
+"cur": "<span>基準付近</span>",
+"new": "<span>許容差付近</span>"
+},
+{
+"cur": "ドラフト（レポート番号未採番）",
+"new": "ドラフト（未採番）"
+},
+{
+"cur": "<th>該当する表面</th>",
+"new": "<th>該当表面の割合</th>"
+},
+{
+"cur": "<span>崩れ</span>",
+"new": "<span>形状崩れ</span>"
+},
+{
+"cur": "赤 = 元モデルと異なる箇所",
+"new": "赤：元モデルとの相違箇所"
+},
+{
+"cur": "<th>部品サイズ</th>",
+"new": "<th>部品寸法</th>"
+},
+{
+"cur": "見える色・テクスチャのスコア",
+"new": "テクスチャ・色スコア（可視面）"
+},
+{
+"cur": "<th>種類</th>",
+"new": "<th>区分</th>"
+},
+{
+"cur": "<th>場所</th>",
+"new": "<th>位置</th>"
+},
+{
+"cur": "<td>崩れ</td>",
+"new": "<td>形状崩れ</td>"
+},
+{
+"cur": "体積変化（閉じた形状）",
+"new": "体積変化（閉じた形状のみ）"
+},
+{
+"cur": "目立つ差（ΔE>5）",
+"new": "明確な色差（ΔE>5）"
+},
+{
+"cur": "対角線の1% = ",
+"new": "対角線長の1% = "
+},
+{
+"cur": "block の近く",
+"new": "block 付近"
+},
+{
+"cur": "5超で目立つ）",
+"new": "5超で明確に識別可能）"
+},
+{
+"cur": "モデルの手前",
+"new": "モデル前面側"
+},
+{
+"cur": "モデルの上",
+"new": "モデル上部"
+},
+{
+"cur": "同じ点: ",
+"new": "同一点："
+},
+{
+"cur": "平均角度 ",
+"new": "平均角度差 "
+},
+{
+"cur": "新しい穴 ",
+"new": "新規の穴 "
+},
+{
+"cur": "95%点",
+"new": "95パーセンタイル"
+},
+{
+"cur": "一致 ",
+"new": "法線一致 "
+}
+]
+}
+}

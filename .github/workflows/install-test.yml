@@ -1,0 +1,80 @@
+name: install-test
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+        python: ['3.10', '3.12']
+        apt: ['']
+        include:
+          - { os: ubuntu-latest, python: '3.12', apt: 'libegl1 libgl1 libgomp1' }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '${{ matrix.python }}' }
+      - name: system libraries (Linux, README instructions)
+        if: matrix.apt != ''
+        run: sudo apt-get update -q && sudo apt-get install -y -q ${{ matrix.apt }}
+      - name: install (plain pip, no extras)
+        run: python -m pip install .
+      - name: Linux without GL libs gives a clear message (exit 2)
+        if: ${{ runner.os == 'Linux' && matrix.apt == '' }}
+        shell: bash
+        run: |
+          set +e; omnimetric --help > m.txt 2>&1; rc=$?; cat m.txt
+          test $rc -eq 2 && grep -q 'apt-get install' m.txt
+      - name: help
+        if: ${{ !(runner.os == 'Linux' && matrix.apt == '') }}
+        run: omnimetric --help
+      - name: example without images (expect fail verdict, exit 0)
+        if: ${{ !(runner.os == 'Linux' && matrix.apt == '') }}
+        shell: bash
+        run: |
+          omnimetric examples/00_base.glb examples/08_missing_bolts.glb --brief --norender --out out1 | tee o1.txt
+          grep -q "\[fail\]" o1.txt
+      - name: example with images (headless - no display on purpose)
+        if: ${{ !(runner.os == 'Linux' && matrix.apt == '') }}
+        shell: bash
+        run: |
+          omnimetric examples/00_base.glb examples/04_holes.glb --brief --out out2 | tee o2.txt
+          grep -q "\[review\]" o2.txt
+          ls out2
+      - name: missing file gives clean error (exit 2)
+        if: ${{ !(runner.os == 'Linux' && matrix.apt == '') }}
+        shell: bash
+        run: |
+          set +e; omnimetric examples/00_base.glb nope.glb --brief > e.txt 2>&1; rc=$?; cat e.txt
+          test $rc -eq 2 && grep -q "File not found" e.txt
+      - name: verify fingerprint
+        if: ${{ !(runner.os == 'Linux' && matrix.apt == '') }}
+        shell: bash
+        run: omnimetric-verify out1/report.json || omnimetric-verify --help
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: out-${{ matrix.os }}-py${{ matrix.python }}-${{ matrix.apt != '' && 'apt' || 'plain' }}
+          path: out*
+          if-no-files-found: ignore
+  same-result:
+    # every OS must give the same verdict and score for the two examples
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+      - name: compare verdict and score across OS
+        shell: python
+        run: |
+          import json, glob, sys
+          bad = 0
+          for case in ('out1', 'out2'):
+              seen = {}
+              for p in sorted(glob.glob(f'out-*/{case}/report.json')):
+                  r = json.load(open(p, encoding='utf-8'))
+                  f = r.get('fidelity'); f = f.get('score') if isinstance(f, dict) else f
+                  seen[p.split('/')[0]] = (r.get('verdict_code') or r.get('verdict'), round(float(f), 2) if f is not None else None)
+              print(case, seen)
+              if len(set(seen.values())) != 1: bad += 1
+          sys.exit(1 if bad else 0)

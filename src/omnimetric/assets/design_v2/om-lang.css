@@ -1,0 +1,35 @@
+
+@font-face{font-family:"OM Yu Gothic";src:local("Yu Gothic Medium"),local("YuGothic-Medium");font-weight:400}
+@font-face{font-family:"OM Yu Gothic";src:local("Yu Gothic Bold"),local("YuGothic-Bold");font-weight:700}
+
+table,.num,.grid b,.hero-max b,.hero-score b,.om-meta dd{font-variant-numeric:tabular-nums}
+
+html[lang=ko] body{font-family:"Pretendard","Pretendard Variable","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.7;letter-spacing:-.01em;word-break:keep-all}
+html[lang=ko] h3,html[lang=ko] .om-title,html[lang=ko] .vword,html[lang=ko] .hero-concl,html[lang=ko] .hero-max b{letter-spacing:-.03em}
+
+html[lang=ja] body{font-family:"Noto Sans JP","OM Yu Gothic","Yu Gothic UI","Meiryo",sans-serif;font-size:14.5px;line-height:1.85;letter-spacing:.03em;word-break:normal;word-break:auto-phrase;line-break:strict}   
+html[lang=ja] h3,html[lang=ja] .om-title,html[lang=ja] .vword,html[lang=ja] .hero-concl{font-feature-settings:"palt";letter-spacing:.02em}
+html[lang=ja] .num,html[lang=ja] .grid b,html[lang=ja] .hero-max b,html[lang=ja] .hero-score b{font-family:"Noto Sans JP","Segoe UI","OM Yu Gothic",sans-serif;letter-spacing:0}
+
+html[lang=en] body{font-family:"Inter","Source Sans 3","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.5;letter-spacing:0;word-break:normal;-webkit-hyphens:none;hyphens:none}
+html[lang=en] .lab,html[lang=en] .om-meta dt,html[lang=en] .hero>h3,html[lang=en] .om-by{letter-spacing:.06em}
+
+.hero figure.hero-ba img{aspect-ratio:auto;object-fit:contain;height:auto}
+.hero-sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:16px 0 4px}
+.hero-sub .hero-score{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:6px;min-width:0;max-width:none;text-align:left;margin:0;flex-wrap:wrap}
+.hero-sub .hero-score .lab{font-size:12px}.hero-sub .hero-score b{font-size:16px}.hero-sub .hero-score .of{font-size:12px;margin:0}
+.hero-sub .hero-reason{margin:0}
+@media screen and (max-width:640px){
+  .om-cover .om-sub,.om-cover .om-work{display:none}
+  .hero .vword{font-size:34px}.hero-max{margin:12px 0 2px}.hero-max b{font-size:32px}
+  .hero-top .hero-concl{margin:8px 0 0}
+  .hero figure.hero-ba{margin:10px 0 0}.hero figure.hero-ba img{margin:4px 0 4px}
+  
+  table.mt{width:100%}
+  .ind col.c-id{width:26px}.ind col.c-val{width:21%}.ind col.c-ref{width:13%}.ind col.c-dev{width:15%}.ind col.c-tol{width:13%}.ind col.c-j{width:44px}.mt th:nth-child(3){width:64px}
+  table.ind{font-size:10.5px}.ind td,.ind th,.mt td,.mt th{padding-left:3px;padding-right:3px;overflow-wrap:anywhere}
+  .ind .om-j{min-width:0;padding:3px 4px;font-size:10px}
+  table td,table th{overflow-wrap:anywhere}   
+  section.reasons table{font-size:10.5px}section.reasons th,section.reasons td{white-space:normal;padding-left:3px;padding-right:3px}
+}
+.ind td.num,.ind td.num .s{white-space:normal;overflow-wrap:anywhere}   

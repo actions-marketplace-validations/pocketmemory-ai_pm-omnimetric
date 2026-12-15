@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pocketmemory-ai/pm-omnimetric/schema/report.schema.json",
+  "title": "PM OmniMetric result (report.json) — core fields",
+  "description": "Draft v0.1. The fields any conversion-fidelity tool needs to report so that another tool can check and reproduce the result: what was compared (input fingerprints), with which settings, what was measured, against which criterion, and the verdict. OmniMetric writes more fields than these; extra fields are allowed.",
+  "type": "object",
+  "required": ["tool", "preset", "verdict_code", "flags", "metrics", "inputs", "repro"],
+  "properties": {
+    "tool": {"type": "string", "description": "Tool name and engine version, e.g. 'PM OmniMetric 2.9.9-rd19'."},
+    "preset": {"enum": ["general", "simulation", "visual"], "description": "What the result is for; changes weights and gates."},
+    "fidelity": {"type": "number", "minimum": 0, "maximum": 100, "description": "Overall score (0-100). Informative; the verdict decides."},
+    "verdict_code": {"enum": ["pass", "review", "fail", "unmeasurable"], "description": "Final verdict."},
+    "flags": {
+      "type": "array",
+      "description": "Each failed or noted criterion (quality inspection result: criterion, level, message).",
+      "items": {
+        "type": "object",
+        "required": ["code", "level_code"],
+        "properties": {
+          "code": {"type": "string", "description": "Criterion code, e.g. MISSING, HOLES, SCALE, UNIT_SUSPECT."},
+          "level_code": {"enum": ["critical", "warning", "info"]},
+          "msg": {"type": "string"},
+          "derived": {"type": "boolean", "description": "True when this flag only follows from another cause (e.g. a whole-model scale change)."}
+        }
+      }
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Shape measures. Distances are two-way surface distances; pct_diag = % of the original bounding-box diagonal, pct_part = % of the part size.",
+      "required": ["1_mean_shape_error", "2_max_shape_error"],
+      "properties": {
+        "1_mean_shape_error": {"type": "object", "required": ["value", "pct_diag"], "properties": {"value": {"type": "number"}, "pct_diag": {"type": "number"}, "pct_part": {"type": "number"}, "score": {"type": "number"}}},
+        "2_max_shape_error": {"type": "object", "required": ["value", "pct_diag"], "properties": {"value": {"type": "number"}, "pct_diag": {"type": "number"}, "pct_part": {"type": "number"}, "method": {"type": "string"}, "range": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}, "score": {"type": "number"}}}
+      }
+    },
+    "mass": {
+      "type": ["object", "null"],
+      "description": "Validation properties of closed parts, original vs result (same idea as STEP geometric validation properties: volume, centroid).",
+      "properties": {"volume_orig": {"type": ["number", "null"]}, "volume_result": {"type": ["number", "null"]}, "volume_change_pct": {"type": ["number", "null"]}, "com_shift": {"type": ["number", "null"]}, "com_shift_pct_diag": {"type": ["number", "null"]}}
+    },
+    "inputs": {
+      "type": "object",
+      "required": ["original", "optimized"],
+      "properties": {
+        "original": {"$ref": "#/$defs/input"},
+        "optimized": {"$ref": "#/$defs/input"}
+      }
+    },
+    "unit": {"description": "Unit the files were read in (from the file or --unit)."},
+    "repro": {
+      "type": "object",
+      "required": ["id", "input_fp", "settings_fp", "result_fp", "settings"],
+      "description": "Reproduction fingerprints. Same files + same settings = same id. Checked by omnimetric-verify. Short fingerprints: they catch mistakes and casual edits, they are not a signature.",
+      "properties": {
+        "id": {"type": "string", "pattern": "^OMF-[0-9a-f]{8}-[0-9a-f]{8}-[0-9a-f]{8}$"},
+        "input_fp": {"type": "string"}, "settings_fp": {"type": "string"}, "result_fp": {"type": "string"},
+        "settings": {"type": "object", "required": ["engine", "preset", "samples", "seed"]}
+      }
+    }
+  },
+  "$defs": {
+    "input": {
+      "type": "object",
+      "required": ["sha1", "tris", "parts"],
+      "properties": {
+        "path": {"type": "string"}, "sha1": {"type": "string"},
+        "tris": {"type": "integer", "minimum": 0, "description": "Triangles as shown (instances expanded)."},
+        "parts": {"type": "integer", "minimum": 0}, "diag": {"type": "number"}
+      }
+    }
+  }
+}

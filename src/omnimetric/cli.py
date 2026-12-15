@@ -1,0 +1,177 @@
+"""사용: omnimetric <원본> <결과> [--preset general|simulation|visual] [--out 폴더] [--lang ko,en,ja] [--brief]
+종료 코드(2.9.7): 0 = 정상(판정은 report.json·출력 JSON의 verdict) · 2 = 측정 불가/오류 — 어떤 예외든 --out 폴더에 error.json을 남김(호출하는 쪽이 실패를 알 수 있게).
+정상으로 끝나면 같은 --out 폴더의 옛 error.json은 지움."""
+import sys, os, json, argparse, traceback, datetime
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+try:
+    from omnimetric import core
+except ImportError as _e:   # 12/8: Linux without libEGL/libGL - Open3D cannot load
+    if 'libEGL' in str(_e) or 'libGL' in str(_e):
+        sys.stderr.write('Open3D needs the system graphics libraries on Linux (no screen or GPU needed).' + chr(10) + '  Debian/Ubuntu: sudo apt-get install -y libegl1 libgl1 libgomp1' + chr(10) + '  (' + str(_e) + ')' + chr(10)); sys.exit(2)
+    raise
+import warnings; warnings.filterwarnings('ignore', category=RuntimeWarning)   # 12/8: 계산 경고가 결과 줄에 섞이지 않게(결과 그대로)
+for _st in (sys.stdout, sys.stderr):
+    try: _st.reconfigure(encoding='utf-8', errors='replace')
+    except Exception: pass
+
+
+def _pc(x, d):                                                                              
+    return '>10000' if x is not None and x >= 1e4 else f'{x:.{d}f}'
+
+
+def brief(r):
+    m = r['metrics']; f = lambda x: '—' if x is None else f'{x:.1f}'
+    sv = m['6_shape_visual']; tv = m['7_texture_visual']
+    return (f"점수 {r['fidelity']:.2f} [{r['verdict']}] | 평균 {_pc(m['1_mean_shape_error']['pct_part'], 4)}% 최대 {_pc(m['2_max_shape_error']['pct_part'], 2)}%(부품 대비) "
+            f"| SMR {f(m['3_points_within_tol']['score'])} F1 {f(m['4_f1']['score'])} 법선 {f(m['5_normal']['score'])}"
+            f"(구멍 {m['5_normal']['pnwe_pct']:.2f}% 모서리 {f(m['5_normal']['edge_preservation'])}) "
+            f"| 형상시각 {f(sv['score'] if sv else None)} 텍스처 {f(tv['score'] if tv else None)} | 관문 {[x['code'] for x in r['flags']]} | {r['run']['sec']}초")
+
+
+def brief_en(r):
+    m = r['metrics']; f = lambda x: '-' if x is None else f'{x:.1f}'
+    sv = m['6_shape_visual']; tv = m['7_texture_visual']
+    vc = {'합격': 'pass', '검토': 'review', '불합격': 'fail'}.get(r['verdict'], r['verdict'])
+    return (f"score {r['fidelity']:.2f} [{vc}] | mean {_pc(m['1_mean_shape_error']['pct_part'], 4)}% max {_pc(m['2_max_shape_error']['pct_part'], 2)}% (of part size) "
+            f"| SMR {f(m['3_points_within_tol']['score'])} F1 {f(m['4_f1']['score'])} normal {f(m['5_normal']['score'])} "
+            f"| shape view {f(sv['score'] if sv else None)} texture {f(tv['score'] if tv else None)} | flags {[x['code'] for x in r['flags']]} | id {r['repro']['id']} | {r['run']['sec']} s"
+            + _parts_en(r)
+            + ("\nunit: the sizes look like millimetres read as metres - run again with --unit mm" if any(x.get('code') == 'UNIT_SUSPECT' for x in r['flags']) else ''))
+
+
+def _parts_en(r):
+    cs = [c for c in (r.get('collapsed_parts') or {}).values() if c.get('part')]
+    cs.sort(key=lambda c: c.get('kind') not in ('사라짐', 'missing'))
+    lines = [f"\n{'missing part' if c.get('kind') in ('사라짐', 'missing') else 'part shape badly changed (part still there)'}: {c['part']} ({_where_en(c)})" for c in cs[:3]]
+    return ''.join(lines) + (f"\n... and {len(cs) - 3} more in the report's part table" if len(cs) > 3 else '')
+
+
+def _where_en(c):
+    b = c.get('box'); t3 = lambda x: 0 if x < 0.34 else (2 if x > 0.66 else 1)
+    ws = [w for w in (('lower', '', 'upper')[t3(b[1])], ('left', '', 'right')[t3(b[0])], ('back', '', 'front')[t3(b[2])]) if w] if b else []
+    return ((' '.join(ws) + ' part of the model') if ws else 'middle of the model') + (f", near {c['near']}" if c.get('near') else '')
+
+
+ERR_EN = [  # 공개판 화면 출력용 오류 문장 영어표(엔진 오류 25개). 원문은 error.json 'msg'에 그대로 두고 'msg_en'을 더함.
+ (r'^파일 없음: (.*)$', r'File not found: \1'),
+ (r'^빈 파일\(0바이트\)$', 'Empty file (0 bytes)'),
+ (r'^유효한 면이 없음$', 'No valid faces (every triangle has zero area - if the model is extremely small, check its unit or use --unit)'),
+ (r'^IFC에 형상이 없음$', 'The IFC file has no geometry'),
+ (r'^면\(삼각형\)이 없는 파일 — 점군·선만 있음$', 'No faces (triangles) in the file - points or lines only'),
+ (r'^쓸 수 있는 면이 없음\(정점이 모두 깨짐\)$', 'No usable faces (all vertices are broken)'),
+ (r'^glTF 머리말 없음$', 'Missing glTF header'),
+ (r'^GLB 파일이 깨졌거나 잘림 — 다시 내보내 주세요\((.*)\)$', r'The GLB file is broken or truncated - please export it again (\1)'),
+ (r'^GLB 파일이 아님 — 내용은 (.*) 파일로 보임\(확장자를 (.*)로 바꿔 넣어 주세요\)$', r'Not a GLB file - the content looks like \1. Rename it to \2 and try again'),
+ (r'^압축 GLB\((.*)\)를 풀지 못함 — 압축을 푼 GLB로 넣어 주세요$', r'Cannot decode compressed GLB (\1) - install the decoder once (README, "Compressed GLB") or use an uncompressed GLB'),
+ (r'^정규화 양자화 GLB\(KHR_mesh_quantization\)를 풀지 못함 — 양자화를 푼 GLB로 넣어 주세요$', 'Cannot decode quantized GLB (KHR_mesh_quantization) - install the decoder once (README, "Compressed GLB") or use a dequantized GLB'),
+ (r'^ 파일을 읽지 못함 — 깨졌거나 형식이 맞지 않음\((.*)\)$', r'Cannot read the input - it is a folder or has no file extension (\1)'),
+ (r'^(\w+) 파일을 읽지 못함 — 깨졌거나 형식이 맞지 않음\((.*)\)$', r'Cannot read the \1 file - broken or wrong format (\2)'),
+ (r'^CAD\(STEP·IGES\)를 읽는 변환기가 없음\(GLB로 바꿔 넣어 주세요\)$', 'No converter for CAD (STEP/IGES) is installed - please convert to GLB first'),
+ (r'^CAD 변환 실패$', 'CAD conversion failed'),
+ (r'^CAD 읽기 실패$', 'Cannot read the CAD file'),
+ (r'^FBX는 FBX SDK.*$', 'FBX needs the Autodesk FBX SDK (Python fbx module) or a converter (FBX2glTF or Blender) - please convert to GLB first'),
+ (r'^FBX 변환 실패$', 'FBX conversion failed'),
+ (r'^FBX 파일을 읽지 못함 — 깨졌거나 형식이 맞지 않음\((.*)\)$', r'Cannot read the FBX file - broken or wrong format (\1)'),
+ (r'^FBX 파일을 읽지 못함\(가져오기 실패\)$', 'Cannot read the FBX file (import failed)'),
+ (r'^FBX SDK\(fbx 모듈\)가 없음$', 'The FBX SDK (fbx module) is not installed'),
+ (r'^GLB 가 아님: (.*)$', r'Not a GLB file: \1'),
+ (r'^PM 편집기 관절 JSON\(pm-joints\)이 아님$', 'Not a PM editor joint JSON (pm-joints)'),
+ (r'^계산 중 입력 메시가 바뀜\(내부 오류\) — 다시 실행해 주세요$', 'The input mesh changed during the calculation (internal error) - please run again'),
+ (r'^pm_constants\.json 없음.*$', 'pm_constants.json not found - set PM_CONSTANTS or reinstall the package'),
+ (r'^--lang 은 ko,en,ja 중에서: (.*)$', r'--lang must be ko, en or ja: \1'),
+ (r'^인자 오류\(종료 코드 (\d+)\)$', r'Argument error (exit code \1)'),
+]
+
+
+def msg_en(m):
+    import re
+    for pat, rep in ERR_EN:
+        if re.match(pat, m): return re.sub(pat, rep, m)
+    return m
+
+
+def en_view(r):
+    # 명령줄에 찍는 결과(영어 보기): 판정·수준은 엔진 영어 코드, 알림 문장은 리포트와 같은 영어 문장. 결과 파일은 그대로.
+    from omnimetric import report
+    v = {k: x for k, x in r.items() if not k.startswith('_')}
+    v['verdict'] = r.get('verdict_code', r.get('verdict'))
+    flags = [dict(f, level=f.get('level_code', f.get('level')), msg=report.flag_text(f, 'en', r.get('info'))) for f in r.get('flags', [])]
+    from omnimetric.notes_en import view_en
+    v = view_en({k: x for k, x in v.items() if k != 'flags'}); v['flags'] = flags
+    if isinstance(v.get('info'), dict) and v['info'].get('verdict') in ('합격', '검토', '불합격'): v['info']['verdict'] = {'합격': 'pass', '검토': 'review', '불합격': 'fail'}[v['info']['verdict']]
+    return v
+
+
+HELP_EN = dict(
+ orig='original model (GLB, glTF, OBJ, STL, PLY, IFC, USD; STEP/IGES/FBX need an extra converter)',
+ opt='result model to check against the original',
+ preset='general | simulation | visual (default general)', out='folder for report.json, report_en.html and images',
+ brief='print a one-line summary', unit='file unit (GLB, OBJ, STL and PLY carry no unit; default follows glTF: meters)',
+ norender='skip the 3D view images (faster)', align='align the result to the original before measuring',
+ tol_mm='your tolerance in mm - judge against it instead of the default reference', total_kg='total mass in kg (physics checks)',
+ work="report cover 'work' line, e.g. 'my optimizer v2' (empty for a plain check)",
+ sample_id="sample report id shown on the cover, e.g. SAMPLE-0001", setting_ratio='reduction setting %% used to make the result (shown in the summary)',
+ lang='report languages, comma separated: en, ko, ja (default en)')
+
+def _error(a, stage, e, out_hint=None):
+    """실패를 알리는 작은 파일: error.json(엔진 버전·단계·예외 종류·메시지·입력 파일 이름·시각·마지막 줄 추적)."""
+    err = dict(verdict='측정 불가', verdict_code='cannot_measure', error=type(e).__name__, msg=str(e)[:500], msg_en=msg_en(str(e)[:500]), stage=stage, tool=f'PM OmniMetric {core.VERSION}',
+               orig=os.path.basename(a.orig) if a is not None else None, opt=os.path.basename(a.opt) if a is not None else None,
+               time=datetime.datetime.now().isoformat(timespec='seconds'), trace=traceback.format_exc().strip().splitlines()[-6:])
+    out = a.out if a is not None else out_hint
+    if out:
+        try:
+            os.makedirs(out, exist_ok=True)
+            json.dump(err, open(os.path.join(out, 'error.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        except Exception: pass
+    print(json.dumps(dict(error=err['error'], msg=err['msg_en'], verdict=err['verdict_code'], stage=err['stage']), ensure_ascii=False))
+    return 2
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(); ap.add_argument('orig'); ap.add_argument('opt')
+    ap.add_argument('--preset', default='general'); ap.add_argument('--out'); ap.add_argument('--brief', action='store_true')
+    ap.add_argument('--unit', choices=['mm', 'cm', 'm', 'in'], help='file unit for GLB/OBJ/STL/PLY (these formats store no unit; default is the glTF standard, metres). USD/IFC/STEP keep their own unit'); ap.add_argument('--norender', action='store_true'); ap.add_argument('--align', action='store_true'); ap.add_argument('--tol-mm', type=float); ap.add_argument('--total-kg', type=float, help='total mass in kg (scale or datasheet); for USD with physics values, adds the scale-factor line')
+    ap.add_argument('--work', default='', help="'Work:' line on the cover, e.g. 'decimated for web viewer' (leave empty for a stand-alone check)"); ap.add_argument('--issue', action='store_true', help='issue a report number OM-YYMM-0001 for delivery')
+    ap.add_argument('--sample-id', help="sample report id (e.g. SAMPLE-0001), shown instead of 'draft (no report number)'")
+    ap.add_argument('--setting-ratio', type=float, help='reduction setting %% used for the conversion (e.g. 60), shown before the face-count line')
+    try:
+        from importlib.metadata import version as _pv; _pkg = _pv('pm-omnimetric')
+    except Exception:
+        _pkg = 'source'
+    ap.add_argument('--version', action='version', version=f'pm-omnimetric {_pkg} (engine {core.VERSION})')
+    ap.add_argument('--fail-on', choices=['fail', 'review'], help='for scripts/CI: exit with code 1 when the verdict is fail (or review-or-worse with "review"); errors still exit with 2')
+    ap.add_argument('--lang', default='en', help='report language(s), comma separated: ko -> report.html, en -> report_en.html, ja -> report_ja.html')
+    for _x in ap._actions:
+        if _x.dest in HELP_EN: _x.help = HELP_EN[_x.dest]
+        if _x.dest in ('issue', 'total_kg'): _x.help = argparse.SUPPRESS   # 회사 공식 리포트 번호 발급은 공개판에서 숨김
+    a = None; stage = 'args'
+    av = list(sys.argv[1:] if argv is None else argv)
+    out_hint = next((av[i + 1] for i, x in enumerate(av[:-1]) if x == '--out'), None) or next((x.split('=', 1)[1] for x in av if x.startswith('--out=')), None)
+    try:
+        a = ap.parse_args(argv)
+        langs = [x.strip().lower() for x in a.lang.split(',') if x.strip()]
+        bad = [x for x in langs if x not in ('ko', 'en', 'ja')]
+        if bad or not langs: raise ValueError(f'--lang 은 ko,en,ja 중에서: {a.lang}')
+        stage = 'evaluate'
+        r = core.evaluate(a.orig, a.opt, a.preset, render=not a.norender, align=a.align, tol_mm=a.tol_mm, total_kg=a.total_kg, unit=a.unit)
+        if a.out:
+            stage = 'report'
+            from omnimetric import report, brand
+            report.write(r, a.out, a.work, brand.issue('lightweight' if a.work else 'verify', os.path.basename(a.opt)) if a.issue else 'OM-DRAFT', langs=langs, sample_id=a.sample_id, setting=a.setting_ratio)
+            try: os.remove(os.path.join(a.out, 'error.json'))
+            except FileNotFoundError: pass
+        stage = 'print'
+        print((brief if langs[0] == 'ko' else brief_en)(r) if a.brief else json.dumps(({k: v for k, v in r.items() if not k.startswith('_')} if langs[0] == 'ko' else en_view(r)), ensure_ascii=False, indent=1, default=float))
+        if a.fail_on and r.get('verdict') in (('불합격',) if a.fail_on == 'fail' else ('불합격', '검토')): return 1
+        return 0
+    except SystemExit as e:                                           
+        if e.code in (0, None): return 0
+        return _error(a, stage, RuntimeError(f'인자 오류(종료 코드 {e.code})'), out_hint)
+    except BaseException as e:                                                                  
+        return _error(a, stage, e, out_hint)
+
+
+if __name__ == "__main__":
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.exit(main())

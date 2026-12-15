@@ -1,0 +1,71 @@
+{
+  "version": "2026-11-13.1",
+  "units": {
+    "mm_per_m": 1000.0
+  },
+  "frames": {
+    "cad_glb_to_urdf": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    ],
+    "gltf_to_urdf": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ]
+    ]
+  },
+  "mass": {
+    "default_density_kg_m3": 1240.0
+  },
+  "joint": {
+    "default_effort": 3.0,
+    "default_velocity": 3.14
+  },
+  "urdf": {
+    "max_collision_tris": 5000
+  },
+  "mujoco": {
+    "compiler": {
+      "meshdir": ".",
+      "balanceinertia": "false",
+      "fusestatic": "false",
+      "inertiafromgeom": "false"
+    },
+    "discardvisual_default": "false"
+  },
+  "overlap": {
+    "shrink_mm": 1.0,
+    "overlap_mm": 0.01,
+    "touch_margin_mm": 0.1,
+    "dist_max_m": 0.02,
+    "random_poses": 1000
+  },
+  "paths": {
+    "tmp": ""
+  }
+}

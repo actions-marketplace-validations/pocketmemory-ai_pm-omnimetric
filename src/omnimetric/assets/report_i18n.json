@@ -1,0 +1,906 @@
+{
+ "source": "web/static/i18n.js",
+ "built": "2026-11-12",
+ "page": {
+  "en": {
+   "m.chamfer": "Mean shape error",
+   "m.hausdorff": "Max shape error",
+   "m.smr": "Within tolerance",
+   "m.f1": "F1",
+   "m.normal": "Normals · holes · edges",
+   "m.shape_visual": "Shape visual",
+   "m.texture_visual": "Texture · color",
+   "rep.rule": "Any critical item means Fail, regardless of the score.",
+   "rep.why": "Why this verdict",
+   "rep.map": "3D error map",
+   "rep.hint": "Drag to rotate, scroll to zoom",
+   "rep.metrics": "8 metrics",
+   "rep.parts": "Parts with problems",
+   "rep.printTitle": "PM OmniMetric Report — Shape & Information Retention",
+   "rep.printFoot": "PM OmniMetric test-version report. Scores and verdicts are for reference only and do not guarantee quality. The calculation method (weights and thresholds) is in the open-source code.",
+   "rep.again": "Verify other files",
+   "tr.title": "Why this score",
+   "tr.sub": "We do not disclose the calculation, but we show what was measured.",
+   "tr.distT": "Measured distances",
+   "tr.distN": "Actual distances measured with 200,000 points on each surface, both ways (shown in mm — file units if the file has no unit). The score compares these distances with each part’s size.",
+   "tr.cmpT": "View with the largest difference",
+   "tr.orig": "Original",
+   "tr.res": "Result",
+   "tr.cmpN": "Drawn with the same camera and lighting. Of all directions, the one that differs most is shown.",
+   "tr.reproT": "Same result every time",
+   "tr.scopeT": "What is measured · what is not",
+   "tr.y1": "Visible surface distance, edges, holes, face direction",
+   "tr.y2": "Shape from many directions, color and texture of visible surfaces",
+   "tr.y3": "Missing or collapsed parts, geometry not in the original",
+   "tr.y4": "Part names, hierarchy, attributes, UV and materials kept (structure score, included in the verdict)",
+   "tr.y5": "Simulation impact (volume, center of mass, gaps between parts, collision overlap) and customer tolerance (mm)",
+   "tr.n1": "Material property values, animation, file size",
+   "tr.n2": "Non-visible textures such as normal and roughness maps",
+   "tr.n3": "Hidden internal parts are scored only for the Simulation purpose",
+   "sim.title": "Impact on simulation",
+   "sim.sub": "Mass properties of the original and the result, assuming the same density.",
+   "rep.legend": "<i class=\"lg lg--b\"></i>Same<i class=\"lg lg--y\"></i>Caution<i class=\"lg lg--r\"></i>Large deviation (0.3% of model size or more)"
+  },
+  "ja": {
+   "m.chamfer": "平均形状誤差",
+   "m.hausdorff": "最大形状誤差",
+   "m.smr": "許容範囲内の割合",
+   "m.f1": "F1",
+   "m.normal": "面の向き・穴・エッジ",
+   "m.shape_visual": "形状ビジュアル",
+   "m.texture_visual": "テクスチャ・色",
+   "rep.rule": "致命的な項目があれば、スコアに関係なく不合格です。",
+   "rep.why": "判定の理由",
+   "rep.map": "3D誤差マップ",
+   "rep.hint": "ドラッグで回転、ホイールで拡大",
+   "rep.metrics": "8つの指標",
+   "rep.parts": "問題のある部品",
+   "rep.printTitle": "PM OmniMetric レポート — 形状・情報保持",
+   "rep.printFoot": "PM OmniMetric 試験版レポートです。スコアと判定は参考値であり、品質を保証するものではありません。計算方法（重み・基準値）はオープンソースのコードで公開しています。",
+   "rep.again": "別のファイルを検証",
+   "tr.title": "このスコアの根拠",
+   "tr.sub": "計算方法は公開しませんが、何を測ってこうなったかはお見せします。",
+   "tr.distT": "実際に測った距離",
+   "tr.distN": "各表面の20万点で双方向に測った実際の距離です（mmで表示。単位のないファイルはファイル単位）。スコアはこの距離を部品の大きさと比べて作ります。",
+   "tr.cmpT": "差が最も大きい方向",
+   "tr.orig": "原本",
+   "tr.res": "結果",
+   "tr.cmpN": "同じカメラ・同じ照明で描いた形です。複数方向のうち最も違う方向を選びました。",
+   "tr.reproT": "何度測っても同じ結果",
+   "tr.scopeT": "測るもの · 測らないもの",
+   "tr.y1": "見える表面の距離・エッジ・穴・面の向き",
+   "tr.y2": "複数方向から見た形、見える表面の色・テクスチャ",
+   "tr.y3": "消えた・崩れた部品、原本にない形状",
+   "tr.y4": "部品名・階層・属性・UV・材質の維持（情報・構造スコア、判定に反映）",
+   "tr.y5": "シミュレーションへの影響（体積・重心・部品間のすき間・衝突の重なり）、お客様の許容誤差（mm）",
+   "tr.n1": "材料の物性値、アニメーション、ファイル容量",
+   "tr.n2": "法線マップ・粗さマップなど見えないテクスチャ",
+   "tr.n3": "外から見えない内部部品はシミュレーション基準でのみスコアに含めます",
+   "sim.title": "シミュレーションへの影響",
+   "sim.sub": "密度が同じとみなして、原本と結果の質量特性を比較しました。",
+   "rep.legend": "<i class=\"lg lg--b\"></i>同じ<i class=\"lg lg--y\"></i>注意<i class=\"lg lg--r\"></i>大きなずれ（モデルサイズの0.3%以上）"
+  }
+ },
+ "run": {
+  "en": {
+   "verdict": {
+    "pass": "Pass",
+    "warn": "Review",
+    "fail": "Fail"
+   },
+   "level": {
+    "crit": "Critical",
+    "warn": "Caution",
+    "info": "Info"
+   },
+   "meta": [
+    "Original",
+    "Result",
+    "Face reduction",
+    "Parts (shells)",
+    "Purpose",
+    "Compute time"
+   ],
+   "faces": "faces",
+   "preset": {
+    "general": "General",
+    "simulation": "Simulation",
+    "visual": "Web · visualization"
+   },
+   "kind": {
+    "missing": "Missing",
+    "collapse": "Collapsed"
+   },
+   "na": "N/A",
+   "id": "Report ID",
+   "date": "Issued",
+   "scope": "Scope: the items listed in this report",
+   "samples": "Samples",
+   "same": "Same files + same engine = same score",
+   "ver": "Engine",
+   "fp": "File fingerprints",
+   "noFlags": "No items triggered the verdict.",
+   "infoItems": {
+    "names": "Part names",
+    "hierarchy": "Hierarchy (parent-child)",
+    "attributes": "Attributes (metadata)",
+    "uv": "UV",
+    "materials": "Material assignment",
+    "instances": "Instances (shared repeated parts)"
+   }
+  },
+  "ja": {
+   "verdict": {
+    "pass": "合格",
+    "warn": "要確認",
+    "fail": "不合格"
+   },
+   "level": {
+    "crit": "致命",
+    "warn": "注意",
+    "info": "情報"
+   },
+   "meta": [
+    "原本",
+    "結果",
+    "面の削減",
+    "部品（かたまり）",
+    "用途基準",
+    "計算時間"
+   ],
+   "faces": "面",
+   "preset": {
+    "general": "一般",
+    "simulation": "シミュレーション",
+    "visual": "Web・可視化"
+   },
+   "kind": {
+    "missing": "消失",
+    "collapse": "崩れ"
+   },
+   "na": "該当なし",
+   "id": "レポート番号",
+   "date": "発行",
+   "scope": "測定範囲:本レポートに記載の項目",
+   "samples": "サンプル",
+   "same": "同じファイル + 同じエンジン = 同じスコア",
+   "ver": "エンジン",
+   "fp": "ファイル指紋",
+   "noFlags": "判定に該当する項目はありません。",
+   "infoItems": {
+    "names": "部品名",
+    "hierarchy": "階層（親子）",
+    "attributes": "属性（メタデータ）",
+    "uv": "UV",
+    "materials": "材質の割り当て",
+    "instances": "インスタンス（繰り返し部品の共有）"
+   }
+  }
+ },
+ "flag": {
+  "en": {
+   "SCALE_SMALL": [
+    "Overall size differs from the original by undefined% (same ratio in all directions) — shape measured after matching size. Check export scale or units",
+    "Overall size differs from the original by \u00010\u0002% (same ratio in all directions) — shape measured after matching size. Check export scale or units",
+    "Overall size differs from the original by \u00010\u0002% (same ratio in all directions) — shape measured after matching size. Check export scale or units",
+    "Overall size differs from the original by \u00010\u0002% (same ratio in all directions) — shape measured after matching size. Check export scale or units",
+    "Overall size differs from the original by \u00010\u0002% (same ratio in all directions) — shape measured after matching size. Check export scale or units",
+    "Overall size differs from the original by \u00010\u0002% (same ratio in all directions) — shape measured after matching size. Check export scale or units",
+    "Overall size differs from the original by \u00010\u0002% (same ratio in all directions) — shape measured after matching size. Check export scale or units",
+    "Overall size differs from the original by \u00010\u0002% (same ratio in all directions) — shape measured after matching size. Check export scale or units"
+   ],
+   "DUPLICATE": [
+    "Duplicate overlapping faces undefined% — causes flicker and wasted size",
+    "Duplicate overlapping faces \u00010\u0002% — causes flicker and wasted size",
+    "Duplicate overlapping faces \u00010\u0002% — causes flicker and wasted size",
+    "Duplicate overlapping faces \u00010\u0002% — causes flicker and wasted size",
+    "Duplicate overlapping faces \u00010\u0002% — causes flicker and wasted size",
+    "Duplicate overlapping faces \u00010\u0002% — causes flicker and wasted size",
+    "Duplicate overlapping faces \u00010\u0002% — causes flicker and wasted size",
+    "Duplicate overlapping faces \u00010\u0002% — causes flicker and wasted size"
+   ],
+   "HIDDEN": [
+    "undefined hidden internal part(s) removed or changed (undefined% of original surface)",
+    "\u00010\u0002 hidden internal part(s) removed or changed (undefined% of original surface)",
+    "\u00010\u0002 hidden internal part(s) removed or changed (\u00011\u0002% of original surface)",
+    "\u00010\u0002 hidden internal part(s) removed or changed (\u00011\u0002% of original surface)",
+    "\u00010\u0002 hidden internal part(s) removed or changed (\u00011\u0002% of original surface)",
+    "\u00010\u0002 hidden internal part(s) removed or changed (\u00011\u0002% of original surface)",
+    "\u00010\u0002 hidden internal part(s) removed or changed (\u00011\u0002% of original surface)",
+    "\u00010\u0002 hidden internal part(s) removed or changed (\u00011\u0002% of original surface)"
+   ],
+   "STEP_PROPS": [
+    "Result vs exact CAD (STEP) values — volume undefined%, surface area undefined%, center of mass undefined mm",
+    "Result vs exact CAD (STEP) values — volume \u00010\u0002%, surface area undefined%, center of mass undefined mm",
+    "Result vs exact CAD (STEP) values — volume \u00010\u0002%, surface area \u00011\u0002%, center of mass undefined mm",
+    "Result vs exact CAD (STEP) values — volume \u00010\u0002%, surface area \u00011\u0002%, center of mass \u00012\u0002 mm",
+    "Result vs exact CAD (STEP) values — volume \u00010\u0002%, surface area \u00011\u0002%, center of mass \u00012\u0002 mm",
+    "Result vs exact CAD (STEP) values — volume \u00010\u0002%, surface area \u00011\u0002%, center of mass \u00012\u0002 mm",
+    "Result vs exact CAD (STEP) values — volume \u00010\u0002%, surface area \u00011\u0002%, center of mass \u00012\u0002 mm",
+    "Result vs exact CAD (STEP) values — volume \u00010\u0002%, surface area \u00011\u0002%, center of mass \u00012\u0002 mm"
+   ],
+   "STRUCTURE": [
+    "Parts undefined → undefined — not part of the shape score",
+    "Parts \u00010\u0002 → undefined — not part of the shape score",
+    "Parts \u00010\u0002 → \u00011\u0002 — not part of the shape score",
+    "Parts \u00010\u0002 → \u00011\u0002, \u00012\u0002% of names kept — not part of the shape score",
+    "Parts \u00010\u0002 → \u00011\u0002, \u00012\u0002% of names kept — not part of the shape score",
+    "Parts \u00010\u0002 → \u00011\u0002, \u00012\u0002% of names kept — not part of the shape score",
+    "Parts \u00010\u0002 → \u00011\u0002, \u00012\u0002% of names kept — not part of the shape score",
+    "Parts \u00010\u0002 → \u00011\u0002, \u00012\u0002% of names kept — not part of the shape score"
+   ],
+   "INFO_LOSS": [
+    "Structure & information undefined — less kept: \u0004",
+    "Structure & information \u00010\u0002 — less kept: \u0004",
+    "Structure & information \u00010\u0002 — less kept: \u0004",
+    "Structure & information \u00010\u0002 — less kept: \u0004",
+    "Structure & information \u00010\u0002 — less kept: \u0004",
+    "Structure & information \u00010\u0002 — less kept: \u0004",
+    "Structure & information \u00010\u0002 — less kept: \u0004",
+    "Structure & information \u00010\u0002 — less kept: \u0004"
+   ],
+   "SCALE": [
+    "Size differs (result/original undefined×). Not a unit mismatch — check whether some parts moved out or rotated, or the shape changed",
+    "Size differs (result/original \u00010\u0002×). Not a unit mismatch — check whether some parts moved out or rotated, or the shape changed",
+    "Size differs (result/original \u00010\u0002×). Possible unit mismatch (×\u00011\u0002)",
+    "Size differs (result/original \u00010\u0002×). Possible unit mismatch (×\u00011\u0002)",
+    "Size differs (result/original \u00010\u0002×). Possible unit mismatch (×\u00011\u0002)",
+    "Size differs (result/original \u00010\u0002×). Possible unit mismatch (×\u00011\u0002)",
+    "Size differs (result/original \u00010\u0002×). Possible unit mismatch (×\u00011\u0002)",
+    "Size differs (result/original \u00010\u0002×). Possible unit mismatch (×\u00011\u0002)"
+   ],
+   "OFFSET": [
+    "Position is off (center shifted undefined% of the diagonal)",
+    "Position is off (center shifted \u00010\u0002% of the diagonal)",
+    "Position is off (center shifted \u00010\u0002% of the diagonal)",
+    "Position is off (center shifted \u00010\u0002% of the diagonal)",
+    "Position is off (center shifted \u00010\u0002% of the diagonal)",
+    "Position is off (center shifted \u00010\u0002% of the diagonal)",
+    "Position is off (center shifted \u00010\u0002% of the diagonal)",
+    "Position is off (center shifted \u00010\u0002% of the diagonal)"
+   ],
+   "INVERTED": [
+    "Faces point the opposite way to the original (undefined% of visible surface) — may look black or invisible in some viewers",
+    "Faces point the opposite way to the original (\u00010\u0002% of visible surface) — may look black or invisible in some viewers",
+    "Faces point the opposite way to the original (\u00010\u0002% of visible surface) — may look black or invisible in some viewers",
+    "Faces point the opposite way to the original (\u00010\u0002% of visible surface) — may look black or invisible in some viewers",
+    "Faces point the opposite way to the original (\u00010\u0002% of visible surface) — may look black or invisible in some viewers",
+    "Faces point the opposite way to the original (\u00010\u0002% of visible surface) — may look black or invisible in some viewers",
+    "Faces point the opposite way to the original (\u00010\u0002% of visible surface) — may look black or invisible in some viewers",
+    "Faces point the opposite way to the original (\u00010\u0002% of visible surface) — may look black or invisible in some viewers"
+   ],
+   "HOLES": [
+    "Newly opened edges: undefined%",
+    "Newly opened edges: \u00010\u0002%",
+    "Newly opened edges: \u00010\u0002%",
+    "Newly opened edges: \u00010\u0002%",
+    "Newly opened edges: \u00010\u0002%",
+    "Newly opened edges: \u00010\u0002%",
+    "Newly opened edges: \u00010\u0002%",
+    "Newly opened edges: \u00010\u0002%"
+   ],
+   "FLIP": [
+    "Flipped faces: undefined%",
+    "Flipped faces: \u00010\u0002%",
+    "Flipped faces: \u00010\u0002%",
+    "Flipped faces: \u00010\u0002%",
+    "Flipped faces: \u00010\u0002%",
+    "Flipped faces: \u00010\u0002%",
+    "Flipped faces: \u00010\u0002%",
+    "Flipped faces: \u00010\u0002%"
+   ],
+   "MISSING": [
+    "undefined part(s) likely missing (most of the part’s visible surface is gone in the result)",
+    "\u00010\u0002 part(s) likely missing (most of the part’s visible surface is gone in the result)",
+    "\u00010\u0002 part(s) likely missing (most of the part’s visible surface is gone in the result)",
+    "\u00010\u0002 part(s) likely missing (most of the part’s visible surface is gone in the result)",
+    "\u00010\u0002 part(s) likely missing (most of the part’s visible surface is gone in the result)",
+    "\u00010\u0002 part(s) likely missing (most of the part’s visible surface is gone in the result)",
+    "\u00010\u0002 part(s) likely missing (most of the part’s visible surface is gone in the result)",
+    "\u00010\u0002 part(s) likely missing (most of the part’s visible surface is gone in the result)"
+   ],
+   "COLLAPSE": [
+    "undefined part(s) likely collapsed (error is at least half of the local thickness or size)",
+    "\u00010\u0002 part(s) likely collapsed (error is at least half of the local thickness or size)",
+    "\u00010\u0002 part(s) likely collapsed (error is at least half of the local thickness or size)",
+    "\u00010\u0002 part(s) likely collapsed (error is at least half of the local thickness or size)",
+    "\u00010\u0002 part(s) likely collapsed (error is at least half of the local thickness or size)",
+    "\u00010\u0002 part(s) likely collapsed (error is at least half of the local thickness or size)",
+    "\u00010\u0002 part(s) likely collapsed (error is at least half of the local thickness or size)",
+    "\u00010\u0002 part(s) likely collapsed (error is at least half of the local thickness or size)"
+   ],
+   "EXTRA": [
+    "Geometry not in the original appears in the result (undefined% of result surface, up to undefined away)",
+    "Geometry not in the original appears in the result (\u00010\u0002% of result surface, up to undefined away)",
+    "Geometry not in the original appears in the result (\u00010\u0002% of result surface, up to \u00011\u0002 away)",
+    "Geometry not in the original appears in the result (\u00010\u0002% of result surface, up to \u00011\u0002 away)",
+    "Geometry not in the original appears in the result (\u00010\u0002% of result surface, up to \u00011\u0002 away)",
+    "Geometry not in the original appears in the result (\u00010\u0002% of result surface, up to \u00011\u0002 away)",
+    "Geometry not in the original appears in the result (\u00010\u0002% of result surface, up to \u00011\u0002 away)",
+    "Geometry not in the original appears in the result (\u00010\u0002% of result surface, up to \u00011\u0002 away)"
+   ],
+   "CRITICAL_REGION": [
+    "Large error in critical regions (edges, thin walls, small parts): 99th percentile = undefined% of part size",
+    "Large error in critical regions (edges, thin walls, small parts): 99th percentile = undefined% of part size",
+    "Large error in critical regions (edges, thin walls, small parts): 99th percentile = \u00011\u0002% of part size",
+    "Large error in critical regions (edges, thin walls, small parts): 99th percentile = \u00011\u0002% of part size",
+    "Large error in critical regions (edges, thin walls, small parts): 99th percentile = \u00011\u0002% of part size",
+    "Large error in critical regions (edges, thin walls, small parts): 99th percentile = \u00011\u0002% of part size",
+    "Large error in critical regions (edges, thin walls, small parts): 99th percentile = \u00011\u0002% of part size",
+    "Large error in critical regions (edges, thin walls, small parts): 99th percentile = \u00011\u0002% of part size"
+   ],
+   "RENDER": [
+    "No shape render was produced → shape visual excluded (not scored as 0)",
+    "No shape render was produced → shape visual excluded (not scored as 0)",
+    "No shape render was produced → shape visual excluded (not scored as 0)",
+    "No shape render was produced → shape visual excluded (not scored as 0)",
+    "No shape render was produced → shape visual excluded (not scored as 0)",
+    "No shape render was produced → shape visual excluded (not scored as 0)",
+    "No shape render was produced → shape visual excluded (not scored as 0)",
+    "No shape render was produced → shape visual excluded (not scored as 0)"
+   ],
+   "TEX_LOST": [
+    "The original has color or texture, but the result does not",
+    "The original has color or texture, but the result does not",
+    "The original has color or texture, but the result does not",
+    "The original has color or texture, but the result does not",
+    "The original has color or texture, but the result does not",
+    "The original has color or texture, but the result does not",
+    "The original has color or texture, but the result does not",
+    "The original has color or texture, but the result does not"
+   ],
+   "ALIGNED": [
+    "Units, axes and position of the result were aligned to the original before measuring",
+    "Units, axes and position of the result were aligned to the original before measuring",
+    "Units, axes and position of the result were aligned to the original before measuring",
+    "Units, axes and position of the result were aligned to the original before measuring",
+    "Units, axes and position of the result were aligned to the original before measuring",
+    "Units, axes and position of the result were aligned to the original before measuring",
+    "Units, axes and position of the result were aligned to the original before measuring",
+    "Units, axes and position of the result were aligned to the original before measuring"
+   ],
+   "STUDIO_TOL": [
+    "Max shape error is undefined% of part size — above the default stop limit (undefined%)",
+    "Max shape error is \u00010\u0002% of part size — above the default stop limit (undefined%)",
+    "Max shape error is \u00010\u0002% of part size — above the default stop limit (\u00011\u0002%)",
+    "Max shape error is \u00010\u0002% of part size — above the default stop limit (\u00011\u0002%)",
+    "Max shape error is \u00010\u0002% of part size — above the default stop limit (\u00011\u0002%)",
+    "Max shape error is \u00010\u0002% of part size — above the default stop limit (\u00011\u0002%)",
+    "Max shape error is \u00010\u0002% of part size — above the default stop limit (\u00011\u0002%)",
+    "Max shape error is \u00010\u0002% of part size — above the default stop limit (\u00011\u0002%)"
+   ],
+   "UNIT_CONVERTED": [
+    "The two files use different units (original undefined m, result undefined m per unit) — the result was converted to the original's units before measuring",
+    "The two files use different units (original \u00010\u0002 m, result undefined m per unit) — the result was converted to the original's units before measuring",
+    "The two files use different units (original \u00010\u0002 m, result \u00011\u0002 m per unit) — the result was converted to the original's units before measuring",
+    "The two files use different units (original \u00010\u0002 m, result \u00011\u0002 m per unit) — the result was converted to the original's units before measuring",
+    "The two files use different units (original \u00010\u0002 m, result \u00011\u0002 m per unit) — the result was converted to the original's units before measuring",
+    "The two files use different units (original \u00010\u0002 m, result \u00011\u0002 m per unit) — the result was converted to the original's units before measuring",
+    "The two files use different units (original \u00010\u0002 m, result \u00011\u0002 m per unit) — the result was converted to the original's units before measuring",
+    "The two files use different units (original \u00010\u0002 m, result \u00011\u0002 m per unit) — the result was converted to the original's units before measuring"
+   ],
+   "UV_LOST": [
+    "UVs on undefined% of the original surface are gone in the result — textures can no longer be applied",
+    "UVs on \u00010\u0002% of the original surface are gone in the result — textures can no longer be applied",
+    "UVs on \u00010\u0002% of the original surface are gone in the result — textures can no longer be applied",
+    "UVs on \u00010\u0002% of the original surface are gone in the result — textures can no longer be applied",
+    "UVs on \u00010\u0002% of the original surface are gone in the result — textures can no longer be applied",
+    "UVs on \u00010\u0002% of the original surface are gone in the result — textures can no longer be applied",
+    "UVs on \u00010\u0002% of the original surface are gone in the result — textures can no longer be applied",
+    "UVs on \u00010\u0002% of the original surface are gone in the result — textures can no longer be applied"
+   ],
+   "UV_SHIFT": [
+    "UV shift — on undefined% of the visible surface, UVs moved from their original position (torn seams or stretching). Normal if the result was re-unwrapped and re-baked → check the texture score as well",
+    "UV shift — on \u00010\u0002% of the visible surface, UVs moved from their original position (torn seams or stretching). Normal if the result was re-unwrapped and re-baked → check the texture score as well",
+    "UV shift — on \u00010\u0002% of the visible surface, UVs moved from their original position (torn seams or stretching). Normal if the result was re-unwrapped and re-baked → check the texture score as well",
+    "UV shift — on \u00010\u0002% of the visible surface, UVs moved from their original position (torn seams or stretching). Normal if the result was re-unwrapped and re-baked → check the texture score as well",
+    "UV shift — on \u00010\u0002% of the visible surface, UVs moved from their original position (torn seams or stretching). Normal if the result was re-unwrapped and re-baked → check the texture score as well",
+    "UV shift — on \u00010\u0002% of the visible surface, UVs moved from their original position (torn seams or stretching). Normal if the result was re-unwrapped and re-baked → check the texture score as well",
+    "UV shift — on \u00010\u0002% of the visible surface, UVs moved from their original position (torn seams or stretching). Normal if the result was re-unwrapped and re-baked → check the texture score as well",
+    "UV shift — on \u00010\u0002% of the visible surface, UVs moved from their original position (torn seams or stretching). Normal if the result was re-unwrapped and re-baked → check the texture score as well"
+   ],
+   "MATERIAL_EDGE": [
+    "Material boundary change — undefined% of the visible surface has a different material than the original (near boundaries undefined%)",
+    "Material boundary change — \u00010\u0002% of the visible surface has a different material than the original (near boundaries undefined%)",
+    "Material boundary change — \u00010\u0002% of the visible surface has a different material than the original (near boundaries \u00011\u0002%)",
+    "Material boundary change — \u00010\u0002% of the visible surface has a different material than the original (near boundaries \u00011\u0002%)",
+    "Material boundary change — \u00010\u0002% of the visible surface has a different material than the original (near boundaries \u00011\u0002%)",
+    "Material boundary change — \u00010\u0002% of the visible surface has a different material than the original (near boundaries \u00011\u0002%)",
+    "Material boundary change — \u00010\u0002% of the visible surface has a different material than the original (near boundaries \u00011\u0002%)",
+    "Material boundary change — \u00010\u0002% of the visible surface has a different material than the original (near boundaries \u00011\u0002%)"
+   ],
+   "COLLISION_IOU": [
+    "Collision shape overlap undefined% (grid = diagonal/undefined) — missing volume undefined%, added volume undefined%",
+    "Collision shape overlap \u00010\u0002% (grid = diagonal/undefined) — missing volume undefined%, added volume undefined%",
+    "Collision shape overlap \u00010\u0002% (grid = diagonal/\u00011\u0002) — missing volume undefined%, added volume undefined%",
+    "Collision shape overlap \u00010\u0002% (grid = diagonal/\u00011\u0002) — missing volume \u00012\u0002%, added volume undefined%",
+    "Collision shape overlap \u00010\u0002% (grid = diagonal/\u00011\u0002) — missing volume \u00012\u0002%, added volume \u00013\u0002%",
+    "Collision shape overlap \u00010\u0002% (grid = diagonal/\u00011\u0002) — missing volume \u00012\u0002%, added volume \u00013\u0002%",
+    "Collision shape overlap \u00010\u0002% (grid = diagonal/\u00011\u0002) — missing volume \u00012\u0002%, added volume \u00013\u0002%",
+    "Collision shape overlap \u00010\u0002% (grid = diagonal/\u00011\u0002) — missing volume \u00012\u0002%, added volume \u00013\u0002%"
+   ],
+   "TOLERANCE_BORDER": [
+    "Customer tolerance undefined mm — measured max undefined mm is within, but the computed upper bound could only be narrowed to undefined mm, so the full-surface check is pending",
+    "Customer tolerance \u00010\u0002 mm — measured max undefined mm is within, but the computed upper bound could only be narrowed to undefined mm, so the full-surface check is pending",
+    "Customer tolerance \u00010\u0002 mm — measured max \u00011\u0002 mm is within, but the computed upper bound could only be narrowed to undefined mm, so the full-surface check is pending",
+    "Customer tolerance \u00010\u0002 mm — measured max \u00011\u0002 mm is within, but the computed upper bound could only be narrowed to \u00012\u0002 mm, so the full-surface check is pending",
+    "Customer tolerance \u00010\u0002 mm — measured max \u00011\u0002 mm is within, but the computed upper bound could only be narrowed to \u00012\u0002 mm, so the full-surface check is pending",
+    "Customer tolerance \u00010\u0002 mm — measured max \u00011\u0002 mm is within, but the computed upper bound could only be narrowed to \u00012\u0002 mm, so the full-surface check is pending",
+    "Customer tolerance \u00010\u0002 mm — measured max \u00011\u0002 mm is within, but the computed upper bound could only be narrowed to \u00012\u0002 mm, so the full-surface check is pending",
+    "Customer tolerance \u00010\u0002 mm — measured max \u00011\u0002 mm is within, but the computed upper bound could only be narrowed to \u00012\u0002 mm, so the full-surface check is pending"
+   ],
+   "TOLERANCE": [
+    "Exceeds customer tolerance undefined mm — max shape difference undefined mm",
+    "Exceeds customer tolerance \u00010\u0002 mm — max shape difference undefined mm",
+    "Exceeds customer tolerance \u00010\u0002 mm — max shape difference \u00011\u0002 mm",
+    "Exceeds customer tolerance \u00010\u0002 mm — max shape difference \u00011\u0002 mm, max gap change \u00012\u0002 mm",
+    "Exceeds customer tolerance \u00010\u0002 mm — max shape difference \u00011\u0002 mm, max gap change \u00012\u0002 mm",
+    "Exceeds customer tolerance \u00010\u0002 mm — max shape difference \u00011\u0002 mm, max gap change \u00012\u0002 mm",
+    "Exceeds customer tolerance \u00010\u0002 mm — max shape difference \u00011\u0002 mm, max gap change \u00012\u0002 mm",
+    "Exceeds customer tolerance \u00010\u0002 mm — max shape difference \u00011\u0002 mm, max gap change \u00012\u0002 mm"
+   ],
+   "SELF_INTERSECT": [
+    "Self-intersection (faces passing through each other) — undefined% of the result surface (original undefined%) · causes errors in collision/physics simulation and 3D printing",
+    "Self-intersection (faces passing through each other) — \u00010\u0002% of the result surface (original undefined%) · causes errors in collision/physics simulation and 3D printing",
+    "Self-intersection (faces passing through each other) — \u00010\u0002% of the result surface (original \u00011\u0002%) · causes errors in collision/physics simulation and 3D printing",
+    "Self-intersection (faces passing through each other) — \u00010\u0002% of the result surface (original \u00011\u0002%) · causes errors in collision/physics simulation and 3D printing",
+    "Self-intersection (faces passing through each other) — \u00010\u0002% of the result surface (original \u00011\u0002%) · causes errors in collision/physics simulation and 3D printing",
+    "Self-intersection (faces passing through each other) — \u00010\u0002% of the result surface (original \u00011\u0002%) · causes errors in collision/physics simulation and 3D printing",
+    "Self-intersection (faces passing through each other) — \u00010\u0002% of the result surface (original \u00011\u0002%) · causes errors in collision/physics simulation and 3D printing",
+    "Self-intersection (faces passing through each other) — \u00010\u0002% of the result surface (original \u00011\u0002%) · causes errors in collision/physics simulation and 3D printing"
+   ],
+   "NONMANIFOLD": [
+    "Non-manifold edges (3+ faces on one edge) increased by undefined (original undefined → result undefined) — mesh errors for 3D printing and physics",
+    "Non-manifold edges (3+ faces on one edge) increased by undefined (original undefined → result undefined) — mesh errors for 3D printing and physics",
+    "Non-manifold edges (3+ faces on one edge) increased by \u00011\u0002 (original undefined → result undefined) — mesh errors for 3D printing and physics",
+    "Non-manifold edges (3+ faces on one edge) increased by \u00011\u0002 (original \u00012\u0002 → result undefined) — mesh errors for 3D printing and physics",
+    "Non-manifold edges (3+ faces on one edge) increased by \u00011\u0002 (original \u00012\u0002 → result \u00013\u0002) — mesh errors for 3D printing and physics",
+    "Non-manifold edges (3+ faces on one edge) increased by \u00011\u0002 (original \u00012\u0002 → result \u00013\u0002) — mesh errors for 3D printing and physics",
+    "Non-manifold edges (3+ faces on one edge) increased by \u00011\u0002 (original \u00012\u0002 → result \u00013\u0002) — mesh errors for 3D printing and physics",
+    "Non-manifold edges (3+ faces on one edge) increased by \u00011\u0002 (original \u00012\u0002 → result \u00013\u0002) — mesh errors for 3D printing and physics"
+   ],
+   "NORMAL_SHADING": [
+    "Vertex normals (shading) differ — on undefined% of the visible surface the shading direction differs from the original by more than 30° (same shape, but may look blotchy or dark)",
+    "Vertex normals (shading) differ — on \u00010\u0002% of the visible surface the shading direction differs from the original by more than 30° (same shape, but may look blotchy or dark)",
+    "Vertex normals (shading) differ — on \u00010\u0002% of the visible surface the shading direction differs from the original by more than 30° (same shape, but may look blotchy or dark)",
+    "Vertex normals (shading) differ — on \u00010\u0002% of the visible surface the shading direction differs from the original by more than 30° (same shape, but may look blotchy or dark)",
+    "Vertex normals (shading) differ — on \u00010\u0002% of the visible surface the shading direction differs from the original by more than 30° (same shape, but may look blotchy or dark)",
+    "Vertex normals (shading) differ — on \u00010\u0002% of the visible surface the shading direction differs from the original by more than 30° (same shape, but may look blotchy or dark)",
+    "Vertex normals (shading) differ — on \u00010\u0002% of the visible surface the shading direction differs from the original by more than 30° (same shape, but may look blotchy or dark)",
+    "Vertex normals (shading) differ — on \u00010\u0002% of the visible surface the shading direction differs from the original by more than 30° (same shape, but may look blotchy or dark)"
+   ],
+   "MIRROR": [
+    "The result is a mirror image of the original — flipping it back matches the original (mean distance undefined vs now undefined). Check export axis/coordinate settings",
+    "The result is a mirror image of the original — flipping it back matches the original (mean distance \u00010\u0002 vs now undefined). Check export axis/coordinate settings",
+    "The result is a mirror image of the original — flipping it back matches the original (mean distance \u00010\u0002 vs now \u00011\u0002). Check export axis/coordinate settings",
+    "The result is a mirror image of the original — flipping it back matches the original (mean distance \u00010\u0002 vs now \u00011\u0002). Check export axis/coordinate settings",
+    "The result is a mirror image of the original — flipping it back matches the original (mean distance \u00010\u0002 vs now \u00011\u0002). Check export axis/coordinate settings",
+    "The result is a mirror image of the original — flipping it back matches the original (mean distance \u00010\u0002 vs now \u00011\u0002). Check export axis/coordinate settings",
+    "The result is a mirror image of the original — flipping it back matches the original (mean distance \u00010\u0002 vs now \u00011\u0002). Check export axis/coordinate settings",
+    "The result is a mirror image of the original — flipping it back matches the original (mean distance \u00010\u0002 vs now \u00011\u0002). Check export axis/coordinate settings"
+   ],
+   "ROTATED": [
+    "The result is rotated by undefined° from the original — rotating it back matches (mean distance undefined vs now undefined). Check export axis/coordinate settings",
+    "The result is rotated by \u00010\u0002° from the original — rotating it back matches (mean distance undefined vs now undefined). Check export axis/coordinate settings",
+    "The result is rotated by \u00010\u0002° from the original — rotating it back matches (mean distance \u00011\u0002 vs now undefined). Check export axis/coordinate settings",
+    "The result is rotated by \u00010\u0002° from the original — rotating it back matches (mean distance \u00011\u0002 vs now \u00012\u0002). Check export axis/coordinate settings",
+    "The result is rotated by \u00010\u0002° from the original — rotating it back matches (mean distance \u00011\u0002 vs now \u00012\u0002). Check export axis/coordinate settings",
+    "The result is rotated by \u00010\u0002° from the original — rotating it back matches (mean distance \u00011\u0002 vs now \u00012\u0002). Check export axis/coordinate settings",
+    "The result is rotated by \u00010\u0002° from the original — rotating it back matches (mean distance \u00011\u0002 vs now \u00012\u0002). Check export axis/coordinate settings",
+    "The result is rotated by \u00010\u0002° from the original — rotating it back matches (mean distance \u00011\u0002 vs now \u00012\u0002). Check export axis/coordinate settings"
+   ],
+   "HIDDEN_EXTRA": [
+    "Faces not visible from outside make up undefined% of the result surface (original undefined%) — hidden inner shells/buried faces waste faces and file size, and break volume/collision in simulation",
+    "Faces not visible from outside make up \u00010\u0002% of the result surface (original undefined%) — hidden inner shells/buried faces waste faces and file size, and break volume/collision in simulation",
+    "Faces not visible from outside make up \u00010\u0002% of the result surface (original \u00011\u0002%) — hidden inner shells/buried faces waste faces and file size, and break volume/collision in simulation",
+    "Faces not visible from outside make up \u00010\u0002% of the result surface (original \u00011\u0002%) — hidden inner shells/buried faces waste faces and file size, and break volume/collision in simulation",
+    "Faces not visible from outside make up \u00010\u0002% of the result surface (original \u00011\u0002%) — hidden inner shells/buried faces waste faces and file size, and break volume/collision in simulation",
+    "Faces not visible from outside make up \u00010\u0002% of the result surface (original \u00011\u0002%) — hidden inner shells/buried faces waste faces and file size, and break volume/collision in simulation",
+    "Faces not visible from outside make up \u00010\u0002% of the result surface (original \u00011\u0002%) — hidden inner shells/buried faces waste faces and file size, and break volume/collision in simulation",
+    "Faces not visible from outside make up \u00010\u0002% of the result surface (original \u00011\u0002%) — hidden inner shells/buried faces waste faces and file size, and break volume/collision in simulation"
+   ],
+   "DEGENERATE": [
+    "undefined% (undefined) of the undefined faces in the result file are zero-area or duplicate faces (original undefined%) — invisible, only add file size; excluded from measurement",
+    "undefined% (undefined) of the \u00010\u0002 faces in the result file are zero-area or duplicate faces (original undefined%) — invisible, only add file size; excluded from measurement",
+    "\u00011\u0002% (undefined) of the \u00010\u0002 faces in the result file are zero-area or duplicate faces (original undefined%) — invisible, only add file size; excluded from measurement",
+    "\u00011\u0002% (\u00012\u0002) of the \u00010\u0002 faces in the result file are zero-area or duplicate faces (original undefined%) — invisible, only add file size; excluded from measurement",
+    "\u00011\u0002% (\u00012\u0002) of the \u00010\u0002 faces in the result file are zero-area or duplicate faces (original undefined%) — invisible, only add file size; excluded from measurement",
+    "\u00011\u0002% (\u00012\u0002) of the \u00010\u0002 faces in the result file are zero-area or duplicate faces (original \u00014\u0002%) — invisible, only add file size; excluded from measurement",
+    "\u00011\u0002% (\u00012\u0002) of the \u00010\u0002 faces in the result file are zero-area or duplicate faces (original \u00014\u0002%) — invisible, only add file size; excluded from measurement",
+    "\u00011\u0002% (\u00012\u0002) of the \u00010\u0002 faces in the result file are zero-area or duplicate faces (original \u00014\u0002%) — invisible, only add file size; excluded from measurement"
+   ],
+   "NO_REDUCTION": [
+    "The result has more faces than the original (undefined → undefined, undefined%) — the shape score only measures shape; check the reduction separately",
+    "The result has more faces than the original (\u00010\u0002 → undefined, undefined%) — the shape score only measures shape; check the reduction separately",
+    "The result has more faces than the original (\u00010\u0002 → \u00011\u0002, undefined%) — the shape score only measures shape; check the reduction separately",
+    "The result has more faces than the original (\u00010\u0002 → \u00011\u0002, \u00012\u0002%) — the shape score only measures shape; check the reduction separately",
+    "The result has more faces than the original (\u00010\u0002 → \u00011\u0002, \u00012\u0002%) — the shape score only measures shape; check the reduction separately",
+    "The result has more faces than the original (\u00010\u0002 → \u00011\u0002, \u00012\u0002%) — the shape score only measures shape; check the reduction separately",
+    "The result has more faces than the original (\u00010\u0002 → \u00011\u0002, \u00012\u0002%) — the shape score only measures shape; check the reduction separately",
+    "The result has more faces than the original (\u00010\u0002 → \u00011\u0002, \u00012\u0002%) — the shape score only measures shape; check the reduction separately"
+   ],
+   "MASS_PROPS": [
+    "Mass property change — volume undefined%, center of mass shift undefined% of diagonal, rotational inertia up to undefined% (same density assumed)",
+    "Mass property change — volume \u00010\u0002%, center of mass shift undefined% of diagonal, rotational inertia up to undefined% (same density assumed)",
+    "Mass property change — volume \u00010\u0002%, center of mass shift \u00011\u0002% of diagonal, rotational inertia up to undefined% (same density assumed)",
+    "Mass property change — volume \u00010\u0002%, center of mass shift \u00011\u0002% of diagonal, rotational inertia up to \u00012\u0002% (same density assumed)",
+    "Mass property change — volume \u00010\u0002%, center of mass shift \u00011\u0002% of diagonal, rotational inertia up to \u00012\u0002% (same density assumed)",
+    "Mass property change — volume \u00010\u0002%, center of mass shift \u00011\u0002% of diagonal, rotational inertia up to \u00012\u0002% (same density assumed)",
+    "Mass property change — volume \u00010\u0002%, center of mass shift \u00011\u0002% of diagonal, rotational inertia up to \u00012\u0002% (same density assumed)",
+    "Mass property change — volume \u00010\u0002%, center of mass shift \u00011\u0002% of diagonal, rotational inertia up to \u00012\u0002% (same density assumed)"
+   ],
+   "LOW": [
+    "\u0003 score is low (undefined)",
+    "\u0003 score is low (\u00010\u0002)",
+    "\u0003 score is low (\u00011\u0002)",
+    "\u0003 score is low (\u00012\u0002)",
+    "\u0003 score is low (\u00013\u0002)",
+    "\u0003 score is low (\u00014\u0002)",
+    "\u0003 score is low (\u00015\u0002)",
+    "\u0003 score is low (\u00016\u0002)"
+   ]
+  },
+  "ja": {
+   "SCALE_SMALL": [
+    "全体の大きさが原本とundefined%違います（全方向で同じ比率）— 大きさを合わせてから形状を測定。書き出し倍率・単位を確認",
+    "全体の大きさが原本と\u00010\u0002%違います（全方向で同じ比率）— 大きさを合わせてから形状を測定。書き出し倍率・単位を確認",
+    "全体の大きさが原本と\u00010\u0002%違います（全方向で同じ比率）— 大きさを合わせてから形状を測定。書き出し倍率・単位を確認",
+    "全体の大きさが原本と\u00010\u0002%違います（全方向で同じ比率）— 大きさを合わせてから形状を測定。書き出し倍率・単位を確認",
+    "全体の大きさが原本と\u00010\u0002%違います（全方向で同じ比率）— 大きさを合わせてから形状を測定。書き出し倍率・単位を確認",
+    "全体の大きさが原本と\u00010\u0002%違います（全方向で同じ比率）— 大きさを合わせてから形状を測定。書き出し倍率・単位を確認",
+    "全体の大きさが原本と\u00010\u0002%違います（全方向で同じ比率）— 大きさを合わせてから形状を測定。書き出し倍率・単位を確認",
+    "全体の大きさが原本と\u00010\u0002%違います（全方向で同じ比率）— 大きさを合わせてから形状を測定。書き出し倍率・単位を確認"
+   ],
+   "DUPLICATE": [
+    "同じ位置に重なった重複面 undefined% — ちらつき・容量の無駄の原因",
+    "同じ位置に重なった重複面 \u00010\u0002% — ちらつき・容量の無駄の原因",
+    "同じ位置に重なった重複面 \u00010\u0002% — ちらつき・容量の無駄の原因",
+    "同じ位置に重なった重複面 \u00010\u0002% — ちらつき・容量の無駄の原因",
+    "同じ位置に重なった重複面 \u00010\u0002% — ちらつき・容量の無駄の原因",
+    "同じ位置に重なった重複面 \u00010\u0002% — ちらつき・容量の無駄の原因",
+    "同じ位置に重なった重複面 \u00010\u0002% — ちらつき・容量の無駄の原因",
+    "同じ位置に重なった重複面 \u00010\u0002% — ちらつき・容量の無駄の原因"
+   ],
+   "HIDDEN": [
+    "外から見えない内部部品undefined個が結果で消えた・変わった（原本表面のundefined%）",
+    "外から見えない内部部品\u00010\u0002個が結果で消えた・変わった（原本表面のundefined%）",
+    "外から見えない内部部品\u00010\u0002個が結果で消えた・変わった（原本表面の\u00011\u0002%）",
+    "外から見えない内部部品\u00010\u0002個が結果で消えた・変わった（原本表面の\u00011\u0002%）",
+    "外から見えない内部部品\u00010\u0002個が結果で消えた・変わった（原本表面の\u00011\u0002%）",
+    "外から見えない内部部品\u00010\u0002個が結果で消えた・変わった（原本表面の\u00011\u0002%）",
+    "外から見えない内部部品\u00010\u0002個が結果で消えた・変わった（原本表面の\u00011\u0002%）",
+    "外から見えない内部部品\u00010\u0002個が結果で消えた・変わった（原本表面の\u00011\u0002%）"
+   ],
+   "STEP_PROPS": [
+    "CAD原本（STEP）の正確な値との比較 — 体積 undefined%、表面積 undefined%、重心 undefined mm",
+    "CAD原本（STEP）の正確な値との比較 — 体積 \u00010\u0002%、表面積 undefined%、重心 undefined mm",
+    "CAD原本（STEP）の正確な値との比較 — 体積 \u00010\u0002%、表面積 \u00011\u0002%、重心 undefined mm",
+    "CAD原本（STEP）の正確な値との比較 — 体積 \u00010\u0002%、表面積 \u00011\u0002%、重心 \u00012\u0002 mm",
+    "CAD原本（STEP）の正確な値との比較 — 体積 \u00010\u0002%、表面積 \u00011\u0002%、重心 \u00012\u0002 mm",
+    "CAD原本（STEP）の正確な値との比較 — 体積 \u00010\u0002%、表面積 \u00011\u0002%、重心 \u00012\u0002 mm",
+    "CAD原本（STEP）の正確な値との比較 — 体積 \u00010\u0002%、表面積 \u00011\u0002%、重心 \u00012\u0002 mm",
+    "CAD原本（STEP）の正確な値との比較 — 体積 \u00010\u0002%、表面積 \u00011\u0002%、重心 \u00012\u0002 mm"
+   ],
+   "STRUCTURE": [
+    "部品 undefined → undefined個（形状スコア外）",
+    "部品 \u00010\u0002 → undefined個（形状スコア外）",
+    "部品 \u00010\u0002 → \u00011\u0002個（形状スコア外）",
+    "部品 \u00010\u0002 → \u00011\u0002個、名前\u00012\u0002%維持（形状スコア外）",
+    "部品 \u00010\u0002 → \u00011\u0002個、名前\u00012\u0002%維持（形状スコア外）",
+    "部品 \u00010\u0002 → \u00011\u0002個、名前\u00012\u0002%維持（形状スコア外）",
+    "部品 \u00010\u0002 → \u00011\u0002個、名前\u00012\u0002%維持（形状スコア外）",
+    "部品 \u00010\u0002 → \u00011\u0002個、名前\u00012\u0002%維持（形状スコア外）"
+   ],
+   "INFO_LOSS": [
+    "構造・情報の保存 undefined点 — 残りが少ない項目: \u0004",
+    "構造・情報の保存 \u00010\u0002点 — 残りが少ない項目: \u0004",
+    "構造・情報の保存 \u00010\u0002点 — 残りが少ない項目: \u0004",
+    "構造・情報の保存 \u00010\u0002点 — 残りが少ない項目: \u0004",
+    "構造・情報の保存 \u00010\u0002点 — 残りが少ない項目: \u0004",
+    "構造・情報の保存 \u00010\u0002点 — 残りが少ない項目: \u0004",
+    "構造・情報の保存 \u00010\u0002点 — 残りが少ない項目: \u0004",
+    "構造・情報の保存 \u00010\u0002点 — 残りが少ない項目: \u0004"
+   ],
+   "SCALE": [
+    "サイズが違います（結果/原本 undefined倍）。単位の違いではありません — 一部の部品が外に出た・回転した、または形状の変化を確認",
+    "サイズが違います（結果/原本 \u00010\u0002倍）。単位の違いではありません — 一部の部品が外に出た・回転した、または形状の変化を確認",
+    "サイズが違います（結果/原本 \u00010\u0002倍）。単位の違いの疑い（×\u00011\u0002）",
+    "サイズが違います（結果/原本 \u00010\u0002倍）。単位の違いの疑い（×\u00011\u0002）",
+    "サイズが違います（結果/原本 \u00010\u0002倍）。単位の違いの疑い（×\u00011\u0002）",
+    "サイズが違います（結果/原本 \u00010\u0002倍）。単位の違いの疑い（×\u00011\u0002）",
+    "サイズが違います（結果/原本 \u00010\u0002倍）。単位の違いの疑い（×\u00011\u0002）",
+    "サイズが違います（結果/原本 \u00010\u0002倍）。単位の違いの疑い（×\u00011\u0002）"
+   ],
+   "OFFSET": [
+    "位置がずれています（中心の移動 対角線のundefined%）",
+    "位置がずれています（中心の移動 対角線の\u00010\u0002%）",
+    "位置がずれています（中心の移動 対角線の\u00010\u0002%）",
+    "位置がずれています（中心の移動 対角線の\u00010\u0002%）",
+    "位置がずれています（中心の移動 対角線の\u00010\u0002%）",
+    "位置がずれています（中心の移動 対角線の\u00010\u0002%）",
+    "位置がずれています（中心の移動 対角線の\u00010\u0002%）",
+    "位置がずれています（中心の移動 対角線の\u00010\u0002%）"
+   ],
+   "INVERTED": [
+    "面の向きが原本と逆です（見える表面のundefined%）— ビューアによって黒く見えたり見えなかったりします",
+    "面の向きが原本と逆です（見える表面の\u00010\u0002%）— ビューアによって黒く見えたり見えなかったりします",
+    "面の向きが原本と逆です（見える表面の\u00010\u0002%）— ビューアによって黒く見えたり見えなかったりします",
+    "面の向きが原本と逆です（見える表面の\u00010\u0002%）— ビューアによって黒く見えたり見えなかったりします",
+    "面の向きが原本と逆です（見える表面の\u00010\u0002%）— ビューアによって黒く見えたり見えなかったりします",
+    "面の向きが原本と逆です（見える表面の\u00010\u0002%）— ビューアによって黒く見えたり見えなかったりします",
+    "面の向きが原本と逆です（見える表面の\u00010\u0002%）— ビューアによって黒く見えたり見えなかったりします",
+    "面の向きが原本と逆です（見える表面の\u00010\u0002%）— ビューアによって黒く見えたり見えなかったりします"
+   ],
+   "HOLES": [
+    "新しくできた開いたエッジの割合 undefined%",
+    "新しくできた開いたエッジの割合 \u00010\u0002%",
+    "新しくできた開いたエッジの割合 \u00010\u0002%",
+    "新しくできた開いたエッジの割合 \u00010\u0002%",
+    "新しくできた開いたエッジの割合 \u00010\u0002%",
+    "新しくできた開いたエッジの割合 \u00010\u0002%",
+    "新しくできた開いたエッジの割合 \u00010\u0002%",
+    "新しくできた開いたエッジの割合 \u00010\u0002%"
+   ],
+   "FLIP": [
+    "面の反転 undefined%",
+    "面の反転 \u00010\u0002%",
+    "面の反転 \u00010\u0002%",
+    "面の反転 \u00010\u0002%",
+    "面の反転 \u00010\u0002%",
+    "面の反転 \u00010\u0002%",
+    "面の反転 \u00010\u0002%",
+    "面の反転 \u00010\u0002%"
+   ],
+   "MISSING": [
+    "消えた部品の疑い undefined個（その部品の見える表面の大部分が結果にない）",
+    "消えた部品の疑い \u00010\u0002個（その部品の見える表面の大部分が結果にない）",
+    "消えた部品の疑い \u00010\u0002個（その部品の見える表面の大部分が結果にない）",
+    "消えた部品の疑い \u00010\u0002個（その部品の見える表面の大部分が結果にない）",
+    "消えた部品の疑い \u00010\u0002個（その部品の見える表面の大部分が結果にない）",
+    "消えた部品の疑い \u00010\u0002個（その部品の見える表面の大部分が結果にない）",
+    "消えた部品の疑い \u00010\u0002個（その部品の見える表面の大部分が結果にない）",
+    "消えた部品の疑い \u00010\u0002個（その部品の見える表面の大部分が結果にない）"
+   ],
+   "COLLAPSE": [
+    "形状の崩れの疑いがある部品 undefined個（誤差がその部分の厚み・大きさの半分以上）",
+    "形状の崩れの疑いがある部品 \u00010\u0002個（誤差がその部分の厚み・大きさの半分以上）",
+    "形状の崩れの疑いがある部品 \u00010\u0002個（誤差がその部分の厚み・大きさの半分以上）",
+    "形状の崩れの疑いがある部品 \u00010\u0002個（誤差がその部分の厚み・大きさの半分以上）",
+    "形状の崩れの疑いがある部品 \u00010\u0002個（誤差がその部分の厚み・大きさの半分以上）",
+    "形状の崩れの疑いがある部品 \u00010\u0002個（誤差がその部分の厚み・大きさの半分以上）",
+    "形状の崩れの疑いがある部品 \u00010\u0002個（誤差がその部分の厚み・大きさの半分以上）",
+    "形状の崩れの疑いがある部品 \u00010\u0002個（誤差がその部分の厚み・大きさの半分以上）"
+   ],
+   "EXTRA": [
+    "原本にない形状が結果にあります（結果表面のundefined%、原本から最大undefined離れている）",
+    "原本にない形状が結果にあります（結果表面の\u00010\u0002%、原本から最大undefined離れている）",
+    "原本にない形状が結果にあります（結果表面の\u00010\u0002%、原本から最大\u00011\u0002離れている）",
+    "原本にない形状が結果にあります（結果表面の\u00010\u0002%、原本から最大\u00011\u0002離れている）",
+    "原本にない形状が結果にあります（結果表面の\u00010\u0002%、原本から最大\u00011\u0002離れている）",
+    "原本にない形状が結果にあります（結果表面の\u00010\u0002%、原本から最大\u00011\u0002離れている）",
+    "原本にない形状が結果にあります（結果表面の\u00010\u0002%、原本から最大\u00011\u0002離れている）",
+    "原本にない形状が結果にあります（結果表面の\u00010\u0002%、原本から最大\u00011\u0002離れている）"
+   ],
+   "CRITICAL_REGION": [
+    "重要部位（エッジ・薄い壁・小さな部品）の誤差が大きい: 99% = 部品サイズのundefined%",
+    "重要部位（エッジ・薄い壁・小さな部品）の誤差が大きい: 99% = 部品サイズのundefined%",
+    "重要部位（エッジ・薄い壁・小さな部品）の誤差が大きい: 99% = 部品サイズの\u00011\u0002%",
+    "重要部位（エッジ・薄い壁・小さな部品）の誤差が大きい: 99% = 部品サイズの\u00011\u0002%",
+    "重要部位（エッジ・薄い壁・小さな部品）の誤差が大きい: 99% = 部品サイズの\u00011\u0002%",
+    "重要部位（エッジ・薄い壁・小さな部品）の誤差が大きい: 99% = 部品サイズの\u00011\u0002%",
+    "重要部位（エッジ・薄い壁・小さな部品）の誤差が大きい: 99% = 部品サイズの\u00011\u0002%",
+    "重要部位（エッジ・薄い壁・小さな部品）の誤差が大きい: 99% = 部品サイズの\u00011\u0002%"
+   ],
+   "RENDER": [
+    "形状レンダーが1枚も出ませんでした → 形状ビジュアルのスコアを除外（0点にはしません）",
+    "形状レンダーが1枚も出ませんでした → 形状ビジュアルのスコアを除外（0点にはしません）",
+    "形状レンダーが1枚も出ませんでした → 形状ビジュアルのスコアを除外（0点にはしません）",
+    "形状レンダーが1枚も出ませんでした → 形状ビジュアルのスコアを除外（0点にはしません）",
+    "形状レンダーが1枚も出ませんでした → 形状ビジュアルのスコアを除外（0点にはしません）",
+    "形状レンダーが1枚も出ませんでした → 形状ビジュアルのスコアを除外（0点にはしません）",
+    "形状レンダーが1枚も出ませんでした → 形状ビジュアルのスコアを除外（0点にはしません）",
+    "形状レンダーが1枚も出ませんでした → 形状ビジュアルのスコアを除外（0点にはしません）"
+   ],
+   "TEX_LOST": [
+    "原本には色・テクスチャがありますが、結果にはありません",
+    "原本には色・テクスチャがありますが、結果にはありません",
+    "原本には色・テクスチャがありますが、結果にはありません",
+    "原本には色・テクスチャがありますが、結果にはありません",
+    "原本には色・テクスチャがありますが、結果にはありません",
+    "原本には色・テクスチャがありますが、結果にはありません",
+    "原本には色・テクスチャがありますが、結果にはありません",
+    "原本には色・テクスチャがありますが、結果にはありません"
+   ],
+   "ALIGNED": [
+    "結果ファイルの単位・軸・位置を原本に合わせてから測定しました",
+    "結果ファイルの単位・軸・位置を原本に合わせてから測定しました",
+    "結果ファイルの単位・軸・位置を原本に合わせてから測定しました",
+    "結果ファイルの単位・軸・位置を原本に合わせてから測定しました",
+    "結果ファイルの単位・軸・位置を原本に合わせてから測定しました",
+    "結果ファイルの単位・軸・位置を原本に合わせてから測定しました",
+    "結果ファイルの単位・軸・位置を原本に合わせてから測定しました",
+    "結果ファイルの単位・軸・位置を原本に合わせてから測定しました"
+   ],
+   "STUDIO_TOL": [
+    "最大形状誤差が部品サイズの undefined% — 標準の停止基準（undefined%）を超えています",
+    "最大形状誤差が部品サイズの \u00010\u0002% — 標準の停止基準（undefined%）を超えています",
+    "最大形状誤差が部品サイズの \u00010\u0002% — 標準の停止基準（\u00011\u0002%）を超えています",
+    "最大形状誤差が部品サイズの \u00010\u0002% — 標準の停止基準（\u00011\u0002%）を超えています",
+    "最大形状誤差が部品サイズの \u00010\u0002% — 標準の停止基準（\u00011\u0002%）を超えています",
+    "最大形状誤差が部品サイズの \u00010\u0002% — 標準の停止基準（\u00011\u0002%）を超えています",
+    "最大形状誤差が部品サイズの \u00010\u0002% — 標準の停止基準（\u00011\u0002%）を超えています",
+    "最大形状誤差が部品サイズの \u00010\u0002% — 標準の停止基準（\u00011\u0002%）を超えています"
+   ],
+   "UNIT_CONVERTED": [
+    "2つのファイルの単位が異なるため(原本 undefined m、結果 undefined m/単位)、結果を原本の単位に変換してから測定しました",
+    "2つのファイルの単位が異なるため(原本 \u00010\u0002 m、結果 undefined m/単位)、結果を原本の単位に変換してから測定しました",
+    "2つのファイルの単位が異なるため(原本 \u00010\u0002 m、結果 \u00011\u0002 m/単位)、結果を原本の単位に変換してから測定しました",
+    "2つのファイルの単位が異なるため(原本 \u00010\u0002 m、結果 \u00011\u0002 m/単位)、結果を原本の単位に変換してから測定しました",
+    "2つのファイルの単位が異なるため(原本 \u00010\u0002 m、結果 \u00011\u0002 m/単位)、結果を原本の単位に変換してから測定しました",
+    "2つのファイルの単位が異なるため(原本 \u00010\u0002 m、結果 \u00011\u0002 m/単位)、結果を原本の単位に変換してから測定しました",
+    "2つのファイルの単位が異なるため(原本 \u00010\u0002 m、結果 \u00011\u0002 m/単位)、結果を原本の単位に変換してから測定しました",
+    "2つのファイルの単位が異なるため(原本 \u00010\u0002 m、結果 \u00011\u0002 m/単位)、結果を原本の単位に変換してから測定しました"
+   ],
+   "UV_LOST": [
+    "原本表面のundefined%にあったUVが結果にありません — テクスチャを貼れません",
+    "原本表面の\u00010\u0002%にあったUVが結果にありません — テクスチャを貼れません",
+    "原本表面の\u00010\u0002%にあったUVが結果にありません — テクスチャを貼れません",
+    "原本表面の\u00010\u0002%にあったUVが結果にありません — テクスチャを貼れません",
+    "原本表面の\u00010\u0002%にあったUVが結果にありません — テクスチャを貼れません",
+    "原本表面の\u00010\u0002%にあったUVが結果にありません — テクスチャを貼れません",
+    "原本表面の\u00010\u0002%にあったUVが結果にありません — テクスチャを貼れません",
+    "原本表面の\u00010\u0002%にあったUVが結果にありません — テクスチャを貼れません"
+   ],
+   "UV_SHIFT": [
+    "UVのずれ — 見える表面のundefined%でUVが原本の位置から外れています（継ぎ目の裂け・伸び）。UVを展開し直してテクスチャを焼き直した結果なら正常な場合あり → テクスチャ・色のスコアも確認",
+    "UVのずれ — 見える表面の\u00010\u0002%でUVが原本の位置から外れています（継ぎ目の裂け・伸び）。UVを展開し直してテクスチャを焼き直した結果なら正常な場合あり → テクスチャ・色のスコアも確認",
+    "UVのずれ — 見える表面の\u00010\u0002%でUVが原本の位置から外れています（継ぎ目の裂け・伸び）。UVを展開し直してテクスチャを焼き直した結果なら正常な場合あり → テクスチャ・色のスコアも確認",
+    "UVのずれ — 見える表面の\u00010\u0002%でUVが原本の位置から外れています（継ぎ目の裂け・伸び）。UVを展開し直してテクスチャを焼き直した結果なら正常な場合あり → テクスチャ・色のスコアも確認",
+    "UVのずれ — 見える表面の\u00010\u0002%でUVが原本の位置から外れています（継ぎ目の裂け・伸び）。UVを展開し直してテクスチャを焼き直した結果なら正常な場合あり → テクスチャ・色のスコアも確認",
+    "UVのずれ — 見える表面の\u00010\u0002%でUVが原本の位置から外れています（継ぎ目の裂け・伸び）。UVを展開し直してテクスチャを焼き直した結果なら正常な場合あり → テクスチャ・色のスコアも確認",
+    "UVのずれ — 見える表面の\u00010\u0002%でUVが原本の位置から外れています（継ぎ目の裂け・伸び）。UVを展開し直してテクスチャを焼き直した結果なら正常な場合あり → テクスチャ・色のスコアも確認",
+    "UVのずれ — 見える表面の\u00010\u0002%でUVが原本の位置から外れています（継ぎ目の裂け・伸び）。UVを展開し直してテクスチャを焼き直した結果なら正常な場合あり → テクスチャ・色のスコアも確認"
+   ],
+   "MATERIAL_EDGE": [
+    "材質境界の変化 — 見える表面のundefined%が原本と違う材質（境界付近 undefined%）",
+    "材質境界の変化 — 見える表面の\u00010\u0002%が原本と違う材質（境界付近 undefined%）",
+    "材質境界の変化 — 見える表面の\u00010\u0002%が原本と違う材質（境界付近 \u00011\u0002%）",
+    "材質境界の変化 — 見える表面の\u00010\u0002%が原本と違う材質（境界付近 \u00011\u0002%）",
+    "材質境界の変化 — 見える表面の\u00010\u0002%が原本と違う材質（境界付近 \u00011\u0002%）",
+    "材質境界の変化 — 見える表面の\u00010\u0002%が原本と違う材質（境界付近 \u00011\u0002%）",
+    "材質境界の変化 — 見える表面の\u00010\u0002%が原本と違う材質（境界付近 \u00011\u0002%）",
+    "材質境界の変化 — 見える表面の\u00010\u0002%が原本と違う材質（境界付近 \u00011\u0002%）"
+   ],
+   "COLLISION_IOU": [
+    "衝突形状の重なり率 undefined%（格子＝対角線/undefined）— 欠けた体積 undefined%、増えた体積 undefined%",
+    "衝突形状の重なり率 \u00010\u0002%（格子＝対角線/undefined）— 欠けた体積 undefined%、増えた体積 undefined%",
+    "衝突形状の重なり率 \u00010\u0002%（格子＝対角線/\u00011\u0002）— 欠けた体積 undefined%、増えた体積 undefined%",
+    "衝突形状の重なり率 \u00010\u0002%（格子＝対角線/\u00011\u0002）— 欠けた体積 \u00012\u0002%、増えた体積 undefined%",
+    "衝突形状の重なり率 \u00010\u0002%（格子＝対角線/\u00011\u0002）— 欠けた体積 \u00012\u0002%、増えた体積 \u00013\u0002%",
+    "衝突形状の重なり率 \u00010\u0002%（格子＝対角線/\u00011\u0002）— 欠けた体積 \u00012\u0002%、増えた体積 \u00013\u0002%",
+    "衝突形状の重なり率 \u00010\u0002%（格子＝対角線/\u00011\u0002）— 欠けた体積 \u00012\u0002%、増えた体積 \u00013\u0002%",
+    "衝突形状の重なり率 \u00010\u0002%（格子＝対角線/\u00011\u0002）— 欠けた体積 \u00012\u0002%、増えた体積 \u00013\u0002%"
+   ],
+   "TOLERANCE_BORDER": [
+    "お客様の許容誤差 undefinedmm — 実測の最大 undefinedmm は範囲内ですが、計算上限は undefinedmm までしか絞れず、全面確認は未了です",
+    "お客様の許容誤差 \u00010\u0002mm — 実測の最大 undefinedmm は範囲内ですが、計算上限は undefinedmm までしか絞れず、全面確認は未了です",
+    "お客様の許容誤差 \u00010\u0002mm — 実測の最大 \u00011\u0002mm は範囲内ですが、計算上限は undefinedmm までしか絞れず、全面確認は未了です",
+    "お客様の許容誤差 \u00010\u0002mm — 実測の最大 \u00011\u0002mm は範囲内ですが、計算上限は \u00012\u0002mm までしか絞れず、全面確認は未了です",
+    "お客様の許容誤差 \u00010\u0002mm — 実測の最大 \u00011\u0002mm は範囲内ですが、計算上限は \u00012\u0002mm までしか絞れず、全面確認は未了です",
+    "お客様の許容誤差 \u00010\u0002mm — 実測の最大 \u00011\u0002mm は範囲内ですが、計算上限は \u00012\u0002mm までしか絞れず、全面確認は未了です",
+    "お客様の許容誤差 \u00010\u0002mm — 実測の最大 \u00011\u0002mm は範囲内ですが、計算上限は \u00012\u0002mm までしか絞れず、全面確認は未了です",
+    "お客様の許容誤差 \u00010\u0002mm — 実測の最大 \u00011\u0002mm は範囲内ですが、計算上限は \u00012\u0002mm までしか絞れず、全面確認は未了です"
+   ],
+   "TOLERANCE": [
+    "お客様の許容誤差 undefinedmm を超過 — 形状の差 最大 undefinedmm",
+    "お客様の許容誤差 \u00010\u0002mm を超過 — 形状の差 最大 undefinedmm",
+    "お客様の許容誤差 \u00010\u0002mm を超過 — 形状の差 最大 \u00011\u0002mm",
+    "お客様の許容誤差 \u00010\u0002mm を超過 — 形状の差 最大 \u00011\u0002mm、部品間すき間の変化 最大 \u00012\u0002mm",
+    "お客様の許容誤差 \u00010\u0002mm を超過 — 形状の差 最大 \u00011\u0002mm、部品間すき間の変化 最大 \u00012\u0002mm",
+    "お客様の許容誤差 \u00010\u0002mm を超過 — 形状の差 最大 \u00011\u0002mm、部品間すき間の変化 最大 \u00012\u0002mm",
+    "お客様の許容誤差 \u00010\u0002mm を超過 — 形状の差 最大 \u00011\u0002mm、部品間すき間の変化 最大 \u00012\u0002mm",
+    "お客様の許容誤差 \u00010\u0002mm を超過 — 形状の差 最大 \u00011\u0002mm、部品間すき間の変化 最大 \u00012\u0002mm"
+   ],
+   "SELF_INTERSECT": [
+    "自己交差（面どうしの貫通）— 結果表面のundefined%（原本 undefined%）· 衝突・物理シミュレーション・3Dプリントのエラー原因",
+    "自己交差（面どうしの貫通）— 結果表面の\u00010\u0002%（原本 undefined%）· 衝突・物理シミュレーション・3Dプリントのエラー原因",
+    "自己交差（面どうしの貫通）— 結果表面の\u00010\u0002%（原本 \u00011\u0002%）· 衝突・物理シミュレーション・3Dプリントのエラー原因",
+    "自己交差（面どうしの貫通）— 結果表面の\u00010\u0002%（原本 \u00011\u0002%）· 衝突・物理シミュレーション・3Dプリントのエラー原因",
+    "自己交差（面どうしの貫通）— 結果表面の\u00010\u0002%（原本 \u00011\u0002%）· 衝突・物理シミュレーション・3Dプリントのエラー原因",
+    "自己交差（面どうしの貫通）— 結果表面の\u00010\u0002%（原本 \u00011\u0002%）· 衝突・物理シミュレーション・3Dプリントのエラー原因",
+    "自己交差（面どうしの貫通）— 結果表面の\u00010\u0002%（原本 \u00011\u0002%）· 衝突・物理シミュレーション・3Dプリントのエラー原因",
+    "自己交差（面どうしの貫通）— 結果表面の\u00010\u0002%（原本 \u00011\u0002%）· 衝突・物理シミュレーション・3Dプリントのエラー原因"
+   ],
+   "NONMANIFOLD": [
+    "非多様体エッジ（1本の辺に面3枚以上）がundefined本増加（原本 undefined → 結果 undefined）— 3Dプリント・物理シミュレーションのメッシュエラー原因",
+    "非多様体エッジ（1本の辺に面3枚以上）がundefined本増加（原本 undefined → 結果 undefined）— 3Dプリント・物理シミュレーションのメッシュエラー原因",
+    "非多様体エッジ（1本の辺に面3枚以上）が\u00011\u0002本増加（原本 undefined → 結果 undefined）— 3Dプリント・物理シミュレーションのメッシュエラー原因",
+    "非多様体エッジ（1本の辺に面3枚以上）が\u00011\u0002本増加（原本 \u00012\u0002 → 結果 undefined）— 3Dプリント・物理シミュレーションのメッシュエラー原因",
+    "非多様体エッジ（1本の辺に面3枚以上）が\u00011\u0002本増加（原本 \u00012\u0002 → 結果 \u00013\u0002）— 3Dプリント・物理シミュレーションのメッシュエラー原因",
+    "非多様体エッジ（1本の辺に面3枚以上）が\u00011\u0002本増加（原本 \u00012\u0002 → 結果 \u00013\u0002）— 3Dプリント・物理シミュレーションのメッシュエラー原因",
+    "非多様体エッジ（1本の辺に面3枚以上）が\u00011\u0002本増加（原本 \u00012\u0002 → 結果 \u00013\u0002）— 3Dプリント・物理シミュレーションのメッシュエラー原因",
+    "非多様体エッジ（1本の辺に面3枚以上）が\u00011\u0002本増加（原本 \u00012\u0002 → 結果 \u00013\u0002）— 3Dプリント・物理シミュレーションのメッシュエラー原因"
+   ],
+   "NORMAL_SHADING": [
+    "頂点法線（陰影）のずれ — 見える表面のundefined%で原本の陰影方向と30°以上違います（形は同じでも、まだら・黒い面に見えることがあります）",
+    "頂点法線（陰影）のずれ — 見える表面の\u00010\u0002%で原本の陰影方向と30°以上違います（形は同じでも、まだら・黒い面に見えることがあります）",
+    "頂点法線（陰影）のずれ — 見える表面の\u00010\u0002%で原本の陰影方向と30°以上違います（形は同じでも、まだら・黒い面に見えることがあります）",
+    "頂点法線（陰影）のずれ — 見える表面の\u00010\u0002%で原本の陰影方向と30°以上違います（形は同じでも、まだら・黒い面に見えることがあります）",
+    "頂点法線（陰影）のずれ — 見える表面の\u00010\u0002%で原本の陰影方向と30°以上違います（形は同じでも、まだら・黒い面に見えることがあります）",
+    "頂点法線（陰影）のずれ — 見える表面の\u00010\u0002%で原本の陰影方向と30°以上違います（形は同じでも、まだら・黒い面に見えることがあります）",
+    "頂点法線（陰影）のずれ — 見える表面の\u00010\u0002%で原本の陰影方向と30°以上違います（形は同じでも、まだら・黒い面に見えることがあります）",
+    "頂点法線（陰影）のずれ — 見える表面の\u00010\u0002%で原本の陰影方向と30°以上違います（形は同じでも、まだら・黒い面に見えることがあります）"
+   ],
+   "MIRROR": [
+    "結果は原本の鏡像です — 反転すると原本と一致（平均距離 undefined vs 現在 undefined）。書き出しの軸・座標系の設定を確認",
+    "結果は原本の鏡像です — 反転すると原本と一致（平均距離 \u00010\u0002 vs 現在 undefined）。書き出しの軸・座標系の設定を確認",
+    "結果は原本の鏡像です — 反転すると原本と一致（平均距離 \u00010\u0002 vs 現在 \u00011\u0002）。書き出しの軸・座標系の設定を確認",
+    "結果は原本の鏡像です — 反転すると原本と一致（平均距離 \u00010\u0002 vs 現在 \u00011\u0002）。書き出しの軸・座標系の設定を確認",
+    "結果は原本の鏡像です — 反転すると原本と一致（平均距離 \u00010\u0002 vs 現在 \u00011\u0002）。書き出しの軸・座標系の設定を確認",
+    "結果は原本の鏡像です — 反転すると原本と一致（平均距離 \u00010\u0002 vs 現在 \u00011\u0002）。書き出しの軸・座標系の設定を確認",
+    "結果は原本の鏡像です — 反転すると原本と一致（平均距離 \u00010\u0002 vs 現在 \u00011\u0002）。書き出しの軸・座標系の設定を確認",
+    "結果は原本の鏡像です — 反転すると原本と一致（平均距離 \u00010\u0002 vs 現在 \u00011\u0002）。書き出しの軸・座標系の設定を確認"
+   ],
+   "ROTATED": [
+    "結果は原本からundefined°回転しています — 戻すと一致（平均距離 undefined vs 現在 undefined）。書き出しの軸・座標系の設定を確認",
+    "結果は原本から\u00010\u0002°回転しています — 戻すと一致（平均距離 undefined vs 現在 undefined）。書き出しの軸・座標系の設定を確認",
+    "結果は原本から\u00010\u0002°回転しています — 戻すと一致（平均距離 \u00011\u0002 vs 現在 undefined）。書き出しの軸・座標系の設定を確認",
+    "結果は原本から\u00010\u0002°回転しています — 戻すと一致（平均距離 \u00011\u0002 vs 現在 \u00012\u0002）。書き出しの軸・座標系の設定を確認",
+    "結果は原本から\u00010\u0002°回転しています — 戻すと一致（平均距離 \u00011\u0002 vs 現在 \u00012\u0002）。書き出しの軸・座標系の設定を確認",
+    "結果は原本から\u00010\u0002°回転しています — 戻すと一致（平均距離 \u00011\u0002 vs 現在 \u00012\u0002）。書き出しの軸・座標系の設定を確認",
+    "結果は原本から\u00010\u0002°回転しています — 戻すと一致（平均距離 \u00011\u0002 vs 現在 \u00012\u0002）。書き出しの軸・座標系の設定を確認",
+    "結果は原本から\u00010\u0002°回転しています — 戻すと一致（平均距離 \u00011\u0002 vs 現在 \u00012\u0002）。書き出しの軸・座標系の設定を確認"
+   ],
+   "HIDDEN_EXTRA": [
+    "外から見えない面が結果表面のundefined%（原本 undefined%）— 内側の殻・埋もれた面で面数・容量が増え、シミュレーションでは体積・衝突エラーの原因",
+    "外から見えない面が結果表面の\u00010\u0002%（原本 undefined%）— 内側の殻・埋もれた面で面数・容量が増え、シミュレーションでは体積・衝突エラーの原因",
+    "外から見えない面が結果表面の\u00010\u0002%（原本 \u00011\u0002%）— 内側の殻・埋もれた面で面数・容量が増え、シミュレーションでは体積・衝突エラーの原因",
+    "外から見えない面が結果表面の\u00010\u0002%（原本 \u00011\u0002%）— 内側の殻・埋もれた面で面数・容量が増え、シミュレーションでは体積・衝突エラーの原因",
+    "外から見えない面が結果表面の\u00010\u0002%（原本 \u00011\u0002%）— 内側の殻・埋もれた面で面数・容量が増え、シミュレーションでは体積・衝突エラーの原因",
+    "外から見えない面が結果表面の\u00010\u0002%（原本 \u00011\u0002%）— 内側の殻・埋もれた面で面数・容量が増え、シミュレーションでは体積・衝突エラーの原因",
+    "外から見えない面が結果表面の\u00010\u0002%（原本 \u00011\u0002%）— 内側の殻・埋もれた面で面数・容量が増え、シミュレーションでは体積・衝突エラーの原因",
+    "外から見えない面が結果表面の\u00010\u0002%（原本 \u00011\u0002%）— 内側の殻・埋もれた面で面数・容量が増え、シミュレーションでは体積・衝突エラーの原因"
+   ],
+   "DEGENERATE": [
+    "結果ファイルの面 undefined枚のうちundefined%（undefined枚）が面積0・重複面（原本 undefined%）— 見えず容量だけ増加、測定からは除外",
+    "結果ファイルの面 \u00010\u0002枚のうちundefined%（undefined枚）が面積0・重複面（原本 undefined%）— 見えず容量だけ増加、測定からは除外",
+    "結果ファイルの面 \u00010\u0002枚のうち\u00011\u0002%（undefined枚）が面積0・重複面（原本 undefined%）— 見えず容量だけ増加、測定からは除外",
+    "結果ファイルの面 \u00010\u0002枚のうち\u00011\u0002%（\u00012\u0002枚）が面積0・重複面（原本 undefined%）— 見えず容量だけ増加、測定からは除外",
+    "結果ファイルの面 \u00010\u0002枚のうち\u00011\u0002%（\u00012\u0002枚）が面積0・重複面（原本 undefined%）— 見えず容量だけ増加、測定からは除外",
+    "結果ファイルの面 \u00010\u0002枚のうち\u00011\u0002%（\u00012\u0002枚）が面積0・重複面（原本 \u00014\u0002%）— 見えず容量だけ増加、測定からは除外",
+    "結果ファイルの面 \u00010\u0002枚のうち\u00011\u0002%（\u00012\u0002枚）が面積0・重複面（原本 \u00014\u0002%）— 見えず容量だけ増加、測定からは除外",
+    "結果ファイルの面 \u00010\u0002枚のうち\u00011\u0002%（\u00012\u0002枚）が面積0・重複面（原本 \u00014\u0002%）— 見えず容量だけ増加、測定からは除外"
+   ],
+   "NO_REDUCTION": [
+    "結果の面数が原本より多い（undefined → undefined、undefined%）— 形状スコアは形だけを見ます。軽量化の程度は別に確認",
+    "結果の面数が原本より多い（\u00010\u0002 → undefined、undefined%）— 形状スコアは形だけを見ます。軽量化の程度は別に確認",
+    "結果の面数が原本より多い（\u00010\u0002 → \u00011\u0002、undefined%）— 形状スコアは形だけを見ます。軽量化の程度は別に確認",
+    "結果の面数が原本より多い（\u00010\u0002 → \u00011\u0002、\u00012\u0002%）— 形状スコアは形だけを見ます。軽量化の程度は別に確認",
+    "結果の面数が原本より多い（\u00010\u0002 → \u00011\u0002、\u00012\u0002%）— 形状スコアは形だけを見ます。軽量化の程度は別に確認",
+    "結果の面数が原本より多い（\u00010\u0002 → \u00011\u0002、\u00012\u0002%）— 形状スコアは形だけを見ます。軽量化の程度は別に確認",
+    "結果の面数が原本より多い（\u00010\u0002 → \u00011\u0002、\u00012\u0002%）— 形状スコアは形だけを見ます。軽量化の程度は別に確認",
+    "結果の面数が原本より多い（\u00010\u0002 → \u00011\u0002、\u00012\u0002%）— 形状スコアは形だけを見ます。軽量化の程度は別に確認"
+   ],
+   "MASS_PROPS": [
+    "質量特性の変化 — 体積 undefined%、重心の移動 対角線のundefined%、回転慣性 最大 undefined%（密度は同じと仮定）",
+    "質量特性の変化 — 体積 \u00010\u0002%、重心の移動 対角線のundefined%、回転慣性 最大 undefined%（密度は同じと仮定）",
+    "質量特性の変化 — 体積 \u00010\u0002%、重心の移動 対角線の\u00011\u0002%、回転慣性 最大 undefined%（密度は同じと仮定）",
+    "質量特性の変化 — 体積 \u00010\u0002%、重心の移動 対角線の\u00011\u0002%、回転慣性 最大 \u00012\u0002%（密度は同じと仮定）",
+    "質量特性の変化 — 体積 \u00010\u0002%、重心の移動 対角線の\u00011\u0002%、回転慣性 最大 \u00012\u0002%（密度は同じと仮定）",
+    "質量特性の変化 — 体積 \u00010\u0002%、重心の移動 対角線の\u00011\u0002%、回転慣性 最大 \u00012\u0002%（密度は同じと仮定）",
+    "質量特性の変化 — 体積 \u00010\u0002%、重心の移動 対角線の\u00011\u0002%、回転慣性 最大 \u00012\u0002%（密度は同じと仮定）",
+    "質量特性の変化 — 体積 \u00010\u0002%、重心の移動 対角線の\u00011\u0002%、回転慣性 最大 \u00012\u0002%（密度は同じと仮定）"
+   ],
+   "LOW": [
+    "\u0003のスコアが低い（undefined）",
+    "\u0003のスコアが低い（\u00010\u0002）",
+    "\u0003のスコアが低い（\u00011\u0002）",
+    "\u0003のスコアが低い（\u00012\u0002）",
+    "\u0003のスコアが低い（\u00013\u0002）",
+    "\u0003のスコアが低い（\u00014\u0002）",
+    "\u0003のスコアが低い（\u00015\u0002）",
+    "\u0003のスコアが低い（\u00016\u0002）"
+   ]
+  }
+ }
+}

@@ -1,0 +1,41 @@
+name: Result looks wrong
+description: The pass / review / fail result or a number in the report does not match what you see.
+labels: ["result"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks. These details let us run exactly the same check. Please do not attach files you are not allowed to share.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `omnimetric --version` (or "web page" if you used the Hugging Face page).
+      placeholder: pm-omnimetric 0.1.0 (engine 2.9.9-rd31)
+    validations:
+      required: true
+  - type: input
+    id: formats
+    attributes:
+      label: File formats
+      description: Original and converted file formats, and the program that made the converted file if you know it.
+      placeholder: "original: STEP, converted: GLB (exported from ...)"
+    validations:
+      required: true
+  - type: input
+    id: fingerprint
+    attributes:
+      label: Reproducibility fingerprint
+      description: The OMF-… line in the report or in report.json.
+      placeholder: OMF-xxxxxxxx-xxxxxxxx-xxxxxxxx
+  - type: textarea
+    id: what
+    attributes:
+      label: What looks wrong
+      description: What the report says, and what you expected. Which part, if you know.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files or report.json (optional)
+      description: A link to the two files, or report.json. Either helps.

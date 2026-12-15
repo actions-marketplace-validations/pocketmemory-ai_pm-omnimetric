@@ -1,0 +1,1063 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>PM OmniMetric Report: Shape and Information Retention Assessment</title>
+<style>
+:root {
+  
+  --om-navy: #25348A; --om-navy-strong: #1B2668; --om-navy-soft: #EBEEF8; --om-red: #E64A49;
+  
+  --om-bg: #F5F6F8; --om-surface: #FFFFFF; --om-sunken: #F0F2F5; --om-line: #DDE1E7; --om-line-strong: #C3C9D2;
+  --om-text: #151A22; --om-text-2: #46505E; --om-text-3: #6A7381; --om-on-accent: #FFFFFF;
+  --om-accent: var(--om-navy); --om-accent-hover: var(--om-navy-strong); --om-accent-soft: var(--om-navy-soft); --om-focus: #3D52C9;
+  
+  --om-pass: #0F7B4D; --om-pass-bg: #E6F3EC; --om-warn: #9A5800; --om-warn-bg: #FCF1DE;
+  --om-fail: #B42318; --om-fail-bg: #FCE9E7; --om-ref: #5B6574; --om-ref-bg: #EEF0F3;
+  
+  --om-heat-0: #C3C8CF; --om-heat-1: #E0A030; --om-heat-2: #D6452F;
+  
+  --om-orig: #9AA2AE; --om-result: #5F6B7D; --om-viewer-bg: #EEF0F3;
+  
+  --om-chart-1: #25348A; --om-chart-2: #2B8C9B; --om-chart-3: #B7791F; --om-chart-4: #7A5195; --om-chart-5: #6A7381;
+  
+  --om-font: 'Pretendard', 'Pretendard Variable', -apple-system, 'Segoe UI', 'Malgun Gothic', 'Apple SD Gothic Neo', 'Yu Gothic UI', 'Meiryo', sans-serif;
+  --om-font-ja: 'Pretendard', 'Yu Gothic UI', 'Meiryo', 'Hiragino Sans', 'Malgun Gothic', sans-serif;
+  --om-mono: ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', monospace;
+  
+  --om-fs-xs: 12px; --om-fs-sm: 13px; --om-fs-base: 14px; --om-fs-md: 16px; --om-fs-lg: 20px; --om-fs-xl: 26px; --om-fs-2xl: 34px; --om-fs-3xl: 44px;
+  --om-lh: 1.55; --om-lh-tight: 1.2;
+  
+  --om-s1: 4px; --om-s2: 8px; --om-s3: 12px; --om-s4: 16px; --om-s5: 24px; --om-s6: 32px; --om-s7: 48px; --om-s8: 64px;
+  
+  --om-r1: 4px; --om-r2: 6px; --om-r3: 10px;
+  --om-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
+  --om-ease: cubic-bezier(.2, .7, .2, 1); --om-dur: 180ms;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --om-bg: #0F1217; --om-surface: #161A21; --om-sunken: #1C212A; --om-line: #2A303B; --om-line-strong: #3A4250;
+  --om-text: #E7EAEF; --om-text-2: #B4BBC6; --om-text-3: #8A93A0;
+  --om-accent: #5468D8; --om-accent-hover: #6B7DE0; --om-accent-soft: #1E2547; --om-focus: #8394F0;
+  --om-pass: #3DB27A; --om-pass-bg: #12291F; --om-warn: #E0A33A; --om-warn-bg: #2E2312; --om-fail: #F0625A; --om-fail-bg: #331715; --om-ref: #9AA3AF; --om-ref-bg: #222833;
+  --om-orig: #6F7887; --om-result: #AEB6C2; --om-viewer-bg: #12161C;
+  --om-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  color-scheme: dark;
+}
+@media print { :root, :root[data-theme="dark"] { --om-bg: #FFFFFF; --om-surface: #FFFFFF; --om-text: #111111; --om-text-2: #333A44; --om-text-3: #59616D; --om-line: #CDD2D9; color-scheme: light; } }
+
+
+.om-num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.om-id { font-family: var(--om-mono); font-size: .92em; letter-spacing: 0; }
+.om-j { display: inline-block; font-weight: 700; font-size: var(--om-fs-xs); line-height: 1; padding: 4px 8px; border-radius: var(--om-r1); white-space: nowrap; }
+.om-j--pass { color: var(--om-pass); background: var(--om-pass-bg); }
+.om-j--warn { color: var(--om-warn); background: var(--om-warn-bg); }
+.om-j--fail { color: var(--om-fail); background: var(--om-fail-bg); }
+.om-j--ref { color: var(--om-ref); background: var(--om-ref-bg); }
+@media print { .om-j { background: none !important; padding: 0; } }
+
+body{font-family:var(--om-font);font-size:var(--om-fs-base);line-height:var(--om-lh);margin:0;background:var(--om-bg);color:var(--om-text);word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html[lang=ja] body{font-family:var(--om-font-ja)}
+main{padding:var(--om-s5) var(--om-s6) var(--om-s6);max-width:1080px;margin:0 auto}
+section{background:var(--om-surface);border:1px solid var(--om-line);border-radius:var(--om-r3);padding:var(--om-s5);margin-bottom:var(--om-s4)}
+h3{font-size:var(--om-fs-md);margin:0 0 var(--om-s3);letter-spacing:-.01em}
+table{border-collapse:collapse;width:100%;font-size:var(--om-fs-sm)}td,th{border-bottom:1px solid var(--om-line);padding:7px 8px;text-align:left;vertical-align:top}
+th{color:var(--om-text-3);font-weight:600;font-size:var(--om-fs-xs)}
+.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.bar{height:4px;background:var(--om-sunken);border-radius:2px;margin-top:4px}.bar i{display:block;height:4px;background:var(--om-chart-1);border-radius:2px}
+.s{color:var(--om-text-3);font-size:var(--om-fs-xs)}.na{color:var(--om-text-3)}.lv{color:#fff;border-radius:3px;padding:1px 6px;font-size:var(--om-fs-xs);margin-right:6px}li.more{list-style:none;margin-top:4px}li.more summary{cursor:pointer;color:var(--om-text-3);font-size:var(--om-fs-xs)}
+figure{display:inline-block;margin:6px}figure img{max-width:520px;border:1px solid var(--om-line);border-radius:var(--om-r2)}figcaption{font-size:var(--om-fs-xs);color:var(--om-text-3)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;font-size:var(--om-fs-sm)}.grid b{font-variant-numeric:tabular-nums}
+.om-cover{background:var(--om-surface);padding:18px 32px 6px;border-bottom:1px solid var(--om-line)}.om-cover>div{max-width:1016px;margin:0 auto}.om-top{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #25348A;padding-bottom:4px;margin-bottom:6px}.om-wm{font-weight:800;color:#25348A;font-size:20px;letter-spacing:.4px}.om-wm svg{width:22px;height:22px;vertical-align:-4px;margin-right:6px}.om-by{font-size:8px;color:#5b6574;letter-spacing:1px}.om-title{font-size:15px;margin:2px 0 0;color:#25348A}.om-sub{color:#5b6574;font-size:9.5px}.om-work{font-size:12px;margin-top:2px}.om-work i{display:inline-block;width:8px;height:8px;border-radius:2px;background:#F28C28;margin-right:4px}.om-work svg{width:13px;height:13px;vertical-align:-2px;margin-right:4px}.om-meta{text-align:right;font-size:9px;color:#4a5363}.om-chk{margin-top:3px;color:#25348A;font-size:8.4px}.om-chk span{color:#5b6574}.om-meas{color:#5b6574;border:1px solid #c5ccd6;border-radius:3px;padding:1px 4px;display:inline-block}.om-foot{margin-top:6px;color:#6b7482;font-size:8px;border-top:1px solid #dde3ec;padding-top:2px}
+.p1{border-top:3px solid var(--om-navy)}.views figure{width:32%;margin:0 0 6px;vertical-align:top}.views figure img{width:100%;max-width:100%}
+.vline{display:flex;align-items:baseline;gap:12px;font-size:var(--om-fs-md);margin:2px 0 4px;padding:12px 14px;border-radius:var(--om-r2);background:var(--om-sunken)}
+.vword{font-size:var(--om-fs-xl);line-height:1;font-weight:800;letter-spacing:-.02em}.vreason{color:var(--om-text-2)}
+.v-pass{background:var(--om-pass-bg)}.v-pass .vword{color:var(--om-pass)}.v-warn{background:var(--om-warn-bg)}.v-warn .vword{color:var(--om-warn)}.v-fail{background:var(--om-fail-bg)}.v-fail .vword{color:var(--om-fail)}
+.ind{margin-top:var(--om-s3)}.ind th{border-bottom:2px solid var(--om-navy);white-space:nowrap;color:var(--om-text-2)}.ind td.om-id{font-weight:700;color:var(--om-navy)}
+.ind tr.j-fail td{background:var(--om-fail-bg)}.ind tr.j-warn td{background:var(--om-warn-bg)}
+.p1 figure{display:inline-block;width:49%;margin:0 0 6px;vertical-align:top}.p1 figure img{width:100%;max-width:100%}
+@media print{@page{size:A4;margin:12mm}.pgbrk{page-break-after:always}body{background:#fff}main{padding:0}.om-cover{padding:0 0 4px;border:none}section{border:none;padding:6px 0;margin-bottom:8px}.p1{border-top:none}tr,figure{break-inside:avoid}}
+
+/* ===== 디자인 v2 (홍보 시안 2026-11-26) ===== */
+
+:root{
+  --om-ink:#151A22; --om-paper:#FFFFFF;
+  --r-fs-cap:11px; --r-fs-sm:12.5px; --r-fs-base:14px; --r-fs-h:17px; --r-fs-title:22px; --r-fs-kpi:22px; --r-fs-verdict:44px;
+  --r-gap-sec:36px; --r-pad-sec:28px; --r-row-y:9px; --r-row-x:10px; --r-maxw:1040px;
+  --om-font-ja:"Yu Gothic UI","Yu Gothic",YuGothic,"Meiryo","Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
+  --om-num-ja:"Segoe UI","Yu Gothic UI","Meiryo",sans-serif;
+}
+body{background:var(--om-paper);font-size:var(--r-fs-base)}
+html[lang=en] body{font-family:'Inter','Segoe UI',system-ui,sans-serif;word-break:normal;hyphens:auto}
+html[lang=ja] body{font-family:var(--om-font-ja);line-height:1.7;letter-spacing:.02em;word-break:normal;word-break:auto-phrase;line-break:strict;overflow-wrap:anywhere}
+html[lang=ja] h3,html[lang=ja] .om-title,html[lang=ja] .vword{font-feature-settings:"palt";letter-spacing:.04em;line-height:1.4}
+html[lang=ja] table{line-height:1.6;letter-spacing:.01em}
+html[lang=ja] th{font-feature-settings:"palt";letter-spacing:.03em}
+html[lang=ja] .num,html[lang=ja] .grid b,html[lang=ja] .om-num,html[lang=ja] .hero-score b{font-family:var(--om-num-ja);letter-spacing:0}
+.nw{white-space:nowrap}
+
+
+.om-cover{background:var(--om-paper);padding:28px 32px 0;border:0}
+.om-cover>div{max-width:var(--r-maxw)}
+.om-top{position:relative;align-items:flex-start;gap:32px;border-bottom:2px solid var(--om-navy);padding-bottom:18px;margin-bottom:0}
+.om-top::after{content:"";position:absolute;left:0;bottom:-2px;width:28px;height:2px;background:var(--om-red)}
+.om-wm{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;color:var(--om-ink);letter-spacing:-.01em}
+.om-wm svg{width:32px;height:32px;margin:0;vertical-align:0;flex:none}
+.om-wm .pm{color:var(--om-red);margin-right:-4px}
+.om-by{font-size:10px;letter-spacing:.12em;color:var(--om-text-3);margin:4px 0 0 42px}
+.om-title{font-size:var(--r-fs-title);font-weight:700;color:var(--om-ink);margin:20px 0 4px;letter-spacing:-.01em}
+.om-sub{font-size:13px;color:var(--om-text-2)}
+.om-work{font-size:13px;color:var(--om-text-2);margin-top:6px}
+.om-meta{text-align:left;font-size:13px;color:var(--om-text);min-width:230px;max-width:280px}
+.om-meta dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:2px 0 14px}
+.om-meta dt{font-size:var(--r-fs-cap);color:var(--om-text-3);letter-spacing:.04em;padding-top:2px}
+.om-meta dd{margin:0}
+.om-meta .om-j{font-size:11px;padding:3px 7px;white-space:normal;line-height:1.3}
+.om-chk{display:inline-flex;flex-direction:column;gap:2px;border:1px solid var(--om-navy);border-radius:4px;padding:6px 10px;margin:0;font-size:11px;color:var(--om-navy)}
+.om-chk b{font-weight:700;letter-spacing:.02em}
+.om-chk span{color:var(--om-text-3);font-size:11.5px;line-height:1.45}.om-chk span+span{margin-top:3px}@media screen{.om-chk{max-width:400px}}
+
+
+main{max-width:var(--r-maxw);padding:var(--r-gap-sec) 32px 48px}
+section{background:none;border:0;border-top:1px solid var(--om-line);border-radius:0;padding:var(--r-pad-sec) 0 0;margin:0 0 var(--r-gap-sec)}
+main{counter-reset:sec}
+section>h3{font-size:var(--r-fs-h);font-weight:700;color:var(--om-ink);margin:0 0 14px}
+section:not(.hero)>h3::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);display:block;font-size:11px;color:var(--om-navy);letter-spacing:.08em;margin-bottom:4px}
+.s{font-size:var(--r-fs-cap);line-height:1.5}
+th{font-weight:700}
+
+
+section.hero{border:1px solid var(--om-line);border-top:4px solid var(--om-navy);box-shadow:var(--om-shadow);padding:28px 32px 22px;margin-bottom:var(--r-gap-sec)}
+.hero>h3{font-size:var(--r-fs-cap);color:var(--om-text-3);letter-spacing:.06em;margin-bottom:10px}
+.hero-top{display:flex;justify-content:space-between;align-items:stretch;gap:24px}
+.hero .vline{flex:1;background:none!important;border-left:4px solid var(--om-pass);border-radius:0;padding:4px 0 4px 18px;margin:0;align-items:center;gap:18px}
+.hero .v-warn{border-left-color:var(--om-warn)}.hero .v-fail{border-left-color:var(--om-fail)}
+.hero .vword{font-size:var(--r-fs-verdict);font-weight:700}
+.hero .vreason{font-size:15px}
+.hero-score{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;min-width:180px;max-width:240px;text-align:right}
+.hero-score .lab{font-size:var(--r-fs-cap);color:var(--om-text-3);letter-spacing:.04em}
+.hero-score b{font-size:32px;line-height:1.1;font-weight:700;font-variant-numeric:tabular-nums;color:var(--om-ink)}
+.hero-score .of{font-size:14px;color:var(--om-text-3);margin-top:-2px}
+.hero-score .s{margin-top:4px}
+.hero-concl{font-size:var(--r-fs-h);font-weight:700;color:var(--om-ink);margin:18px 0 6px}
+.hero-reason{margin:0 0 4px}
+.hero-reasons{margin:10px 0;padding-left:14px;border-left:3px solid var(--om-warn)}
+.grid.kpi{grid-template-columns:repeat(4,1fr);gap:0;margin:18px 0 0;border-top:1px solid var(--om-line);padding-top:14px;font-size:var(--r-fs-cap);color:var(--om-text-3)}
+.grid.kpi>div{padding:0 14px;border-left:1px solid var(--om-line)}
+.grid.kpi>div:first-child{padding-left:0;border-left:0}
+.grid.kpi b{display:inline-block;font-size:var(--r-fs-kpi);color:var(--om-ink);margin:2px 0}
+.hero-note{margin:14px 0 0}
+
+
+section.p1b{border-top:0;padding-top:0}
+table.ind{table-layout:fixed;width:100%;margin-top:0}
+.ind col.c-id{width:46px}.ind col.c-item{width:auto}.ind col.c-val{width:17%}.ind col.c-ref{width:10%}.ind col.c-dev{width:11%}.ind col.c-tol{width:19%}.ind col.c-j{width:72px}
+.ind td,.ind th{padding:var(--r-row-y) var(--r-row-x);overflow-wrap:anywhere}
+.ind th{font-size:var(--r-fs-cap);color:var(--om-text-3);border-bottom:1.5px solid var(--om-navy);white-space:normal}
+.ind td.num br{display:none}
+.ind td.num .s{display:block;white-space:normal;text-align:right;line-height:1.45;margin-top:3px}
+.ind td.num .s b{font-weight:400}
+.ind td:nth-child(6){white-space:normal}
+.ind td:last-child,.ind th:last-child{text-align:center}
+.ind .om-j{min-width:44px;text-align:center}
+.ind tr.j-ref td.om-id{color:var(--om-text-3)}
+.ind tr.j-warn td:first-child{box-shadow:inset 3px 0 var(--om-warn)}.ind tr.j-fail td:first-child{box-shadow:inset 3px 0 var(--om-fail)}
+#problem-scenes{margin-top:26px}
+
+
+table.mt{table-layout:fixed}
+.mt th:nth-child(1){width:22%}.mt th:nth-child(2){width:28%}.mt th:nth-child(3){width:96px}
+.mt th{font-size:var(--r-fs-cap);color:var(--om-text-3);border-bottom:1.5px solid var(--om-navy)}
+.mt td{font-size:var(--r-fs-sm)}
+.mt td:last-child{color:var(--om-text-2);line-height:1.5}
+.mt td.num{font-weight:700}
+.bar{height:3px;border-radius:0;margin-top:6px}.bar i{height:3px;border-radius:0;background:var(--om-navy);opacity:.55}
+.mt tr.total td{border-top:1.5px solid var(--om-navy);background:var(--om-navy-soft)}
+.mt tr.total td.num b{font-size:17px;color:var(--om-navy)}
+
+
+.heat img{display:block;width:100%;max-width:100%;background:var(--om-viewer-bg);border-radius:6px;object-fit:contain;cursor:zoom-in}
+.legend{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:-6px 0 12px;font-size:var(--r-fs-cap);color:var(--om-text-3)}
+.legend i{display:block;width:200px;height:8px;border-radius:2px;background:linear-gradient(90deg,var(--om-heat-0) 0 50%,var(--om-heat-1) 75%,var(--om-heat-2))}
+
+
+.views{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.views figure{width:auto;margin:0}
+html.om-js .views[data-om-compare-group]:not(.om-cmp-side)>figure.om-cmp-on{width:auto}
+.views figure img{display:block;width:100%;border:0;border-radius:6px;background:var(--om-viewer-bg)}
+.lab2{display:flex;font-size:var(--r-fs-cap);font-weight:700;color:var(--om-text-2);margin-bottom:6px}
+.lab2 span{flex:1;display:flex;align-items:center;gap:6px}
+.lab2 span::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--om-orig)}
+.lab2 .r::before{background:var(--om-result)}
+.views figcaption{font-size:12px;margin-top:6px}
+
+
+section.repro{background:var(--om-sunken);border-top:0;padding:22px 24px;font-size:var(--r-fs-sm)}
+.repro td:first-child{width:120px;font-size:var(--r-fs-cap);font-weight:700;color:var(--om-text-3)}
+.repro ul{margin:0;padding-left:16px}.repro li{margin:2px 0}
+.om-fp{font-family:var(--om-mono);font-size:13px;color:var(--om-navy);background:var(--om-navy-soft);padding:1px 6px;border-radius:3px}
+
+
+.om-foot{display:flex;justify-content:space-between;font-size:11px;color:var(--om-text-3);border-top:1px solid var(--om-line);padding:16px 0 0;margin-top:8px}
+.om-foot a{color:var(--om-navy)}
+
+
+@media print{
+  @page{size:A4;margin:14mm 12mm 16mm}
+  html{font-size:9.5pt}
+  .om-cover{padding:0}
+  main{padding:14px 0 0}
+  section{padding:10px 0 0;margin:0 0 14px}
+  section.hero{box-shadow:none;border:1pt solid #CDD2D9;border-top:3pt solid #25348A;padding:14px 18px}
+  .hero .vword{font-size:30pt}
+  .ind td,.ind th{padding:5px 6px;font-size:8.5pt}
+  .mt td,.mt th{font-size:8.5pt}
+  section.metrics,section.p1b{break-inside:auto}
+  h3{break-after:avoid}
+  tr,figure,.grid.kpi{break-inside:avoid}
+  thead{display:table-header-group}
+  .om-j{background:none!important;border:1px solid currentColor;padding:1pt 4pt}
+  .views figure img,.heat img{max-height:85mm}
+  section.repro{background:none;padding:10px 0}
+  .legend i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  
+  .om-top{padding-bottom:8px}.om-title{font-size:14pt;margin:8px 0 2px}.om-sub{font-size:8.5pt}
+  .om-meta dl{margin:0 0 6px;gap:3px 10px}.om-chk{padding:3px 8px}
+  main{padding-top:8px}
+  section.hero{padding:10px 14px;margin-bottom:10px}
+  .hero .vword{font-size:24pt}.hero .vreason{font-size:10pt}.hero-score b{font-size:20pt}
+  .hero-concl{font-size:11pt;margin:8px 0 2px}
+  .grid.kpi{margin-top:8px;padding-top:6px}.grid.kpi b{font-size:13pt}
+  .hero-note{margin-top:6px;font-size:7pt}
+  .ind td,.ind th{padding:3px 5px;font-size:8pt}
+  .ind td.num .s{font-size:6.8pt;line-height:1.3}
+  section.heat,section.heat>h3{break-inside:avoid;break-after:auto}
+  section.heat{break-before:page}
+  .pgbrk{display:none}
+  section.metrics{break-before:auto}
+  .om-foot{break-before:avoid;padding-top:6px}
+  section.repro{margin-bottom:4px}
+}
+
+.p1b figure.scene{display:block;width:100%;max-width:720px;margin:0 0 14px 0}
+.p1b figure.scene img{display:block;width:100%;max-width:100%;border:1px solid var(--om-line);border-radius:6px;cursor:zoom-in}
+section.reasons{border-top:0;padding-top:0}
+section.reasons ul{padding-left:18px}
+@media print{.p1b figure.scene{width:100%;max-width:150mm}.p1b figure.scene img{max-height:70mm;width:auto;max-width:100%}}
+
+
+.hero-grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;align-items:start}
+.hero-main{min-width:0}
+.hero-main .hero-top{display:block}
+.hero-max{margin:22px 0 4px;display:flex;flex-direction:column;gap:2px}
+.hero-max .lab,.hero-map .lab{font-size:var(--r-fs-cap);color:var(--om-text-3);letter-spacing:.04em;font-weight:700}
+.hero-max b{font-size:40px;line-height:1.05;font-weight:700;color:var(--om-ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.hero-max .s{font-size:13px;color:var(--om-text-2)}
+.hero-main .hero-score{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:6px;min-width:0;max-width:none;text-align:left;margin:10px 0 0;flex-wrap:wrap}
+.hero-main .hero-score .lab{font-size:12px}
+.hero-main .hero-score b{font-size:16px}
+.hero-main .hero-score .of{font-size:12px;margin:0}
+.hero-main .hero-score .s{flex-basis:100%;margin:2px 0 0}
+.hero-main .hero-concl{font-size:15px;font-weight:400;color:var(--om-text-2);margin:14px 0 4px}
+.hero-map{margin:0}
+.hero-map img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover;object-position:center;background:var(--om-viewer-bg);border-radius:6px;margin:6px 0 8px;cursor:zoom-in}
+.hero-map .legend{justify-content:flex-start;margin:0 0 4px}
+.hero-map .legend i{width:140px}
+.hero-map .s{margin:0}
+
+section.cross{border-top:1px solid var(--om-line)}
+section.cross table.xchk{margin-bottom:8px}
+section.cross .ext{display:flex;gap:12px;align-items:baseline;border:1px dashed var(--om-line-strong);border-radius:6px;padding:10px 14px;margin-top:10px;font-size:var(--r-fs-sm)}
+section.cross .ext b{font-size:var(--r-fs-cap);letter-spacing:.04em;color:var(--om-text-2);white-space:nowrap}
+section.cross .ext span{color:var(--om-text-3)}
+section.p1c{border-top:0;padding-top:0}
+
+.om-foot span{display:inline-flex;align-items:center;gap:8px}
+.om-foot svg{width:16px;height:16px}
+@media print{
+  .hero-grid{grid-template-columns:minmax(0,1fr) 62mm;gap:14px}
+  .hero-max b{font-size:22pt}.hero-max{margin:8px 0 2px}
+  .hero-map img{margin:3px 0 4px}
+  section.cross{break-inside:avoid}
+}
+.hero .vword.om-term{border-bottom:0!important;text-decoration:none!important;background:none!important}
+.hero-top .hero-concl{margin:10px 0 0;font-size:15px;font-weight:700;color:var(--om-ink)}
+.hero-map{display:block;width:100%;margin:0}
+.hero-map .legend span{white-space:nowrap}
+.hero-map .legend i{width:160px;flex:none}
+.hero .vword{white-space:nowrap}
+.hero-max .rng{font-size:12px;color:var(--om-text-3)}
+.hero figure.hero-map{display:block;width:100%;margin:0}
+.hero figure.hero-map img{width:100%;max-width:100%;border:0}
+.ind tr.g1note td{border-top:0;padding-top:0;font-size:var(--r-fs-cap);color:var(--om-text-3);line-height:1.5;text-align:left}
+.ind tr:has(+ tr.g1note) td{border-bottom:0}
+@media print{
+  .hero-map .legend{flex-wrap:wrap;gap:3px 6px}
+  .hero-map .legend i{width:100%;flex:0 0 100%;height:5px}
+  .hero-map .legend span{font-size:6.5pt}
+  .hero-map .s{font-size:6.5pt}
+}
+
+.om-chk.om-chk--measured{border-color:var(--om-line-strong);color:var(--om-text-2)}
+
+
+
+
+.om-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.om-js .om-ui-btn, .om-copy, .om-cmp-toggle {
+  font: inherit; font-size: var(--om-fs-xs, 12px); line-height: 1; color: var(--om-accent, #25348A);
+  background: var(--om-surface, #fff); border: 1px solid var(--om-line-strong, #C3C9D2); border-radius: var(--om-r1, 4px);
+  padding: 5px 8px; cursor: pointer; transition: background-color var(--om-dur, 180ms) var(--om-ease, ease-out), border-color var(--om-dur, 180ms);
+}
+.om-copy:hover, .om-cmp-toggle:hover { background: var(--om-accent-soft, #EBEEF8); border-color: var(--om-accent, #25348A); }
+.om-copy:focus-visible, .om-cmp-toggle:focus-visible, .om-collapse__btn:focus-visible,
+.om-term:focus-visible, .om-zoom img:focus-visible, .om-cmp__handle:focus-visible, .om-lightbox__close:focus-visible {
+  outline: 2px solid var(--om-focus, #3D52C9); outline-offset: 2px;
+}
+
+
+@media screen and (hover: hover) {
+  table[data-om-rows] tr:not(:first-child):hover > td { box-shadow: inset 0 0 0 999px rgba(37, 52, 138, .05); }
+  table[data-om-rows] tr:not(:first-child):hover > td:first-child { box-shadow: inset 3px 0 0 var(--om-accent, #25348A), inset 0 0 0 999px rgba(37, 52, 138, .05); }
+}
+
+
+.om-js .om-term { text-decoration: underline dotted var(--om-text-3, #6A7381); text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: help; border-radius: 2px; }
+.om-tip {
+  position: fixed; top: 0; left: 0; z-index: 1000; max-width: min(340px, calc(100vw - 24px));
+  padding: 8px 10px; border-radius: var(--om-r2, 6px); background: var(--om-text, #151A22); color: #fff;
+  font-size: var(--om-fs-xs, 12px); line-height: 1.5; font-weight: 400; box-shadow: 0 4px 16px rgba(16, 24, 40, .18);
+  opacity: 0; transform: translateY(4px); pointer-events: none; visibility: hidden;
+  transition: opacity 150ms var(--om-ease, ease-out), transform 150ms var(--om-ease, ease-out), visibility 0s linear 150ms;
+}
+.om-tip.is-on { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+.om-tip.is-above { transform: translateY(-4px); }
+.om-tip.is-on.is-above { transform: none; }
+
+
+
+@media screen {
+  .om-js [data-om-compare].om-cmp-on > img { display: none; }
+  .om-js .om-cmp-side [data-om-compare].om-cmp-on > img,
+  .om-js [data-om-compare].om-cmp-on.om-cmp-side > img { display: block; }
+  .om-js .om-cmp-side .om-cmp, .om-js .om-cmp-side.om-cmp { display: none; }
+  
+  .om-js [data-om-compare-group]:not(.om-cmp-side) > figure.om-cmp-on { width: 49%; }
+}
+@media screen and (max-width: 640px) {
+  .om-js [data-om-compare-group]:not(.om-cmp-side) > figure.om-cmp-on { width: 100%; } 
+}
+.om-cmp {
+  --om-pos: 50%; position: relative; width: 100%; overflow: hidden; user-select: none; -webkit-user-select: none;
+  border: 1px solid var(--om-line, #DDE1E7); border-radius: var(--om-r2, 6px); background: #fff;
+  touch-action: pan-y; cursor: ew-resize;
+}
+.om-cmp__layer { position: absolute; inset: 0; overflow: hidden; }
+.om-cmp__layer--before { clip-path: inset(0 calc(100% - var(--om-pos)) 0 0); }
+
+.om-cmp .om-cmp__layer img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; border: 0; border-radius: 0; pointer-events: none; -webkit-user-drag: none; }
+
+.om-cmp.om-cmp--split .om-cmp__layer img { width: 200%; }
+.om-cmp.om-cmp--split .om-cmp__layer--after img { left: -100%; }
+
+.om-cmp__rail { position: absolute; inset: 0; pointer-events: none; transform: translateX(calc(var(--om-pos) - 50%)); }
+.om-cmp__rail::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--om-accent, #25348A); }
+.om-cmp__handle {
+  position: absolute; top: 50%; left: 50%; width: 32px; height: 32px; margin: -16px 0 0 -16px; border-radius: 50%;
+  background: var(--om-surface, #fff); border: 2px solid var(--om-accent, #25348A); box-shadow: var(--om-shadow);
+  pointer-events: auto; cursor: ew-resize; display: grid; place-items: center; color: var(--om-accent, #25348A);
+  transition: transform 150ms var(--om-ease, ease-out);
+}
+.om-cmp__handle svg { display: block; }
+.om-cmp.is-drag .om-cmp__handle, .om-cmp__handle:hover { transform: scale(1.1); }
+.om-cmp__tag {
+  position: absolute; top: 8px; padding: 3px 7px; border-radius: var(--om-r1, 4px); font-size: var(--om-fs-xs, 12px); line-height: 1.2;
+  font-weight: 700; background: rgba(255, 255, 255, .92); color: var(--om-text-2, #46505E); border: 1px solid var(--om-line, #DDE1E7);
+  pointer-events: none; transition: opacity 150ms var(--om-ease, ease-out);
+}
+.om-cmp__tag--before { left: 8px; }
+.om-cmp__tag--after { right: 8px; color: var(--om-accent, #25348A); }
+.om-cmp[data-near="before"] .om-cmp__tag--before, .om-cmp[data-near="after"] .om-cmp__tag--after { opacity: .25; }
+.om-cmp-bar { display: flex; justify-content: flex-end; gap: 8px; align-items: center; margin: -4px 0 8px; }
+.om-cmp-bar .om-hint { color: var(--om-text-3, #6A7381); font-size: var(--om-fs-xs, 12px); margin-right: auto; }
+
+
+.om-zoom { position: relative; display: inline-block; max-width: 100%; vertical-align: top; }
+.om-zoom img { display: block; max-width: 100%; cursor: zoom-in; }
+.om-zoom__hint {
+  position: absolute; top: 8px; right: 8px; padding: 4px 8px; border-radius: var(--om-r1, 4px); pointer-events: none;
+  background: rgba(21, 26, 34, .78); color: #fff; font-size: var(--om-fs-xs, 12px); line-height: 1.2;
+  opacity: 0; transform: translateY(-2px); transition: opacity 150ms var(--om-ease, ease-out), transform 150ms var(--om-ease, ease-out);
+}
+.om-zoom:hover .om-zoom__hint, .om-zoom:focus-within .om-zoom__hint { opacity: 1; transform: none; }
+@media (hover: none) { .om-zoom__hint { opacity: 1; transform: none; } } 
+.om-lightbox {
+  border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100vh; width: 100vw; height: 100vh; margin: 0;
+  color: #fff; overflow: hidden;
+}
+.om-lightbox::backdrop { background: rgba(15, 18, 23, .86); }
+.om-lightbox[open] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.om-lightbox__img { width: min(94vw, 1600px); height: 80vh; object-fit: contain; background: #fff; border-radius: var(--om-r2, 6px); cursor: zoom-out; }
+.om-lightbox__cap { max-width: min(94vw, 900px); font-size: var(--om-fs-sm, 13px); line-height: 1.5; color: #E7EAEF; text-align: center; margin: 0; }
+.om-lightbox__close {
+  position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .4);
+  background: rgba(255, 255, 255, .08); color: #fff; font-size: 22px; line-height: 1; cursor: pointer;
+}
+.om-lightbox__close:hover { background: rgba(255, 255, 255, .2); }
+.om-lightbox[open] .om-lightbox__img { animation: om-pop 220ms var(--om-ease, ease-out) both; }
+.om-lightbox[open]::backdrop { animation: om-fade 200ms ease-out both; }
+@keyframes om-pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes om-fade { from { opacity: 0; } to { opacity: 1; } }
+
+
+.om-collapse__btn {
+  all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 8px; width: 100%; cursor: pointer; border-radius: var(--om-r1, 4px);
+}
+.om-collapse__btn::after {
+  content: ""; margin-left: auto; width: 8px; height: 8px; border-right: 2px solid var(--om-text-3, #6A7381); border-bottom: 2px solid var(--om-text-3, #6A7381);
+  transform: rotate(45deg) translate(-2px, -2px); transition: transform 220ms var(--om-ease, ease-out);
+}
+.om-collapse__btn:hover::after { border-color: var(--om-accent, #25348A); }
+.om-collapse__body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 240ms var(--om-ease, ease-out); }
+.om-collapse__inner { min-height: 0; overflow: hidden; }
+@media screen {
+  .om-js .is-collapsed > h1 .om-collapse__btn::after, .om-js .is-collapsed > h2 .om-collapse__btn::after,
+  .om-js .is-collapsed > h3 .om-collapse__btn::after, .om-js .is-collapsed > h4 .om-collapse__btn::after { transform: rotate(-45deg) translate(-1px, -1px); }
+  .om-js .is-collapsed > .om-collapse__body { grid-template-rows: 0fr; }
+  .om-js .is-collapsed > .om-collapse__body > .om-collapse__inner { visibility: hidden; transition: visibility 0s linear 240ms; }
+  .om-js .is-collapsed > h1, .om-js .is-collapsed > h2, .om-js .is-collapsed > h3, .om-js .is-collapsed > h4 { margin-bottom: 0; }
+}
+
+
+.om-copy { margin-left: 6px; vertical-align: 1px; padding: 3px 7px; }
+.om-copy.is-done { color: var(--om-pass, #0F7B4D); border-color: var(--om-pass, #0F7B4D); background: var(--om-pass-bg, #E6F3EC); }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .om-tip, .om-zoom__hint, .om-cmp__handle, .om-cmp__tag, .om-collapse__body, .om-collapse__btn::after, .om-collapse__inner { transition: none !important; }
+  .om-lightbox[open] .om-lightbox__img, .om-lightbox[open]::backdrop { animation: none !important; }
+}
+
+
+@media print {
+  .om-ui, .om-tip, .om-lightbox, .om-copy, .om-cmp, .om-cmp-bar, .om-zoom__hint { display: none !important; }
+  [data-om-compare] > img { display: block !important; }
+  .om-collapse__body { display: block !important; }
+  .om-collapse__inner { visibility: visible !important; overflow: visible !important; }
+  .om-collapse__btn { display: inline !important; width: auto !important; }
+  .om-collapse__btn::after { display: none !important; }
+  .om-term { text-decoration: none !important; }
+  .om-zoom img { cursor: auto; }
+  table[data-om-rows] td { box-shadow: none !important; }
+}
+
+@media screen and (max-width:640px){.om-cover{padding:12px 16px 6px}main{padding:12px 16px}.om-top{flex-direction:column;gap:8px}.om-meta{text-align:left}.hero-grid{display:block!important}.hero-map{max-width:100%;margin:12px 0 0}.hero-map img{width:100%;max-width:100%;height:auto}.grid.kpi{grid-template-columns:repeat(2,minmax(0,1fr))!important}section{padding:12px;overflow-x:auto}table.ind,table.mt{font-size:11px}}
+
+@font-face{font-family:"OM Yu Gothic";src:local("Yu Gothic Medium"),local("YuGothic-Medium");font-weight:400}
+@font-face{font-family:"OM Yu Gothic";src:local("Yu Gothic Bold"),local("YuGothic-Bold");font-weight:700}
+
+table,.num,.grid b,.hero-max b,.hero-score b,.om-meta dd{font-variant-numeric:tabular-nums}
+
+html[lang=ko] body{font-family:"Pretendard","Pretendard Variable","Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.7;letter-spacing:-.01em;word-break:keep-all}
+html[lang=ko] h3,html[lang=ko] .om-title,html[lang=ko] .vword,html[lang=ko] .hero-concl,html[lang=ko] .hero-max b{letter-spacing:-.03em}
+
+html[lang=ja] body{font-family:"Noto Sans JP","OM Yu Gothic","Yu Gothic UI","Meiryo",sans-serif;font-size:14.5px;line-height:1.85;letter-spacing:.03em;word-break:normal;word-break:auto-phrase;line-break:strict}   
+html[lang=ja] h3,html[lang=ja] .om-title,html[lang=ja] .vword,html[lang=ja] .hero-concl{font-feature-settings:"palt";letter-spacing:.02em}
+html[lang=ja] .num,html[lang=ja] .grid b,html[lang=ja] .hero-max b,html[lang=ja] .hero-score b{font-family:"Noto Sans JP","Segoe UI","OM Yu Gothic",sans-serif;letter-spacing:0}
+
+html[lang=en] body{font-family:"Inter","Source Sans 3","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.5;letter-spacing:0;word-break:normal;-webkit-hyphens:none;hyphens:none}
+html[lang=en] .lab,html[lang=en] .om-meta dt,html[lang=en] .hero>h3,html[lang=en] .om-by{letter-spacing:.06em}
+
+.hero figure.hero-ba img{aspect-ratio:auto;object-fit:contain;height:auto}
+.hero-sub{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin:16px 0 4px}
+.hero-sub .hero-score{flex-direction:row;align-items:baseline;justify-content:flex-start;gap:6px;min-width:0;max-width:none;text-align:left;margin:0;flex-wrap:wrap}
+.hero-sub .hero-score .lab{font-size:12px}.hero-sub .hero-score b{font-size:16px}.hero-sub .hero-score .of{font-size:12px;margin:0}
+.hero-sub .hero-reason{margin:0}
+@media screen and (max-width:640px){
+  .om-cover .om-sub,.om-cover .om-work{display:none}
+  .hero .vword{font-size:34px}.hero-max{margin:12px 0 2px}.hero-max b{font-size:32px}
+  .hero-top .hero-concl{margin:8px 0 0}
+  .hero figure.hero-ba{margin:10px 0 0}.hero figure.hero-ba img{margin:4px 0 4px}
+  
+  table.mt{width:100%}
+  .ind col.c-id{width:26px}.ind col.c-val{width:21%}.ind col.c-ref{width:13%}.ind col.c-dev{width:15%}.ind col.c-tol{width:13%}.ind col.c-j{width:44px}.mt th:nth-child(3){width:64px}
+  table.ind{font-size:10.5px}.ind td,.ind th,.mt td,.mt th{padding-left:3px;padding-right:3px;overflow-wrap:anywhere}
+  .ind .om-j{min-width:0;padding:3px 4px;font-size:10px}
+  table td,table th{overflow-wrap:anywhere}   
+  section.reasons table{font-size:10.5px}section.reasons th,section.reasons td{white-space:normal;padding-left:3px;padding-right:3px}
+}
+.ind td.num,.ind td.num .s{white-space:normal;overflow-wrap:anywhere}   
+
+
+
+:root{--om-dur:150ms}
+.om-collapse__body{transition-duration:.2s!important}.om-lightbox[open] .om-lightbox__img{animation-duration:.2s!important}.om-lightbox[open]::backdrop{animation-duration:.2s!important}
+
+.om-views{display:none}
+html.om-js .om-views{display:flex;gap:4px;max-width:1080px;margin:0 auto;padding:10px 32px 0;box-sizing:border-box}
+.om-views a{padding:7px 14px;border:1px solid var(--om-line);border-bottom:none;border-radius:6px 6px 0 0;color:var(--om-text-2);text-decoration:none;font-weight:600;font-size:14px;background:var(--om-surface);transition:background-color .15s}
+.om-views a.is-on{background:var(--om-navy,#25348A);color:#fff;border-color:var(--om-navy,#25348A)}
+html.om-js[data-view=summary] [data-v]:not([data-v~=s]),html.om-js[data-view=engineer] [data-v]:not([data-v~=e]),html.om-js[data-view=audit] [data-v]:not([data-v~=a]){display:none!important}
+html.om-js[data-view=audit] .om-cover,html.om-js[data-view=audit] .om-foot{display:none}
+html.om-js[data-view=engineer] main{display:flex;flex-direction:column}
+html.om-js[data-view=engineer] .eng-head{order:1}html.om-js[data-view=engineer] .heat{order:2}html.om-js[data-view=engineer] .parts{order:3}
+html.om-js[data-view=engineer] .p1b{order:4}html.om-js[data-view=engineer] .fix{order:5}html.om-js[data-view=engineer] .reasons{order:6}
+html.om-js[data-view=engineer] .p1c{order:7}html.om-js[data-view=engineer] .metrics{order:8}html.om-js[data-view=engineer] .cross{order:9}
+html.om-js[data-view=engineer] .same{order:10}html.om-js[data-view=engineer] .repro{order:11}html.om-js[data-view=engineer] .om-foot{order:12}
+html.om-js[data-view=engineer] .heat img{width:100%;max-width:100%}
+
+.om-title .nw{display:inline-block}html[lang=ja] .om-title .nw{white-space:nowrap}.om-title{text-wrap:balance}
+.om-chk span{display:block}
+.hero-purpose{margin:6px 0 0;font-size:13px;color:var(--om-text-2)}.hero-purpose b{color:var(--om-text)}
+.hero-crit{display:block;margin-top:6px;font-size:17px;font-weight:700;color:var(--om-text)}.hero-crit .s{font-weight:400}
+.hero-paper{display:block;margin-top:2px;font-size:13px;color:var(--om-text-2)}
+.hero .hero-score{margin-top:10px;opacity:.85}.hero .hero-score b{font-size:15px}
+@media screen and (min-width:1100px){.hero-grid{grid-template-columns:minmax(0,1fr) 520px}}
+.hero figure.hero-ba img{image-rendering:auto}
+
+.om-ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+.om-ctl input[type=number]{width:7em;padding:4px 6px;font:inherit;border:1px solid var(--om-line);border-radius:4px}
+.om-btn{font:inherit;font-size:13px;padding:5px 10px;border:1px solid var(--om-line);border-radius:4px;background:var(--om-surface);cursor:pointer;transition:background-color .15s}
+.om-btn:hover{background:var(--om-sunken)}
+.om-mynote{margin:0 0 8px}.eng-verdict{font-size:15px;margin:4px 0}.eng-head h4{margin:12px 0 4px;font-size:13px}
+.eng-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ptab tr,.ind tr[data-rid]{cursor:pointer}.ptab tr.om-hide{display:none}
+tr.is-sel td{background:var(--om-sunken,#eef1f6)!important;transition:background-color .15s}tr.is-sel td:first-child{box-shadow:inset 3px 0 0 var(--om-navy,#25348A)}
+figure.scene.is-sel img{outline:3px solid var(--om-navy,#25348A);outline-offset:2px}
+.om-mine{display:inline-block;margin-left:6px;font-weight:700;font-size:12px;color:var(--om-text-2)}
+.ftab td{vertical-align:top}
+
+.audit{background:none!important;border:none!important;border-radius:0!important;box-shadow:none!important;padding:0!important}
+.apage{background:#fff;color:#000;border:1px solid #000;border-radius:0;box-shadow:none;max-width:210mm;box-sizing:border-box;margin:0 auto 16px;padding:12mm 14mm 8mm;
+ min-height:270mm;display:flex;flex-direction:column;font-size:12px;line-height:1.5;font-variant-numeric:tabular-nums}
+.apage *{color:#000!important;background:none!important;box-shadow:none!important;border-radius:0!important}
+.apage h2{font-size:16px;margin:8px 0}.apage h3{font-size:13px;margin:14px 0 6px;border-bottom:1px solid #000;padding-bottom:2px}
+.apage table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}.apage th,.apage td{border:1px solid #000;padding:3px 5px;text-align:left;vertical-align:top;word-break:break-word;white-space:normal}
+.apage .num{text-align:right}.apage th{font-weight:700}.apage .s{font-size:10px}
+.apage .atab .c1{width:7%}.apage .atab .c2{width:20%}.apage .atab .c3{width:17%}.apage .atab .c4{width:11%}.apage .atab .c5{width:12%}.apage .atab .c6{width:18%}.apage .atab .c7{width:15%}.apage .atab td.aj{white-space:nowrap}
+.apage tr.anote td{font-size:10px;border-top:none}
+.ahead,.afoot{display:flex;justify-content:space-between;gap:12px;font-size:10px}.ahead{border-bottom:1px solid #000;padding-bottom:3px}
+.afoot{margin-top:auto;border-top:1px solid #000;padding-top:3px}
+.a-draft{font-weight:700;border:1px solid #000;padding:0 4px}
+.averdict{font-size:15px}.ascore{margin-top:4px}
+.asign td{height:70mm;width:33.3%}.asl{border-bottom:1px solid #000;margin-top:10mm;padding-bottom:2px;font-size:11px}
+.apage table.akv th{width:28%}
+@media screen and (max-width:640px){
+ .apage{padding:14px 12px 10px;min-height:0}.apage table{font-size:10px}.apage th,.apage td{padding:2px 3px}
+ .asign td{height:auto}.eng-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html.om-js .om-views{padding:6px 16px 0}.om-views a{padding:6px 9px;font-size:13px}
+ 
+ body{display:flex;flex-direction:column}main,html.om-js[data-view] main{display:contents}.heat img,main>section img{max-width:100%;height:auto}
+ main>section,main>.om-foot,main>.pgbrk{margin-left:16px;margin-right:16px}
+ .hero{order:-2;margin-top:12px}.om-views{order:-1}
+ .om-by,.om-sub,.om-chk span{display:none!important}.om-wm{font-size:14px}.om-title{font-size:13px}.om-meta dl{font-size:11px}
+}
+@media print{
+ html[data-view=audit] .om-views,html[data-view=audit] .om-ctl,.om-views,.om-ctl{display:none!important}
+ html[data-view=audit] main{padding:0!important;max-width:none!important;display:block!important}
+ html[data-view=audit] body{background:#fff!important}
+ html[data-view=audit] .apage{border:none;margin:0;padding:0;max-width:none;min-height:266mm;height:auto;overflow:visible;break-after:page;page-break-after:always;font-size:11px;line-height:1.4}
+ html[data-view=audit] .apage table{font-size:10px}html[data-view=audit] .apage th,html[data-view=audit] .apage td{padding:2px 4px}html[data-view=audit] .apage h3{margin:10px 0 4px}
+ html[data-view=audit] .apage:last-of-type{break-after:auto;page-break-after:auto}
+ @page{size:A4 portrait;margin:13mm 14mm}
+}
+
+.hero-limit{margin:8px 0 0;padding:3px 0 3px 10px;border-left:3px solid var(--om-line-strong,#9aa3b5);font-size:14px;color:var(--om-text)}
+.hero-crit .s{display:block;font-size:12px;color:var(--om-text-3)}.hero-paper{font-size:12px;color:var(--om-text-3)}
+.om-sample{display:inline-block;margin-left:6px}.g1app{margin-top:8px}
+.apage .ah2{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.apage .ah2 h2{flex:1}
+.apage table.aseal{width:auto;table-layout:auto;flex:none;margin-top:4px}.apage .aseal th{font-size:9px;text-align:center;padding:1px 4px;width:15mm}.apage .aseal td{height:14mm}
+.apage .nw{display:inline-block;white-space:nowrap}.apage .alimit{margin:6px 0 4px}
+@media screen and (max-width:640px){
+ .hero .grid.kpi>div:nth-child(odd){padding-left:0;border-left:0}.hero .grid.kpi{row-gap:12px}
+ .hero .hero-score{flex-direction:row;flex-wrap:wrap;align-items:baseline;justify-content:flex-start;gap:6px;text-align:left;min-width:0;max-width:none}
+ .hero .hero-score .lab{white-space:nowrap}.hero .hero-score .s{flex-basis:100%}
+}
+.apage p{margin:4px 0}
+@media print{html[data-view=audit] .apage p{margin:3px 0}}
+
+.hero-basis{margin:6px 0 0;font-size:13px;color:var(--om-text)}
+.hero-crit .s+.s{margin-top:2px}.om-settip{cursor:help;border-bottom:1px dotted currentColor}
+.apage table.ameta th{width:15%}.apage table.ameta td{width:35%}.apage .ameta .a-draft{white-space:nowrap}.apage .abasis{margin:2px 0 4px}
+.om-signs{margin-left:8px;font-size:13px}.om-signs select{font:inherit;padding:2px 4px}
+.apage .aseal td{height:12mm}@media print{html[data-view=audit] .apage .aseal td{height:11mm}}
+.a-draft{display:inline-block;line-height:1.35}   
+
+.om-next{margin:14px 0 0;padding:10px 14px;border:1px solid var(--om-line-strong,#9aa3b5);border-radius:6px;font-size:14px;color:var(--om-text)}.om-next p{margin:0}
+.apage table.asc th{width:auto}.apage table.asc td.num,.apage table.asc th:not(:first-child){text-align:right}
+
+.om-mytol-res{margin-left:10px;font-size:13px;font-weight:600;color:var(--om-text-2)}
+.om-mytol-res.is-ok{color:var(--om-ok,#1f9d55)}.om-mytol-res.is-bad{color:var(--om-bad,#d64545)}
+tr.om-flash td{background:rgba(255,200,0,.25);transition:background .3s}
+@media print{.om-mytol-res{display:none}}
+
+</style>
+<div class=om-cover><div><div class='om-top'><div><div class='om-wm'><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>PM OmniMetric</title>
+  <g id="icon"><rect width="512" height="512" rx="96" fill="#25348A"/><path fill="#FFFFFF" fill-rule="evenodd" d="M256 92 A164 164 0 1 1 255.9 92 Z M256 168 A88 88 0 1 0 256.1 168 Z"/><rect x="208.0" y="208.0" width="96" height="96" fill="#E64A49"/></g>
+</svg>
+<span class=pm>PM</span> OmniMetric</div><div class='om-by'>by PocketMemory</div><div class='om-title'>PM OmniMetric Report: Shape and Information Retention Assessment</div><div class='om-sub'>Against the original · Use profile: General · Same files + same settings = same result</div></div><div class='om-meta'><dl><dt>Report no.</dt><dd><span class='om-j om-j--ref'>Self-check (no report no.)</span></dd><dt>Date</dt><dd>2026-12-16</dd><dt>Engine</dt><dd class=om-id>PM OmniMetric 2.9.9</dd></dl><div class='om-chk om-chk--measured'><b>Measured by PM OmniMetric</b><span>Measured: shape difference, size and position, part count, part names, attributes, visible shape, color and texture, volume</span><span>Not measured: structural/flow analysis, material properties (density, strength), mass and inertia</span></div></div></div></div></div><nav class=om-views aria-label="Change view"><a href="?view=summary" data-view=summary>Summary</a><a href="?view=engineer" data-view=engineer>Engineer</a><a href="?view=audit" data-view=audit>Audit</a></nav><main>
+<section data-v="s" class='p1 hero'><h3>Verdict summary</h3><div class=hero-grid><div class=hero-main><div class=hero-top><div id=verdict-line class='vline v-fail'><b class=vword data-om-term=rule>Fail</b><span class=vreason>Likely missing parts: 2 (most of each part’s visible surface is gone in the result)</span></div><p class=hero-basis><!--x-->Verdict basis: 7 judged items: fail 1 (G7) · review 1 (I1) · pass 5 (G3, G4, V1, C1, X1) · reference only (not judged): G1, G2, M1<!--/x--></p><p class=hero-limit><!--x-->Not measured in this report: structural/flow analysis accuracy, mass and inertia — check separately if needed<!--/x--></p><p class=hero-purpose><!--x--><b>Fail (checked: shape, names) → check what to fix and convert again</b><!--/x--> · Judged for visualization & digital twin use</p><p class=hero-concl>A part is missing</p></div><div class=hero-max><span class=lab>Max measured deviation</span><b>10000.0 mm</b><span class=s><!--x-->76.249% of this point&#x27;s part (size 13115 mm)<!--/x--></span><!--x--><span class=hero-crit>152.5× of the reference limit ≈ 65.57 mm<br><span class=s>No customer tolerance · reference = 0.5% of that part's size (13115 mm) · OmniMetric default reference (not an industry standard) — pass your tolerance with --tol-mm to judge against it</span></span><!--/x--></div></div><figure class='hero-map hero-ba hero-zoom'><figcaption class=lab>Original vs result</figcaption><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAKICAIAAABv/NwZAAAXQUlEQVR4nO3dfZCcBWHH8ScSIJG31KDpqy2KL2F8rUOGoiNa31CMOtKigkys1NbBqalCpXGUlyqtKGhTq2jHEekUSi04TsmMVFsdaSUklCrGmlKxIpq2VyFNpOFFjrtOXHqsd7t7+/I8+3ue289n+CO5XHbvntsf33127zbLZmdnCwBgvB4x5usDAAQYADKcAQNAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0CAAANAgAADQIAAA0DA8jFf3/bt28d8jSw969atS38IE8p+GZ39zlk2Ozv78O8AgLHwEDQABAgwAAQIMAAECDAABAgwAAQIMAAECDAABAgwAAQIMAAECDAABAgwAAQIMABMwL+GxCS47LLLjjjiiMMOO+yQQw4pimLlypWttx900EH7b3PLH7rVLVu2rPWLuX8RZHp6eu5C7r///tYv7r333tYv9u3bN/end999d+sXe/bsmfeL3bt3F0Vx1113tX575513tt545JFHrl69+tJLL63s84alwH7HxhkwAAQIMAAECDAABAgwAAQIMAAECDAABAgwAAQIMAAECDAABAgwAAQIMAAECDAABAgwAAQIMAAECDAABAgwAAQIMAAECDAABAgwAAQIMAAECDAABAgwAAQIMAAECDAABAgwAAQIMAAECDAABAgwAAQIMAAECDAABCxPXClDWrN248I3Tu3cXOlVlHv5MLHsl3kEuMHTbf+j0TPZ7SrKunyYWPZLRwLc4OmWlcn2q1h4Ca0/lWEYcVyLvpv9ThrPAS+F9Q79/u1/ZWrn5o77b3/7EJcPE8t+6U2Am/eMUft/ff6tRa9i0bveGgwDsV8WJcCN0bG43TI86CWX+G5Ax/nYL/MIcDPuPveO37w/re5pp9Y7eyAa+hlXt4V2nFW3v9v7Kuy30QS4AfrZmNNTqCf7pQHfBX3DDTesXr16enq6KIpdu3bt2LFj69atV199dbmXXxTF9PT0rl27iqKo6CpG/xS6fVvyd//4rBUrDi6KYmZmdt++fbt3797/DlNT6z/5hdZ7zv3FNWs39p59t7vPratoXX5RFLt37567/LmPZ83ajYtefjd79+5t/yrs2LGjKIqtW7deeOGFRUlOOumk1leh/atc1oV3/Cq3PoUSb0hNZL99/lhBN6Xst89rsd/peuzXGTAABAgwAAQIMAAECDAABAgwAAQIcB21f3Nj/z90O9D3Xg79E71eFBr6GdfCVfazrIWX0OMq7LfpBLgB+pmZF8eAerJfuhHgmhroxXEGetmdee82xGtHe9EP6Gdc3RbacVbd/m7vq7DfRqvRC3HQW2tpX9+4/4U45qz/7Oqi2P+6FqPo86fynWTDKCsb+lUnF71k+20oAa6v9lfGmfO0zftfoOrHlnVM76CvDTv3z/3288o7Tn9h0HF13FGPv9X/EbbfpvMQdK0N+mDvcC9N1/pF6wXqFr7Db249Rn2hofttf7snj+rGGXDd9flMzyjTar+KdR+fLorp/z/DLuZOsk0XRhzXou82+lV0uyL7radls7OzFV309u3bK7rkibV+wxUL33jt5adVehXlXv5kWrduXdE09ls6+22odZXtV4ChcgIMzbWusgB7DhgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACls3OziauFwAmmjNgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAIEGAACBBgAAgQYAAQYACYDM6AASBAgAEgQIABIECAASBAgAEgQIABIECAASBAgAEgQIABIECAASBAgAEgQIABIECAASBAgAEgQIABIECAAUCAAWAyOAMGgAABBoAAAQaAAAEGgAABBoAAAQaAAAEGgAABBoAAAQaAAAEGgAABBoAAAQaAAAEGgAABBoAAAQaAAAEGgAABBoAAAQaAAAEGgAABBoAAAQaAgOVFUaxZuzFx1cBIpnZutl9oqKmdm50BA0CAAANA6CHoeY9oAXXW7Tkj+4Vm7dcZMAAECDAABAgwAAQIMAAECDAABAgwAAQIMAAECDAApF+IYxQzM7NXXnPjldfceOtt//nA9MzRRz3mlFcee8brn3vg8gPKugqgIvYLTT0Dvu++B173Wx87+7y/OnL1oW854wVvPPU5e/bec95Fnz3ljI8+MP1gKVcBVMR+ocFnwJvee/WXb7j1zz74hlec+IzWW85568vWn7r5hu23ffKKf/jtDc8r5VqAKtgv1PEM+M1n//matRs3vefq9jd+7Rt3/OxT3vbM55+39+57i6K49bb/uvKaG1/6gqfO1bcoipUrDnr7mS8piuK6L+6o7IMHerFfaHCA33fur6159OGfuuof//nr3229ZfrBmbPefdXMzOyH/+i0Iw5bWRTF1X9zU1EUr3rZL7fe4X/27Nuz956iKF76gqfe8bWLP/2JM6v/LAD7haUV4FWHP/KD733dzMzsWedeNf3gTFEUH/vUl77xr7vedPoJzznuia33uemr3ymK4uijHnPJR69be/w7n/wr73zScZuefsK5F334c0VRHHigb8KCDPuFZn8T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" data-om-zoom alt="Original vs result" style="aspect-ratio:auto"><p class=s><b>Circled: bolt4, bolt3 (Missing) · orange = missing or changed in the result · bottom: the same spot enlarged 6x</b><br>Left: original · right: result (same view) · click to enlarge</p></figure></div><div class=hero-sub></div><div class='grid kpi'><div>Original · Actual faces (instances expanded)<br><b>1,664</b></div>
+<div>Result · Actual faces (instances expanded)<br><b>1,536</b> (7.7% fewer)</div></div><div class=hero-score><span class=lab>Overall retention score</span><b>88.91</b><span class=of>/ 100</span><span class=s>(for reference only; the verdict is based on the table below and the stated reasons)</span></div></section><section data-v="s e" class=reasons><h3>Why this verdict</h3><ul><li><span class=lv style="background:#b42318">Critical</span> Likely missing parts: 2 (most of each part’s visible surface is gone in the result)</li><li><span class=lv style="background:#b45309">Caution</span> Information retention score 80.2 (lowest: part names 82%, attributes (metadata) 78%)</li><li><span class=lv style="background:#b45309">Caution</span> Max shape error score is low (0.2)</li><li class=more><details><summary>Show 2 more flags</summary><ul><li><span class=lv style="background:#1a56db">Info</span> Largest error relative to its own part: 10000.0 mm on a part of size 13115 mm = 76.25% — above the Studio quality-mode stop limit (0.5%). The cover figure is the largest absolute deviation, measured against the part where it occurs, so the two percentages differ</li><li><span class=lv style="background:#1a56db">Info</span> Unit suspected — read as 1 unit = 1 m per the glTF standard, but the size (diagonal 234.5 units, median part 13.1 units) suggests a file made in mm. If it is an mm file, the max shape difference is 10 mm (report mm values ÷ 1000). Verdict and score use size ratios and do not change</li></ul></details></li></ul>
+<table><tr><th>Part</th><th>Type</th><th>Affected surface</th><th>Max deviation</th><th>Local thickness / size</th><th>Part size</th><th>Location</th></tr><tr><td>bolt4</td><td>Missing</td><td>66.6%</td><td>10000.0 mm</td><td>5882.4 mm</td><td>13114.9 mm</td><td><svg width=40 height=28 viewBox='0 0 40 28' style='vertical-align:middle;margin-right:4px'><rect x=1 y=1 width=38 height=26 fill='none' stroke='#9aa3b2' stroke-dasharray='2 2'/><circle cx='21.9' cy='3.6' r=3.2 fill='#b3261e'/></svg>upper part of the model<br><span class=s>near the block</span></td></tr><tr><td>bolt3</td><td>Missing</td><td>65.1%</td><td>10000.0 mm</td><td>5882.4 mm</td><td>13114.9 mm</td><td><svg width=40 height=28 viewBox='0 0 40 28' style='vertical-align:middle;margin-right:4px'><rect x=1 y=1 width=38 height=26 fill='none' stroke='#9aa3b2' stroke-dasharray='2 2'/><circle cx='17.3' cy='3.6' r=3.2 fill='#b3261e'/></svg>upper part of the model<br><span class=s>near the block</span></td></tr></table></section><section data-v="s e" class=p1b><table class=ind data-om-rows><colgroup><col class=c-id><col class=c-item><col class=c-val><col class=c-ref><col class=c-dev><col class=c-tol><col class=c-j></colgroup><thead><tr><th>ID</th><th>Item</th><th class=num>Measured</th><th class=num>Nominal</th><th class=num>Deviation</th><th class=num>Tolerance</th><th>Verdict</th></tr></thead><tbody><tr class=j-ref data-rid=G1 data-mm=10000.0><td class=om-id>G1</td><td><span data-om-term=max-err>Max shape deviation</span></td><td class=num data-om-tip="Max of two-way distances at surface sample points (more points measured by splitting triangles · the computed upper bound is in the appendix, not used for the verdict)">10000.0 mm<br><span class=s><!--x-->measured max · two methods agree (X1)<!--/x--></span></td><td class=num>0</td><td class=num>+10000.0 mm</td><td class=num>not set<br><span class=s><!--x-->ref. ≤ approx. 65.57 mm<!--/x--></span></td><td><b class='om-j om-j--ref'>Info</b></td></tr><tr class=g1note><td></td><td colspan=6><!--x-->G1 and G2 are reference only (no customer tolerance) — the verdict uses G3, G4, G7, I1, V1, C1, X1. With a customer tolerance, G1 is judged<!--/x--></td></tr><tr class=j-ref data-rid=G2 data-mm=13.886><td class=om-id>G2</td><td><span data-om-term=mean-err>Mean shape deviation (plain mean)</span></td><td class=num data-om-tip="Plain mean of two-way sample distances">13.886 mm</td><td class=num>0</td><td class=num>+13.886 mm</td><td class=num>not set</td><td><b class='om-j om-j--ref'>Info</b></td></tr><tr class=j-pass data-rid=G3><td class=om-id>G3</td><td>Overall size (diagonal ratio)</td><td class=num data-om-tip="Ratio of overall diagonal, result vs original">1.0000</td><td class=num>1.0000</td><td class=num>0.00%</td><td class=num>Review ±0.30% / Fail ±2.00%</td><td><b class='om-j om-j--pass'>Pass</b></td></tr><tr class=j-pass data-rid=G4><td class=om-id>G4</td><td>Center offset</td><td class=num data-om-tip="Distance between centers (alignment shift if aligned)">0.000 mm</td><td class=num>0</td><td class=num>0.000 mm</td><td class=num>1% of diagonal (2344.6 mm)</td><td><b class='om-j om-j--pass'>Pass</b></td></tr><tr class=j-fail data-rid=G7><td class=om-id>G7</td><td>Part count (source parts)</td><td class=num data-om-tip="Part count by source part (fragment meshes count as their parent) — files may split parts differently">9</td><td class=num>11</td><td class=num>-2</td><td class=num>0</td><td><b class='om-j om-j--fail'>Fail</b></td></tr><tr class=j-warn data-rid=I1><td class=om-id>I1</td><td>Information retention score</td><td class=num data-om-tip="Share of names, hierarchy, attributes, materials, instances kept">80.2</td><td class=num>100</td><td class=num>-19.8</td><td class=num>≥ 95 <span class='s nw'><!--x-->(default)<!--/x--></span></td><td><b class='om-j om-j--warn'>Review</b></td></tr><tr class=j-ref data-rid=M1><td class=om-id>M1</td><td>Volume change (closed shapes)</td><td class=num data-om-tip="Change of closed volume">-0.12%<br><span class=s>Simulation-preset limit · not judged for this preset</span></td><td class=num>0%</td><td class=num>-0.12%</td><td class=num>±2.00%</td><td><b class='om-j om-j--ref'>Info</b></td></tr><tr class=j-pass data-rid=V1><td class=om-id>V1</td><td><span data-om-term=visual>Multi-view shape score</span></td><td class=num data-om-tip="Score from overlaying 14 views (viewing angles) with the original = the shape visual score in 6. Definitions">99.6</td><td class=num>100</td><td class=num>-0.4</td><td class=num>—</td><td><b class='om-j om-j--pass'>Pass</b></td></tr><tr class=j-pass data-rid=C1><td class=om-id>C1</td><td>Color and texture score (visible surfaces)</td><td class=num data-om-tip="Color difference (ΔE) of visible surface">99.8</td><td class=num>100</td><td class=num>-0.2</td><td class=num>—</td><td><b class='om-j om-j--pass'>Pass</b></td></tr></tbody></table><p class=s data-v=e>Method: max two-way distance at sample points plus points added by splitting triangles — cross-checked with X1 · computed upper bound in the appendix (not used for the verdict)</p><p class='s g1app' data-v=e><!--x--><b>Appendix · G1 range</b><!--/x--> <!--x-->Measured max <!--/x-->10000.0 mm<!--x--> (sampling and the X1 independent precise re-measurement, two methods agree) — basis of the verdict. The computed upper bound was narrowed to <!--/x-->10028.6 mm<!--x--> (a safety value, not a measurement — not used for the verdict)<!--/x--><br><!--x-->How the upper bound is computed (certify.py): for every triangle of each surface, the distance from its three vertices to the nearest triangles of the other surface is computed in float64 and the largest is that triangle&#x27;s bound (point-to-triangle distance is convex, so no point inside the triangle can be farther). Only triangles whose bound exceeds the measured max are split into 4 and re-measured; when the budget of 3 million points per direction runs out, a loose large bound remains<br>X1 (indep.py): a separate implementation that shares no code with the main calculation — a different distance formula (plane projection + edge segments), a different sample seed and a KD-tree over cover points of the other surface<!--/x--></p></section><section data-v="e" class=cross><h3>Cross-check</h3><table class='ind xchk'><colgroup><col class=c-id><col class=c-item><col class=c-val><col class=c-ref><col class=c-dev><col class=c-tol><col class=c-j></colgroup><thead><tr><th>ID</th><th>Item</th><th class=num>Measured</th><th class=num>Nominal</th><th class=num>Deviation</th><th class=num>Tolerance</th><th>Verdict</th></tr></thead><tbody><tr class=j-pass data-rid=X1 data-mm=10000.0><td class=om-id>X1</td><td>Max distance, independent re-measurement</td><td class=num data-om-tip="Max distance re-measured by a separate method in the same engine">10000.0 mm<br><span class=s>same point: 10000.0 mm</span></td><td class=num>10000.0 mm</td><td class=num>−0.000 mm</td><td class=num>±50.000 mm</td><td><b class='om-j om-j--pass'>Pass</b></td></tr></tbody></table><p class=s><b>X1</b> · Independent re-measurement — same engine, separate method</p><div class=ext><b>External checker</b><span>No external checker result is attached to this report.</span></div></section><section data-v="s e" class=p1c><p class=s>Reproducibility fingerprint: <b class=om-fp data-om-copy>OMF-bbd7a705-986a512f-2b5d69cc</b> · Same input files and settings give the same fingerprint (parts: input · settings · result)</p></section><div id=page1-end class=pgbrk></div><section class=eng-head data-v=e><h3>Engineer view</h3><p class=s>Difference map · per-part ranking · metrics table · what to fix</p><p class=eng-verdict><b class='om-j om-j--fail'>Fail</b> <span>Likely missing parts: 2 (most of each part’s visible surface is gone in the result)</span></p><div class=om-ctl><label>Check with my tolerance <input type=number min=0 step=0.001 inputmode=decimal data-om-mytol data-res="{ok} of {n} within · {bad} over — marked ○ / ✕ in the table below (Enter: go to table)" data-none="No per-part values to check in this report" aria-label="Check with my tolerance"> mm</label> <b class=om-mytol-res aria-live=polite></b></div><p class='s om-mynote'>Reference marks only. The report verdict does not change (see the verdict column).</p><h4>Measurement summary</h4><div class='grid kpi eng-kpi'><div><!--x-->Connected pieces in the original (faces that touch, grouped — used only to weight small parts; part count is G7)<!--/x--><br><b>10</b></div><div>Samples<br><b>200,000</b> × 2 directions (original→result and result→original distances — the 14 directions of V1 are viewing angles)</div></div><p class=s data-om-def=rule>Verdict rule: any critical item means Fail · a score below 75 means Fail · a score below 90, or any caution item, means Review · otherwise Pass</p></section><section class=parts data-v=e><h3>Per-part max difference ranking</h3><p class=s>Distance from original surface sample points to the result, max per part (connected piece) · sample-based reference (measured max is G1)</p><div class=om-ctl><label><input type=checkbox data-om-only> Fail / review only</label> <button type=button class=om-btn data-om-sort>Largest first ↕</button> <button type=button class=om-btn data-om-csv>Per-part values (CSV)</button></div><table class='ind ptab'><thead><tr><th>Rank</th><th>Part</th><th>Max difference</th><th>Sample points</th><th>Status</th></tr></thead><tbody><!--x--><tr data-j=fail data-mm=10000.000 data-scene=0><td class=num>1</td><td>bolt4 <span class=s>(contains the G1 max point)</span></td><td class=num>10000.000 mm<br><span class=s>76.249% of part size</span></td><td class=num>518</td><td><b class='om-j om-j--fail'>✕ Fail</b></td></tr><tr data-j=fail data-mm=10000.000 data-scene=2><td class=num>2</td><td>bolt3</td><td class=num>10000.000 mm<br><span class=s>76.249% of part size</span></td><td class=num>585</td><td><b class='om-j om-j--fail'>✕ Fail</b></td></tr><tr data-j=ref data-mm=0.009><td class=num>3</td><td>#0</td><td class=num>0.009 mm<br><span class=s>0.000% of part size</span></td><td class=num>588</td><td><b class='om-j om-j--ref'>– Ref.</b></td></tr><tr data-j=ref data-mm=0.009><td class=num>4</td><td>#6</td><td class=num>0.009 mm<br><span class=s>0.000% of part size</span></td><td class=num>536</td><td><b class='om-j om-j--ref'>– Ref.</b></td></tr><tr data-j=ref data-mm=0.009><td class=num>5</td><td>#8</td><td class=num>0.009 mm<br><span class=s>0.000% of part size</span></td><td class=num>56,935</td><td><b class='om-j om-j--ref'>– Ref.</b></td></tr><tr data-j=ref data-mm=0.009><td class=num>6</td><td>#9</td><td class=num>0.009 mm<br><span class=s>0.000% of part size</span></td><td class=num>138,605</td><td><b class='om-j om-j--ref'>– Ref.</b></td></tr><tr data-j=ref data-mm=0.008><td class=num>7</td><td>#7</td><td class=num>0.008 mm<br><span class=s>0.000% of part size</span></td><td class=num>560</td><td><b class='om-j om-j--ref'>– Ref.</b></td></tr><tr data-j=ref data-mm=0.006><td class=num>8</td><td>#1</td><td class=num>0.006 mm<br><span class=s>0.000% of part size</span></td><td class=num>559</td><td><b class='om-j om-j--ref'>– Ref.</b></td></tr><tr data-j=ref data-mm=0.006><td class=num>9</td><td>#5</td><td class=num>0.006 mm<br><span class=s>0.000% of part size</span></td><td class=num>523</td><td><b class='om-j om-j--ref'>– Ref.</b></td></tr><tr data-j=ref data-mm=0.005><td class=num>10</td><td>#2</td><td class=num>0.005 mm<br><span class=s>0.000% of part size</span></td><td class=num>591</td><td><b class='om-j om-j--ref'>– Ref.</b></td></tr><!--/x--></tbody></table></section><section class=fix data-v=e><h3>What to fix</h3><table class=ftab><thead><tr><th>Part / item</th><th>Reason</th><th>How to fix (suggestion)</th></tr></thead><tbody><tr><td>bolt4 <span class=s>(Missing)</span></td><td><svg width=40 height=28 viewBox='0 0 40 28' style='vertical-align:middle;margin-right:4px'><rect x=1 y=1 width=38 height=26 fill='none' stroke='#9aa3b2' stroke-dasharray='2 2'/><circle cx='21.9' cy='3.6' r=3.2 fill='#b3261e'/></svg>upper of the model<br><span class=s>near block</span></td><td>This part is missing in the result — check export settings (hidden, filter, selection) and convert again</td></tr><tr><td>bolt3 <span class=s>(Missing)</span></td><td><svg width=40 height=28 viewBox='0 0 40 28' style='vertical-align:middle;margin-right:4px'><rect x=1 y=1 width=38 height=26 fill='none' stroke='#9aa3b2' stroke-dasharray='2 2'/><circle cx='17.3' cy='3.6' r=3.2 fill='#b3261e'/></svg>upper of the model<br><span class=s>near block</span></td><td>This part is missing in the result — check export settings (hidden, filter, selection) and convert again</td></tr><tr><td>INFO_LOSS</td><td><span class=lv style="background:#b45309">Caution</span> Information retention score 80.2 (lowest: part names 82%, attributes (metadata) 78%)</td><td>Check export settings that keep part names and attributes</td></tr><tr><td>LOW_HAUSDORFF</td><td><span class=lv style="background:#b45309">Caution</span> Max shape error score is low (0.2)</td><td>Lower the reduction ratio of the part with the largest difference</td></tr></tbody></table></section>
+
+
+
+<section data-v="e" class=metrics data-om-collapse><h3>Metrics (7 + overall score)</h3><table class=mt data-om-rows><thead><tr><th>Metric</th><th>Value</th><th>Score</th><th>Meaning</th></tr></thead><tbody><tr><td><b>Mean shape error</b></td><td>0.1059% <span class=s>(13.886 mm)</span></td><td class=num>95.7<div class=bar><i style="width:95.7%"></i></div></td><td data-om-def=mean-err>Mean distance between the original and result surfaces (relative to part size). Main indicator of overall fidelity</td></tr><tr><td><b>Max shape error</b></td><td>76.249% <span class=s>(10000.0 mm · 95th percentile 0.004 mm)</span><br><span class=s>based on file units (1 unit read as 1 m) · if the file was made in mm: 10 mm</span></td><td class=num>0.2<div class=bar><i style="width:0.2%"></i></div></td><td data-om-def=max-err>Largest measured deviation (relative to part size): the worst point found</td></tr><tr><td><b>Points within tolerance</b></td><td>at 1.0%: 99.76% / at 1.5%: 99.76%</td><td class=num>99.8<div class=bar><i style="width:99.8%"></i></div></td><td>Share of surface points within 1% and 1.5% of part size (both directions)</td></tr><tr><td><b>F1</b></td><td>at 1.0%: 99.76% / at 1.5%: 99.76%</td><td class=num>99.8<div class=bar><i style="width:99.8%"></i></div></td><td>Combines coverage of the original (recall) and absence of extra surface (precision) in one number. 100 = both met. Catches one-sided errors.</td></tr><tr><td><b>Normals · holes · edges</b></td><td>match 99.56% · mean angle 0.40° · new holes 0.00% · edges 98.43%</td><td class=num>99.4<div class=bar><i style="width:99.4%"></i></div></td><td>Face-normal agreement, newly opened holes (open edges), and sharp edges preserved</td></tr><tr><td><b>Visual shape score</b></td><td>SSIM 0.9939 · silhouette 99.73% · 14 views</td><td class=num>99.6<div class=bar><i style="width:99.6%"></i></div></td><td data-om-def=visual>Renders from 14 views overlaid on the original. SSIM = image similarity (1 = identical); silhouette = outline overlap</td></tr><tr><td><b>Texture · color score</b></td><td>mean ΔE 0.42 · 95th percentile ΔE 0.00 · noticeable (ΔE > 5) 2.23%</td><td class=num>99.8<div class=bar><i style="width:99.8%"></i></div></td><td>Color of visible surfaces compared directly with the original. ΔE = color difference (0 = identical; below about 2 is hard to see; above 5 is noticeable)</td></tr>
+<tr class=total><td><b>Overall retention score</b></td><td colspan=2 class=num><b>88.91</b></td><td>Weighted mean of the 7 scores above (N/A metrics excluded, weights renormalized)</td></tr></tbody></table>
+<p class=s>Error basis: relative to the size of each part (connected component). For a single-part model, this equals the overall diagonal.<br>
+Color and normals are compared only on the 96.5% of surface visible from outside</p></section>
+<section data-v="e" class=heat><h3>Deviation map</h3><div class=legend><i></i><span>Small</span><span>Near limit</span><span>Collapse</span></div><img src="data:image/png;base64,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" data-om-zoom alt=""><p class=s>Original surface colored by deviation: grey (small), amber, red (deviation of 2% of part size or more, or at least half of the local thickness = collapse)</p></section>
+<section data-v="s e" class=same><h3>Same-view comparison</h3><div class=views data-om-compare-group><figure data-om-compare><img src="data:image/png;base64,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" alt=""><figcaption>View 3: Original vs. Result</figcaption></figure><figure data-om-compare><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAFACAIAAACjr1pdAAAF1klEQVR4nO3dTUojQQCA0epBBBFxEc+Sq7r0Ap5DIVvP4E5FEBEh0MPQg4tZzI/j+OnkvVWlA6lKmuKjsulpnucBALyvL+88HwAgwADQcAIGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAJ7xaT/m81mUy/hU1qv1/USwP59Jfv3703zPL/BxwAAf8Jf0AAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAp6G9OGcnZ0dHx8fHR0dHh6OMQ4ODpbr+/v7327Y3vdbNk3TMnh5nMZ2u335kOfn52Xw9PS0DB4fH1/efXh4WAb39/c/DO7u7sYYt7e3y8ubm5vl4snJyWq1Oj09/WffG/4H9i+/zwkYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAENgrJmV3XVxcrFarMcZ2u72+vr66uhpjXF5enp+f10sDfsH+fVtOwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAtM8z8W8n8Nms6mXwFiv134FXsH+/Qjs359wAgaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAwDTPczEvAOw0J2AACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgABBgAdoMTMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAAEGAA2A1OwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAxvv7CtU4hnevBm59AAAAAElFTkSuQmCC" alt=""><figcaption>View 1: Original vs. Result</figcaption></figure><figure data-om-compare><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAoAAAAFACAIAAACjr1pdAAAF1klEQVR4nO3dTUojQQCA0epBBBFxEc+Sq7r0Ap5DIVvP4E5FEBEh0MPQg4tZzI8z4xf1vVWlA6lKmuKjsulpnucBALytL288HwAgwADQcAIGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAJ7xaQfzWazqZfwLq3X63oJYP++kv3796Z5nv/BxwAAf8Jf0AAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAp6GtHPOzs6Oj4+Pjo4ODw/HGAcHB8v1/f39bzds7/stm6ZpGbw8TmO73b58yPPz8zJ4enpaBo+Pjy/vPjw8LIP7+/sfBnd3d2OM29vb5eXNzc1y8eTkZLVanZ6e/rfvDR+B/cvvcwIGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABPaKST+Ci4uL1Wo1xthut9fX11dXV2OMy8vL8/PzemnAL9i/7AInYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAgWme52Le92Gz2dRLYKzXa78Cr2D/7gL79yecgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgMM3zXMwLAJ+aEzAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAQEGgIAAA0BAgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAACAgwAAQEGAACAgwAAgwAn4MTMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAABAQYAAICDAABAQaAgAADQECAASAgwAAQEGAAEGAA+BycgAEgIMAAEBBgAAgIMAAEBBgAAgIMAAEBBoCAAANAQIABICDAABAQYAAICDAAjLf3FWdjhneRD2d3AAAAAElFTkSuQmCC" alt=""><figcaption>View 2: Original vs. Result</figcaption></figure></div></section><section data-v=s class=om-next><p><!--x--><b>To judge against your own tolerance:</b> run again with --tol-mm (your tolerance in mm)<!--/x--></p></section>
+<section data-v="e" class=repro data-om-collapse><h3>Reproducibility</h3><table>
+<tr><td>Original</td><td>00_base.glb · SHA-1 7b6adecb57cff4588122<wbr>3446495dd3e0f7d74fc6 · faces: 1,664 · open edges: 0 · color: yes · texture: no</td></tr>
+<tr><td>Result</td><td>08_missing_bolts.glb · SHA-1 d5b59199e14c7d7c809f<wbr>7f662b7c75fed2af4aeb · faces: 1,536 · open edges: 0 · color: yes · texture: no</td></tr>
+<tr><td>Settings</td><td>samples 200,000 · seed 20261107 · compute time 14.5 s</td></tr>
+<tr><td>Reproducibility fingerprint</td><td><b class=om-fp data-om-copy>OMF-bbd7a705-986a512f-2b5d69cc</b> · Same input files and settings give the same fingerprint (parts: input · settings · result) · <span class=s>engine build 2.9.9-rd31</span></td></tr>
+</table></section>
+<section class=audit data-v=a><div class=om-ctl><button type=button class=om-btn data-om-print>Print · PDF</button></div><div class=apage><div class=ahead><span>PM OmniMetric — Audit report</span><span><span class=a-draft>Self-check (no report no.)</span></span></div><div class=ah2><h2>PM OmniMetric Report: Shape and Information Retention Assessment</h2></div><table class=ameta><tr><th>Report no.</th><td><span class=a-draft>Self-check (no report no.)</span></td><th>Date</th><td><!--x-->16 Dec 2026<!--/x--></td></tr><tr><th>Engine</th><td>PM OmniMetric 2.9.9</td><th>Use case</th><td>Against the original · Use profile: General · Same files + same settings = same result</td></tr></table><h3>1. Metrics table</h3><table class=atab><colgroup><col class=c1><col class=c2><col class=c3><col class=c4><col class=c5><col class=c6><col class=c7></colgroup><thead><tr><th>ID</th><th>Item</th><th class=num>Measured</th><th class=num>Nominal</th><th class=num>Deviation</th><th class=num>Tolerance</th><th>Verdict</th></tr></thead><tbody><tr><td>G1</td><td><span data-om-term=max-err>Max shape deviation</span></td><td class=num>10000.0 mm<br><span class=s><!--x-->measured max · two methods agree (X1)<!--/x--></span></td><td class=num>0</td><td class=num>+10000.0 mm</td><td class=num>not set<br><span class=s><!--x-->ref. ≤ approx. 65.57 mm<!--/x--></span></td><td class=aj><b><!--x-->–<!--/x--> Info</b></td></tr><tr class=anote><td></td><td colspan=6><!--x-->G1 and G2 are reference only (no customer tolerance) — the verdict uses G3, G4, G7, I1, V1, C1, X1. With a customer tolerance, G1 is judged<!--/x--></td></tr><tr><td>G2</td><td><span data-om-term=mean-err>Mean shape deviation (plain mean)</span></td><td class=num>13.886 mm</td><td class=num>0</td><td class=num>+13.886 mm</td><td class=num>not set</td><td class=aj><b><!--x-->–<!--/x--> Info</b></td></tr><tr><td>G3</td><td>Overall size (diagonal ratio)</td><td class=num>1.0000</td><td class=num>1.0000</td><td class=num>0.00%</td><td class=num><span class=nw>Review ±0.30%</span> / <span class=nw>Fail ±2.00%</span></td><td class=aj><b><!--x-->✓<!--/x--> Pass</b></td></tr><tr><td>G4</td><td>Center offset</td><td class=num>0.000 mm</td><td class=num>0</td><td class=num>0.000 mm</td><td class=num>1% of diagonal (2344.6 mm)</td><td class=aj><b><!--x-->✓<!--/x--> Pass</b></td></tr><tr><td>G7</td><td>Part count (source parts)</td><td class=num>9</td><td class=num>11</td><td class=num>-2</td><td class=num>0</td><td class=aj><b><!--x-->✕<!--/x--> Fail</b></td></tr><tr><td>I1</td><td>Information retention score</td><td class=num>80.2</td><td class=num>100</td><td class=num>-19.8</td><td class=num>≥ 95 <span class='s nw'><!--x-->(default)<!--/x--></span></td><td class=aj><b><!--x-->△<!--/x--> Review</b></td></tr><tr><td>M1</td><td>Volume change (closed shapes)</td><td class=num>-0.12%<br><span class=s>Simulation-preset limit · not judged for this preset</span></td><td class=num>0%</td><td class=num>-0.12%</td><td class=num>±2.00%</td><td class=aj><b><!--x-->–<!--/x--> Info</b></td></tr><tr><td>V1</td><td><span data-om-term=visual>Multi-view shape score</span></td><td class=num>99.6</td><td class=num>100</td><td class=num>-0.4</td><td class=num>—</td><td class=aj><b><!--x-->✓<!--/x--> Pass</b></td></tr><tr><td>C1</td><td>Color and texture score (visible surfaces)</td><td class=num>99.8</td><td class=num>100</td><td class=num>-0.2</td><td class=num>—</td><td class=aj><b><!--x-->✓<!--/x--> Pass</b></td></tr><tr><td>X1</td><td>Max distance, independent re-measurement</td><td class=num>10000.0 mm<br><span class=s>same point: 10000.0 mm</span></td><td class=num>10000.0 mm</td><td class=num>−0.000 mm</td><td class=num>±50.000 mm</td><td class=aj><b><!--x-->✓<!--/x--> Pass</b></td></tr></tbody></table><p class=s><!--x-->All lengths in mm, three decimals<!--/x--> · Verdict symbols: ✓ Pass · △ Review · ✕ Fail · – Ref. (not used for the verdict)</p><h3>2. Overall verdict</h3><p class=averdict><b><!--x-->✕<!--/x--> Fail</b> — Likely missing parts: 2 (most of each part’s visible surface is gone in the result)</p><p class=abasis><!--x-->Verdict basis: 7 judged items: fail 1 (G7) · review 1 (I1) · pass 5 (G3, G4, V1, C1, X1) · reference only (not judged): G1, G2, M1<!--/x--></p><p class=alimit><b><!--x-->Not measured in this report: structural/flow analysis accuracy, mass and inertia — check separately if needed<!--/x--></b></p><p>Max difference measured as 10000.0 mm (no reference set · <!--x-->152.5× of the reference limit ≈ 65.57 mm<!--/x-->)<br><span class=s><!--x-->reference 65.57 mm ≈ size of the part with the max difference 13115 mm × 0.5% · OmniMetric default reference (not an industry standard) — pass your tolerance with --tol-mm to judge against it<!--/x--></span></p><p class=s>Judged for visualization & digital twin use</p><h3>3. Verdict rules</h3><p class=s>Verdict rule: any critical item means Fail · a score below 75 means Fail · a score below 90, or any caution item, means Review · otherwise Pass</p><p class='s ascore'>Reference: overall score 88.91 / 100 (the verdict is set by the table and the verdict rules) · <!--x-->Score: Σ(metric score × weight) ÷ Σweights — per-metric scores in the appendix on page 3<!--/x--></p><div class=afoot><span>Self-check (no report no.)</span><span><!--x-->1 / 4<!--/x--></span></div></div><div class=apage><div class=ahead><span>PM OmniMetric — Audit report</span><span><span class=a-draft>Self-check (no report no.)</span></span></div><h3>4. Measurement conditions</h3><table class=akv><tr><th>Use case</th><td>Against the original · Use profile: General · Same files + same settings = same result</td></tr><tr><th>Conversion tool / setting</th><td>Not recorded</td></tr><tr><th>Sample points</th><td>Samples  200,000  × 2 directions (original→result and result→original distances — the 14 directions of V1 are viewing angles)</td></tr><tr><th>Method</th><td>Method: max two-way distance at sample points plus points added by splitting triangles — cross-checked with X1 · computed upper bound in the appendix (not used for the verdict)</td></tr><tr><th>Alignment</th><td>Not applied (original coordinates)</td></tr></table><h3>5. Reproduction</h3><table class=akv>
+<tr><td>Original</td><td>00_base.glb · SHA-1 7b6adecb57cff4588122<wbr>3446495dd3e0f7d74fc6 · faces: 1,664 · open edges: 0 · color: yes · texture: no</td></tr>
+<tr><td>Result</td><td>08_missing_bolts.glb · SHA-1 d5b59199e14c7d7c809f<wbr>7f662b7c75fed2af4aeb · faces: 1,536 · open edges: 0 · color: yes · texture: no</td></tr>
+<tr><td>Settings</td><td>samples 200,000 · seed 20261107 · compute time 14.5 s</td></tr>
+<tr><td>Reproducibility fingerprint</td><td><b class=om-fp data-om-copy>OMF-bbd7a705-986a512f-2b5d69cc</b> · Same input files and settings give the same fingerprint (parts: input · settings · result) · <span class=s>engine build 2.9.9-rd31</span></td></tr>
+</table><p class=s>Measured: shape difference, size and position, part count, part names, attributes, visible shape, color and texture, volume<br>Not measured: structural/flow analysis, material properties (density, strength), mass and inertia</p><div class=afoot><span>Self-check (no report no.)</span><span><!--x-->2 / 4<!--/x--></span></div></div><div class=apage><div class=ahead><span>PM OmniMetric — Audit report</span><span><span class=a-draft>Self-check (no report no.)</span></span></div><h3>6. Definitions</h3><table class=akv><tr><th>Mean shape error</th><td>Mean distance between the original and result surfaces (relative to part size). Main indicator of overall fidelity</td></tr><tr><th>Max shape error</th><td>Largest measured deviation (relative to part size): the worst point found</td></tr><tr><th>Points within tolerance</th><td>Share of surface points within 1% and 1.5% of part size (both directions)</td></tr><tr><th>F1</th><td>Combines coverage of the original (recall) and absence of extra surface (precision) in one number. 100 = both met. Catches one-sided errors.</td></tr><tr><th>Normals · holes · edges</th><td>Face-normal agreement, newly opened holes (open edges), and sharp edges preserved</td></tr><tr><th>Visual shape score <!--x-->(= table V1)<!--/x--></th><td>Renders from 14 views overlaid on the original. SSIM = image similarity (1 = identical); silhouette = outline overlap</td></tr><tr><th>Texture · color score</th><td>Color of visible surfaces compared directly with the original. ΔE = color difference (0 = identical; below about 2 is hard to see; above 5 is noticeable)</td></tr></table><p class=s><!--x-->I1 ≥ 95 pass · 80 or more review (OmniMetric default limit, not an industry standard — engine core.py)<!--/x--></p><h3><!--x-->Appendix. G1 range<!--/x--></h3><p><!--x-->Measured max <!--/x-->10000.0 mm<!--x--> (sampling and the X1 independent precise re-measurement, two methods agree) — basis of the verdict. The computed upper bound was narrowed to <!--/x-->10028.6 mm<!--x--> (a safety value, not a measurement — not used for the verdict)<!--/x--></p><p class=s><!--x-->How the upper bound is computed (certify.py): for every triangle of each surface, the distance from its three vertices to the nearest triangles of the other surface is computed in float64 and the largest is that triangle&#x27;s bound (point-to-triangle distance is convex, so no point inside the triangle can be farther). Only triangles whose bound exceeds the measured max are split into 4 and re-measured; when the budget of 3 million points per direction runs out, a loose large bound remains<br>X1 (indep.py): a separate implementation that shares no code with the main calculation — a different distance formula (plane projection + edge segments), a different sample seed and a KD-tree over cover points of the other surface<!--/x--></p><h3><!--x-->Appendix. Score calculation<!--/x--></h3><table class='akv asc'><tr><th>Metric</th><th>Score</th><th>Weight</th><th>Score × weight</th></tr><!--x--><tr><td>Mean shape error</td><td class=num>95.709</td><td class=num>20</td><td class=num>1914.18</td></tr><tr><td>Max shape error</td><td class=num>0.155</td><td class=num>10</td><td class=num>1.55</td></tr><tr><td>Points within tolerance</td><td class=num>99.760</td><td class=num>15</td><td class=num>1496.40</td></tr><tr><td>F1</td><td class=num>99.759</td><td class=num>15</td><td class=num>1496.39</td></tr><tr><td>Normals · holes · edges</td><td class=num>99.364</td><td class=num>15</td><td class=num>1490.46</td></tr><tr><td>Visual shape score (= table V1)</td><td class=num>99.558</td><td class=num>15</td><td class=num>1493.37</td></tr><tr><td>Texture · color score</td><td class=num>99.827</td><td class=num>10</td><td class=num>998.27</td></tr><!--/x--></table><p class=s><!--x-->Total 100 → 8890.61 ÷ 100 = 88.91 · cell values are rounded (same as the engine overall score)<!--/x--></p><div class=afoot><span>Self-check (no report no.)</span><span><!--x-->3 / 4<!--/x--></span></div></div><div class=apage><div class=ahead><span>PM OmniMetric — Audit report</span><span><span class=a-draft>Self-check (no report no.)</span></span></div><h3>7. Sign-off</h3><table class=asign><tr><td><b data-om-sign=0>Prepared</b><div class=asl><span>Name</span></div><div class=asl><span>Date</span></div><div class=asl><span>Signature</span></div></td><td><b data-om-sign=1>Reviewed</b><div class=asl><span>Name</span></div><div class=asl><span>Date</span></div><div class=asl><span>Signature</span></div></td><td><b data-om-sign=2>Approved</b><div class=asl><span>Name</span></div><div class=asl><span>Date</span></div><div class=asl><span>Signature</span></div></td></tr></table><div class=afoot><span>Self-check (no report no.)</span><span><!--x-->4 / 4<!--/x--></span></div></div></section><div class='om-foot'><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>PM OmniMetric</title>
+  <g id="icon"><rect width="512" height="512" rx="96" fill="#25348A"/><path fill="#FFFFFF" fill-rule="evenodd" d="M256 92 A164 164 0 1 1 255.9 92 Z M256 168 A88 88 0 1 0 256.1 168 Z"/><rect x="208.0" y="208.0" width="96" height="96" fill="#E64A49"/></g>
+</svg>PM OmniMetric 2.9.9 · by PocketMemory</span><a>pmautotwin.com</a></div></main><script type=application/json id=om-data>{"parts": [{"id": 3, "name": "bolt4", "mm": 10000.0, "pct": 76.249, "n": 518, "st": "fail"}, {"id": 4, "name": "bolt3", "mm": 10000.0, "pct": 76.249, "n": 585, "st": "fail"}, {"id": 0, "name": "#0", "mm": 0.009, "pct": 0.0, "n": 588, "st": "ref"}, {"id": 6, "name": "#6", "mm": 0.009, "pct": 0.0, "n": 536, "st": "ref"}, {"id": 8, "name": "#8", "mm": 0.009, "pct": 0.0, "n": 56935, "st": "ref"}, {"id": 9, "name": "#9", "mm": 0.009, "pct": 0.0, "n": 138605, "st": "ref"}, {"id": 7, "name": "#7", "mm": 0.008, "pct": 0.0, "n": 560, "st": "ref"}, {"id": 1, "name": "#1", "mm": 0.006, "pct": 0.0, "n": 559, "st": "ref"}, {"id": 5, "name": "#5", "mm": 0.006, "pct": 0.0, "n": 523, "st": "ref"}, {"id": 2, "name": "#2", "mm": 0.005, "pct": 0.0, "n": 591, "st": "ref"}], "lang": "en", "tol": {"mx": 10000.00000000091, "ub": 10028.564978744918, "gap": null, "q": [[0.0014171576701548635, 0.0034290486700608728, 0.0073231517256712765, 10000.00000000091], [0.0013832532848207888, 0.0032970492056670912, 0.005455979296269172, 9.734694798625672e-10]], "s": {"ok_c": "Whole model within — up to the computed upper bound {ub} mm", "ok": "Whole model within — max {mx} mm", "border": "Borderline — measured max {mx} mm is within, computed upper bound {ub} mm is over", "bad": "Whole model over — max {mx} mm", "surf": "{w} of the surface within"}}}</script><script>
+
+(function () {
+  'use strict';
+  var doc = document, root = doc.documentElement;
+  root.classList.add('om-js');
+
+  var mqReduce = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function reduced() { return !!mqReduce.matches; }
+
+  /* 글자 — 리포트 언어(html lang)에 맞춤. window.OM_I18N 으로 덮어쓸 수 있음 */
+  var LABELS = {
+    ko: { before: '원본', after: '결과', slider: '원본·결과 경계 — 좌우로 끌거나 화살표 키', side: '나란히 보기', overlay: '겹쳐 밀어 보기',
+          hint: '가운데 막대를 끌면 같은 자리의 원본과 결과가 겹쳐 보입니다', zoom: '크게 보기', close: '닫기',
+          copy: '복사', copied: '복사됨', copyFail: '복사 안 됨 — 글자를 직접 선택하세요', expand: '펼치기', collapse: '접기' },
+    en: { before: 'Original', after: 'Result', slider: 'Original/result divider — drag or use arrow keys', side: 'Side by side', overlay: 'Overlay slider',
+          hint: 'Drag the divider to compare original and result at the same spot', zoom: 'Enlarge', close: 'Close',
+          copy: 'Copy', copied: 'Copied', copyFail: 'Copy failed — select the text manually', expand: 'Expand', collapse: 'Collapse' },
+    ja: { before: '元モデル', after: '結果', slider: '元モデルと結果の境界 — ドラッグまたは矢印キー', side: '並べて表示', overlay: '重ねて比較',
+          hint: '中央の線をドラッグすると、同じ位置の元モデルと結果を重ねて比べられます', zoom: '拡大', close: '閉じる',
+          copy: 'コピー', copied: 'コピーしました', copyFail: 'コピーできません — 文字を直接選択してください', expand: '開く', collapse: '閉じる' }
+  };
+  var lang = (root.getAttribute('lang') || 'ko').slice(0, 2).toLowerCase();
+  var T = {}, k;
+  for (k in LABELS.ko) T[k] = LABELS.ko[k];
+  for (k in (LABELS[lang] || {})) T[k] = LABELS[lang][k];
+  for (k in (window.OM_I18N || {})) T[k] = window.OM_I18N[k];
+
+  function el(tag, cls, text) { var n = doc.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function each(sel, fn, ctx) { Array.prototype.forEach.call((ctx || doc).querySelectorAll(sel), fn); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  var uid = 0; function nextId(p) { uid += 1; return 'om-' + p + '-' + uid; }
+
+  /* 화면 읽기 프로그램용 알림 한 곳 */
+  var live;
+  function announce(msg) {
+    if (!live) { live = el('div', 'om-sr om-ui'); live.setAttribute('aria-live', 'polite'); doc.body.appendChild(live); }
+    live.textContent = ''; setTimeout(function () { live.textContent = msg; }, 30);
+  }
+
+  /* ---------- ① 용어 설명 말풍선 ----------
+     data-om-tip="설명 글"                → 그 글을 보여 줌
+     data-om-term="키" + (어딘가) data-om-def="키" → 그 요소(예: 표의 '뜻' 칸)의 글을 다시 씀 */
+  var tipEl, tipOwner = null;
+  function tipText(n) {
+    if (n.hasAttribute('data-om-tip')) return n.getAttribute('data-om-tip').trim();
+    var key = n.getAttribute('data-om-term'), defs = doc.querySelectorAll('[data-om-def]');
+    for (var i = 0; i < defs.length; i++) if (defs[i].getAttribute('data-om-def') === key) return defs[i].textContent.replace(/\s+/g, ' ').trim();
+    return '';
+  }
+  function placeTip(n) {
+    var r = n.getBoundingClientRect(), vw = root.clientWidth, vh = root.clientHeight;
+    var w = tipEl.offsetWidth, h = tipEl.offsetHeight, gap = 8;
+    var top = r.bottom + gap, above = false;
+    if (top + h > vh - 8 && r.top - gap - h > 8) { top = r.top - gap - h; above = true; }
+    var left = clamp(r.left + r.width / 2 - w / 2, 12, vw - w - 12);
+    tipEl.style.transform = ''; tipEl.classList.toggle('is-above', above);
+    tipEl.style.top = Math.round(top) + 'px'; tipEl.style.left = Math.round(left) + 'px';
+  }
+  function showTip(n) {
+    var t = n._omTip; if (!t) return;
+    tipOwner = n; tipEl.textContent = t; placeTip(n);
+    n.setAttribute('aria-describedby', tipEl.id); tipEl.classList.add('is-on');
+  }
+  function hideTip() {
+    if (!tipOwner) return;
+    tipOwner.removeAttribute('aria-describedby'); tipOwner = null; tipEl.classList.remove('is-on');
+  }
+  function initTips() {
+    var nodes = doc.querySelectorAll('[data-om-tip],[data-om-term]');
+    if (!nodes.length) return;
+    tipEl = el('div', 'om-tip om-ui'); tipEl.id = 'om-tip'; tipEl.setAttribute('role', 'tooltip'); doc.body.appendChild(tipEl);
+    Array.prototype.forEach.call(nodes, function (n) {
+      var t = tipText(n); if (!t) return;
+      n._omTip = t; n.classList.add('om-term');
+      if (n.tabIndex < 0) n.tabIndex = 0;
+      n.addEventListener('mouseenter', function () { showTip(n); });
+      n.addEventListener('mouseleave', hideTip);
+      n.addEventListener('focus', function () { showTip(n); });
+      n.addEventListener('blur', hideTip);
+      var ptype = 'mouse';
+      n.addEventListener('pointerdown', function (e) { ptype = e.pointerType; });
+      n.addEventListener('click', function () { // 휴대폰·펜: 눌러서 열고 닫기(마우스는 올리기만으로 충분)
+        if (ptype === 'mouse') return;
+        if (tipOwner === n) hideTip(); else showTip(n);
+      });
+    });
+    doc.addEventListener('keydown', function (e) { if (e.key === 'Escape') hideTip(); });
+    window.addEventListener('scroll', hideTip, { passive: true });
+    window.addEventListener('resize', hideTip);
+  }
+
+  /* ---------- ② 원본/결과 밀기 비교 ----------
+     <figure data-om-compare>            그림 한 장(왼쪽 반 = 원본, 오른쪽 반 = 결과) — 지금 리포트 형식
+     <figure data-om-compare="pair">     그림 두 장(첫째 = 원본, 둘째 = 결과)
+     묶음(부모)에 data-om-compare-group 이 있으면 '나란히 보기' 단추가 묶음에 하나만 생김 */
+  function animatePos(box, from, to, ms, done) {
+    var t0 = null;
+    function step(ts) {
+      if (t0 === null) t0 = ts;
+      var p = clamp((ts - t0) / ms, 0, 1), e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; // ease-in-out(이동 → 제자리)
+      box._omSet(from + (to - from) * e, true);
+      if (p < 1) requestAnimationFrame(step); else if (done) done();
+    }
+    requestAnimationFrame(step);
+  }
+  function buildCompare(fig) {
+    var mode = fig.getAttribute('data-om-compare') === 'pair' ? 'pair' : 'split';
+    var imgs = fig.querySelectorAll(':scope > img');
+    if (!imgs.length || (mode === 'pair' && imgs.length < 2)) return;
+    var a = imgs[0], b = mode === 'pair' ? imgs[1] : imgs[0];
+    var nw = a.naturalWidth, nh = a.naturalHeight;
+    if (!nw || !nh) return;
+    var box = el('div', 'om-cmp om-ui' + (mode === 'split' ? ' om-cmp--split' : ''));
+    box.style.aspectRatio = (mode === 'split' ? nw / 2 : nw) + ' / ' + nh;
+    var after = el('div', 'om-cmp__layer om-cmp__layer--after'), before = el('div', 'om-cmp__layer om-cmp__layer--before');
+    var ia = el('img'); ia.src = b.currentSrc || b.src; ia.alt = ''; ia.draggable = false;
+    var ib = el('img'); ib.src = a.currentSrc || a.src; ib.alt = ''; ib.draggable = false;
+    after.appendChild(ia); before.appendChild(ib);
+    var rail = el('div', 'om-cmp__rail'), handle = el('div', 'om-cmp__handle');
+    handle.tabIndex = 0; handle.setAttribute('role', 'slider'); handle.setAttribute('aria-label', T.slider);
+    handle.setAttribute('aria-valuemin', '0'); handle.setAttribute('aria-valuemax', '100');
+    handle.innerHTML = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 4 2 8l4 4M10 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    rail.appendChild(handle);
+    box.appendChild(after); box.appendChild(before); box.appendChild(rail);
+    box.appendChild(el('span', 'om-cmp__tag om-cmp__tag--before', T.before));
+    box.appendChild(el('span', 'om-cmp__tag om-cmp__tag--after', T.after));
+
+    var pos = 50, raf = 0, pending = 50;
+    box._omSet = function (v, quiet) {
+      pending = clamp(v, 0, 100);
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0; pos = pending;
+        box.style.setProperty('--om-pos', pos + '%');
+        box.setAttribute('data-near', pos < 14 ? 'before' : pos > 86 ? 'after' : '');
+        if (!quiet) {
+          handle.setAttribute('aria-valuenow', String(Math.round(pos)));
+          handle.setAttribute('aria-valuetext', T.before + ' ' + Math.round(pos) + '% · ' + T.after + ' ' + Math.round(100 - pos) + '%');
+        }
+      });
+    };
+    box._omSet(50);
+
+    function fromEvent(e) { var r = box.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; }
+    box.addEventListener('pointerdown', function (e) {
+      if (e.button !== 0) return;
+      box._omTouched = true; box.classList.add('is-drag');
+      box.setPointerCapture(e.pointerId); box._omSet(fromEvent(e)); handle.focus({ preventScroll: true });
+      e.preventDefault();
+    });
+    box.addEventListener('pointermove', function (e) { if (box.classList.contains('is-drag')) box._omSet(fromEvent(e)); });
+    function end() { box.classList.remove('is-drag'); }
+    box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
+    box.addEventListener('dblclick', function () { box._omSet(50); });
+    handle.addEventListener('keydown', function (e) {
+      var step = e.shiftKey ? 10 : 2, v = null;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') v = pos - step;
+      else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') v = pos + step;
+      else if (e.key === 'Home') v = 0; else if (e.key === 'End') v = 100;
+      if (v !== null) { box._omTouched = true; box._omSet(v); e.preventDefault(); }
+    });
+
+    fig.insertBefore(box, fig.firstChild);
+    fig.classList.add('om-cmp-on');
+
+    /* 처음 화면에 들어올 때 한 번만 막대를 살짝 밀었다 돌아옴 = '끌 수 있다'는 신호. 움직임 줄이기면 생략 */
+    if (!reduced() && 'IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (ents) {
+        if (!ents[0].isIntersecting) return;
+        io.disconnect();
+        if (box._omTouched) return;
+        setTimeout(function () {
+          if (box._omTouched) return;
+          animatePos(box, 50, 38, 420, function () { if (!box._omTouched) animatePos(box, 38, 50, 480, function () { box._omSet(50); }); });
+        }, 250);
+      }, { threshold: 0.6 });
+      io.observe(box);
+    }
+  }
+  function initCompare() {
+    var figs = doc.querySelectorAll('[data-om-compare]');
+    if (!figs.length) return;
+    var groups = [];
+    Array.prototype.forEach.call(figs, function (fig) {
+      var first = fig.querySelector(':scope > img'); if (!first) return;
+      var go = function () {
+        buildCompare(fig);
+        var g = fig.closest('[data-om-compare-group]') || fig;
+        if (fig.classList.contains('om-cmp-on') && groups.indexOf(g) < 0) { groups.push(g); addToggle(g); }
+      };
+      if (first.complete && first.naturalWidth) go(); else first.addEventListener('load', go, { once: true });
+    });
+  }
+  function addToggle(g) {
+    var bar = el('div', 'om-cmp-bar om-ui');
+    var hint = el('span', 'om-hint', T.hint);
+    var btn = el('button', 'om-cmp-toggle', T.side); btn.type = 'button'; btn.setAttribute('aria-pressed', 'false');
+    btn.addEventListener('click', function () {
+      var side = !g.classList.contains('om-cmp-side');
+      g.classList.toggle('om-cmp-side', side);
+      btn.textContent = side ? T.overlay : T.side; btn.setAttribute('aria-pressed', String(side));
+      hint.style.visibility = side ? 'hidden' : '';
+    });
+    bar.appendChild(hint); bar.appendChild(btn);
+    if (g.matches('[data-om-compare]')) g.insertBefore(bar, g.firstChild); else g.parentNode.insertBefore(bar, g);
+  }
+
+  /* ---------- ③ 크게 보기 ----------
+     <img data-om-zoom>  또는  <img data-om-zoom="설명 글">
+     설명 글이 비어 있으면 figcaption → 그림 바로 다음 문단(예: 오차 지도 색 설명) 순으로 가져옴 */
+  var box3, box3Img, box3Cap, lastTrigger;
+  function zoomCaption(img) {
+    var v = (img.getAttribute('data-om-zoom') || '').trim(); if (v) return v;
+    var fig = img.closest('figure'), fc = fig && fig.querySelector('figcaption');
+    if (fc) return fc.textContent.trim();
+    var holder = img.closest('.om-zoom') || img, nx = holder.nextElementSibling;
+    return nx && nx.tagName === 'P' ? nx.textContent.trim() : '';
+  }
+  function openZoom(img) {
+    if (!box3) {
+      box3 = el('dialog', 'om-lightbox om-ui'); box3.setAttribute('aria-label', T.zoom);
+      box3Img = el('img', 'om-lightbox__img'); box3Img.alt = '';
+      box3Cap = el('p', 'om-lightbox__cap');
+      var x = el('button', 'om-lightbox__close', '×'); x.type = 'button'; x.setAttribute('aria-label', T.close);
+      x.addEventListener('click', function () { box3.close(); });
+      box3Img.addEventListener('click', function () { box3.close(); });
+      box3.addEventListener('click', function (e) { if (e.target === box3) box3.close(); }); // 바깥 누르면 닫힘
+      box3.addEventListener('close', function () { if (lastTrigger) lastTrigger.focus({ preventScroll: true }); });
+      box3.appendChild(x); box3.appendChild(box3Img); box3.appendChild(box3Cap);
+      doc.body.appendChild(box3);
+    }
+    lastTrigger = img;
+    box3Img.src = img.currentSrc || img.src; box3Img.alt = img.alt || '';
+    var cap = zoomCaption(img); box3Cap.textContent = cap; box3Cap.hidden = !cap;
+    box3.showModal();
+  }
+  function initZoom() {
+    if (typeof HTMLDialogElement !== 'function') return; // 아주 오래된 브라우저 — 그냥 원래 그림
+    each('img[data-om-zoom]', function (img) {
+      var wrap = el('span', 'om-zoom');
+      img.parentNode.insertBefore(wrap, img); wrap.appendChild(img);
+      wrap.appendChild(el('span', 'om-zoom__hint om-ui', '⤢ ' + T.zoom));
+      img.tabIndex = 0; img.setAttribute('role', 'button'); img.setAttribute('aria-label', (img.alt ? img.alt + ' — ' : '') + T.zoom);
+      img.addEventListener('click', function () { openZoom(img); });
+      img.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openZoom(img); } });
+    });
+  }
+
+  /* ---------- ④ 접기·펼치기 ----------
+     <section data-om-collapse>          기본 펼침
+     <section data-om-collapse="closed"> 처음부터 접힘(화면만 — 인쇄는 늘 펼침)
+     첫 제목(h1~h4, 섹션 바로 아래)이 단추가 되고, 그 뒤 내용이 접힘 */
+  function initCollapse() {
+    each('[data-om-collapse]', function (sec) {
+      var h = sec.querySelector(':scope > h1, :scope > h2, :scope > h3, :scope > h4');
+      if (!h) return;
+      var body = el('div', 'om-collapse__body'), inner = el('div', 'om-collapse__inner');
+      body.id = nextId('cb'); body.appendChild(inner);
+      var n = h.nextSibling;
+      while (n) { var nx = n.nextSibling; inner.appendChild(n); n = nx; }
+      sec.appendChild(body);
+      var btn = el('button', 'om-collapse__btn'); btn.type = 'button';
+      while (h.firstChild) btn.appendChild(h.firstChild);
+      h.appendChild(btn);
+      btn.setAttribute('aria-controls', body.id);
+      function set(open) {
+        sec.classList.toggle('is-collapsed', !open);
+        btn.setAttribute('aria-expanded', String(open));
+        btn.title = open ? T.collapse : T.expand;
+        if ('inert' in inner) inner.inert = !open;
+      }
+      set(sec.getAttribute('data-om-collapse') !== 'closed');
+      btn.addEventListener('click', function () { set(sec.classList.contains('is-collapsed')); });
+      sec._omOpen = function () { set(true); };
+    });
+  }
+
+  /* ---------- ⑥ 복사 단추 ----------
+     <b data-om-copy>OMF-…</b>  → 화면 글자 그대로 복사.  data-om-copy="값" 이면 그 값 */
+  function copyText(text) {
+    function legacy() {
+      return new Promise(function (ok, no) {
+        var ta = el('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;';
+        doc.body.appendChild(ta); ta.select();
+        var done = false; try { done = doc.execCommand('copy'); } catch (e) { done = false; }
+        doc.body.removeChild(ta); if (done) ok(); else no();
+      });
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).catch(legacy);
+    return legacy();
+  }
+  function selectNode(n) { var r = doc.createRange(); r.selectNodeContents(n); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function initCopy() {
+    each('[data-om-copy]', function (n) {
+      var val = (n.getAttribute('data-om-copy') || n.textContent).trim(); if (!val) return;
+      var b = el('button', 'om-copy om-ui', T.copy); b.type = 'button'; b.setAttribute('aria-label', T.copy + ': ' + val);
+      var timer;
+      b.addEventListener('click', function () {
+        copyText(val).then(function () {
+          b.textContent = T.copied; b.classList.add('is-done'); announce(T.copied + ': ' + val);
+        }, function () {
+          selectNode(n); b.textContent = T.copyFail; announce(T.copyFail);
+        });
+        clearTimeout(timer);
+        timer = setTimeout(function () { b.textContent = T.copy; b.classList.remove('is-done'); }, 1800);
+      });
+      n.insertAdjacentElement('afterend', b);
+    });
+  }
+
+  /* ---------- 인쇄 직전: 열린 창 닫고 모두 펼침(CSS가 이미 펼치지만 브라우저 차이 대비) ---------- */
+  function beforePrint() {
+    if (tipEl) hideTip();
+    if (box3 && box3.open) box3.close();
+    each('[data-om-collapse]', function (sec) { if (sec._omOpen) sec._omOpen(); });
+  }
+  window.addEventListener('beforeprint', beforePrint);
+
+  function init() {
+    initCollapse(); // 먼저 — 다른 요소가 섹션 안에서 옮겨지기 전에 구조를 잡음
+    initTips(); initCompare(); initZoom(); initCopy();
+  }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+
+
+(function () {
+  'use strict';
+  var d = document, R = d.documentElement, V = ['summary', 'engineer', 'audit'];
+  R.classList.add('om-js');
+  function q(s, c) { return Array.prototype.slice.call((c || d).querySelectorAll(s)); }
+  function set(v, push) {
+    if (V.indexOf(v) < 0) v = 'summary';
+    R.setAttribute('data-view', v);
+    q('.om-views a').forEach(function (a) {
+      var on = a.getAttribute('data-view') === v; a.classList.toggle('is-on', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    if (push) { try { history.replaceState(null, '', '?view=' + v + location.hash); } catch (e) { /* file: 등 */ } }
+  }
+  var m = /[?&]view=(\w+)/.exec(location.search); set(m ? m[1] : 'summary');
+  q('.om-views a').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); set(a.getAttribute('data-view'), true); window.scrollTo(0, 0); });
+  });
+  q('[data-om-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
+  q('[data-om-signs]').forEach(function (sel) { sel.addEventListener('change', function () {   // 결재란 이름 고르기(담당·검토·승인 / 작성·검토·승인) — 1쪽 결재란과 7. 확인 칸 함께
+    var w = sel.value.split('·'); q('[data-om-sign]').forEach(function (x) { var i = +x.getAttribute('data-om-sign'); if (w[i]) x.textContent = w[i]; }); }); });
+  var D = {}; try { D = JSON.parse(d.getElementById('om-data').textContent); } catch (e) { D = {}; }
+  // 부품 순위: 정렬 · 불합격·주의만
+  var tb = d.querySelector('.ptab tbody'), asc = false;
+  q('[data-om-sort]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (!tb) return; asc = !asc;
+      var rs = q('tr', tb); rs.sort(function (x, y) { var a = +x.getAttribute('data-mm'), c = +y.getAttribute('data-mm'); return asc ? a - c : c - a; });
+      rs.forEach(function (r) { tb.appendChild(r); });
+    });
+  });
+  q('[data-om-only]').forEach(function (c) {
+    c.addEventListener('change', function () {
+      q('.ptab tbody tr').forEach(function (r) { var j = r.getAttribute('data-j'); r.classList.toggle('om-hide', c.checked && j !== 'fail' && j !== 'warn'); });
+    });
+  });
+  // CSV(부품별 값) — 페이지 안 자료로 만듦
+  q('[data-om-csv]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var rows = [['rank', 'part_id', 'part', 'max_mm', 'max_pct_of_part', 'sample_points', 'status']];
+      (D.parts || []).forEach(function (p, i) { rows.push([i + 1, p.id, p.name, p.mm.toFixed(3), p.pct == null ? '' : p.pct.toFixed(3), p.n, p.st]); });
+      var csv = '﻿' + rows.map(function (r) { return r.map(function (x) { x = String(x); return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(','); }).join('\r\n');
+      var a = d.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      a.download = 'omnimetric_parts.csv'; d.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    });
+  });
+  window.omPartsCSV = function () { return (D.parts || []).length; };
+  // 줄 누르기 ↔ 문제 장면 강조
+  var scenes = q('figure.scene');
+  function clear() { q('tr.is-sel').forEach(function (r) { r.classList.remove('is-sel'); }); scenes.forEach(function (f) { f.classList.remove('is-sel'); }); }
+  function pick(rowList, si) {
+    clear(); rowList.forEach(function (r) { r.classList.add('is-sel'); });
+    if (si != null && scenes[si]) scenes[si].classList.add('is-sel');
+  }
+  function sceneFor(r) {
+    if (r.hasAttribute('data-scene')) return +r.getAttribute('data-scene');
+    var id = r.getAttribute('data-rid');
+    if (id === 'G1' || id === 'X1') return 0;
+    if (id === 'G7') { var f = d.querySelector('.ptab tr[data-j=fail][data-scene]'); return f ? +f.getAttribute('data-scene') : null; }
+    return null;
+  }
+  q('.ptab tbody tr, table.ind tr[data-rid]').forEach(function (r) {
+    r.addEventListener('click', function () { if (r.classList.contains('is-sel')) { clear(); return; } pick([r], sceneFor(r)); });
+  });
+  scenes.forEach(function (f, i) {
+    var cap = f.querySelector('figcaption'); if (!cap) return; cap.style.cursor = 'pointer';
+    cap.addEventListener('click', function () {
+      pick(q('.ptab tr[data-scene="' + i + '"]').concat(i === 0 ? q('table.ind tr[data-rid=G1]') : []), i);
+    });
+  });
+  // 내 공차(참고 표시만 — 판정 칸 글자는 그대로)
+  q('[data-om-mytol]').forEach(function (inp) {
+
+    // 12/9 A3: 모델 전체 — 판정 규칙은 엔진 tolerance()와 같음(실측 최대 ≤ 공차면 안, 보장 상한까지 ≤ 공차면 '보장', 사이는 '경계')
+    function all(t) {
+      var T = D.tol; if (!T || !(t >= 0)) return null;
+      var f = function (v) { return v < 0.1 ? v.toFixed(3) : v < 10 ? v.toFixed(2) : v.toFixed(1); };
+      var gapOk = T.gap == null || T.gap <= t, ok = T.mx <= t && gapOk, ub = T.ub == null ? null : Math.max(T.mx, T.ub);
+      var s = !ok ? (T.mx > t ? T.s.bad : T.s.ok) : ub == null ? T.s.ok : ub <= t ? T.s.ok_c : T.s.border;
+      s = s.replace('{mx}', f(T.mx)).replace('{ub}', ub == null ? '' : f(ub));
+      if (!gapOk) s += ' · ' + T.s.gap.replace('{g}', f(T.gap));
+      var lo = function (q) { return !q || q.length < 4 ? null : t >= Math.max(q[2], q[3]) ? 100 : t >= q[2] ? 99 : t >= q[1] ? 90 : t >= q[0] ? 50 : 0; };   // 한 방향에서 확실히 안에 드는 몫(아래 한계)
+      var l0 = lo(T.q[0]), l1 = lo(T.q[1]);
+      if (l0 != null && l1 != null) { var w = (l0 + l1) / 2; s += ' · ' + T.s.surf.replace('{w}', w >= 100 ? '100%' : '≥ ' + w + '%'); }   // 엔진 within_pct(두 방향 평균)의 아래 한계
+      return { txt: s, ok: ok && (ub == null || ub <= t) };
+    }
+    var res = inp.closest('.om-ctl') && inp.closest('.om-ctl').querySelector('.om-mytol-res');
+    function run() {
+      var t = parseFloat(inp.value), n = 0, okN = 0, first = null;
+      q('tr[data-mm]').forEach(function (r) {
+        var s = r.querySelector('.om-mine'); if (s) s.remove();
+        if (!(t >= 0)) return;
+        var v = +r.getAttribute('data-mm'), ok = v <= t, c = r.querySelector('td');
+        n++; if (ok) okN++; if (!first || (!ok && first.ok)) first = { r: r, ok: ok };
+        s = d.createElement('span'); s.className = 'om-mine'; s.textContent = ok ? '○' : '✕';
+        s.title = v.toFixed(3) + ' mm ' + (ok ? '≤ ' : '> ') + t + ' mm'; c.appendChild(s);
+      });
+      var al = all(t);
+      if (res) {
+        res.textContent = !(t >= 0) ? '' : (al ? al.txt + (n ? ' · ' : '') : '') + (n ? inp.getAttribute('data-res').replace('{n}', n).replace('{ok}', okN).replace('{bad}', n - okN) : (al ? '' : inp.getAttribute('data-none')));
+        res.className = 'om-mytol-res' + (t >= 0 && (n || al) ? ((al ? al.ok : true) && okN === n ? ' is-ok' : ' is-bad') : '');
+      }
+      return first;
+    }
+    inp.addEventListener('input', run);
+    inp.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter') return; ev.preventDefault();
+      var f = run(); if (f) { f.r.scrollIntoView({ behavior: 'smooth', block: 'center' }); f.r.classList.add('om-flash'); setTimeout(function () { f.r.classList.remove('om-flash'); }, 1600); }
+    });
+  });
+})();
+
+</script></html>

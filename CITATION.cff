@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use PM OmniMetric in your work, please cite it as below."
+title: "PM OmniMetric"
+type: software
+authors:
+  - name: "PocketMemory"
+version: 0.1.0
+date-released: 2026-12-16
+license: Apache-2.0
+repository-code: "https://github.com/pocketmemory-ai/pm-omnimetric"
+url: "https://www.pocketmemory.co.kr/omnimetric"
+abstract: >-
+  PM OmniMetric compares an original 3D model with its converted or optimized
+  copy, part by part, and writes a report with a verdict (pass, review or fail)
+  and the reasons: shape, parts, names and structure.
+keywords:
+  - 3D
+  - mesh comparison
+  - model optimization
+  - quality assurance
+  - glTF
+  - OpenUSD

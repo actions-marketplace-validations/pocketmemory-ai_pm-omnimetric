@@ -1,0 +1,14 @@
+{
+  "name": "omnimetric-tools-node",
+  "private": true,
+  "description": "Optional: decode Draco / meshopt / quantized GLB before measuring (glTF-Transform).",
+  "license": "SEE LICENSE IN ../../LICENSE",
+  "dependencies": {
+    "@gltf-transform/cli": "4.5.1",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "draco3dgltf": "1.5.9",
+    "meshoptimizer": "1.2.0"
+  }
+}
