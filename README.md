@@ -96,7 +96,7 @@ Without it, these files stop with exit code `2` and a message that says so. To k
 omnimetric original.glb optimized.glb --out result --lang en --brief
 ```
 
-`--brief` prints one summary line, plus one line per missing part, or per part whose shape changed beyond the limit, with its name and where it is (for example `missing part: cap_screw_M8_07 (right part of the model)`; up to 3, the rest are in the report), and a `unit:` line when the sizes look like millimetres read as metres. Without it, the whole result is printed as JSON (useful for tools, long for people).
+`--brief` prints one summary line, plus one line per missing part, or per part whose shape changed beyond the limit, with its name and where it is (for example `missing part: cap_screw_M8_07 (right part of the model)`; with several places, first `N places found`, then up to 8 lines, parts with the same name numbered `#1`, `#2`; the rest are in the report), a `unit:` line when the sizes look like millimetres read as metres or the unit you chose looks wrong, and an `order:` line when the result has more parts than the original and nothing is missing (the two files may be swapped). Without it, the whole result is printed as JSON (useful for tools, long for people).
 
 The `result` folder gets:
 

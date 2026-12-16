@@ -10,6 +10,8 @@ Verdicts, scores and report fingerprints are the same as in 0.1.0; only messages
 - Truncated or damaged GLB/OBJ/STL/PLY files: a plain message ("This file could not be read to the end — it may be truncated or damaged") instead of the parser's error. The parser's message stays in `error.json` (`detail`); `error.json` also gets `reason: file_unreadable` and the file name.
 - Report header: "Self-check — not an issued report" instead of "Self-check (no report number)".
 - Report footer: links to the source code (GitHub) and to contact (www.pmautotwin.com).
+- Several places found: `--brief` now lists up to 8 (was 3), says how many places were found, counts pieces of one part at one place once, and numbers parts that share a name (`#1`, `#2`) next to their position. MCP and the browser demo do the same.
+- Files possibly swapped: when the result has more parts than the original, shapes were added and nothing is missing, the report, `--brief` (`order:`), the MCP tool (`order_hint`) and the browser demo ask whether the two files were given in the wrong order.
 - Reports made by a web page (environment variable `OMNIMETRIC_CONTEXT=web`, used by the Hugging Face Space) explain how to judge against your own tolerance without naming the command-line option `--tol-mm`.
 
 ## 0.1.0 — first public release (2026-12-16) · engine 2.9.9-rd31

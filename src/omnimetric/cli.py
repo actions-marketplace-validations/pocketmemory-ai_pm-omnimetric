@@ -53,11 +53,33 @@ def _unit_line(r, lg):
             f" If it was made in {uc['suggest']}, run again with --unit {uc['suggest']}")
 
 
+SHOW = 8   # 0.1.1: places listed (was 3)
+
+
 def _parts_en(r):
-    cs = [c for c in (r.get('collapsed_parts') or {}).values() if c.get('part')]
-    cs.sort(key=lambda c: c.get('kind') not in ('사라짐', 'missing'))
-    lines = [f"\n{'missing part' if c.get('kind') in ('사라짐', 'missing') else 'part shape badly changed (part still there)'}: {c['part']} ({_where_en(c)})" for c in cs[:3]]
-    return ''.join(lines) + (f"\n... and {len(cs) - 3} more in the report's part table" if len(cs) > 3 else '')
+    # 0.1.1 (field test 12/16): pieces of one part at one place counted once; same names numbered; all places up to SHOW
+    g = {}
+    for c in (r.get('collapsed_parts') or {}).values():
+        if not c.get('part'): continue
+        k = (str(c['part']), c.get('kind'), _where_en(c))
+        if k not in g or (c.get('part_size') or 0) > (g[k].get('part_size') or 0): g[k] = c
+    cs = sorted(g.values(), key=lambda c: c.get('kind') not in ('사라짐', 'missing'))
+    names = [str(c['part']) for c in cs]; seen = {}; lines = []
+    if len(cs) > 1: lines.append(f"\n{len(cs)} places found")
+    for c in cs[:SHOW]:
+        nm = str(c['part']); seen[nm] = seen.get(nm, 0) + 1; tag = f" #{seen[nm]}" if names.count(nm) > 1 else ''
+        lines.append(f"\n{'missing part' if c.get('kind') in ('사라짐', 'missing') else 'part shape badly changed (part still there)'}: {nm}{tag} ({_where_en(c)})")
+    return ''.join(lines) + (f"\n... and {len(cs) - SHOW} more in the report's part table" if len(cs) > SHOW else '') + _order_en(r)
+
+
+def _order_en(r):
+    """0.1.1: the result has more parts than the original and nothing is missing - maybe the two files were swapped."""
+    p = (r.get('structure') or {}).get('parts') or [None, None]
+    miss = any(c.get('kind') in ('사라짐', 'missing') for c in (r.get('collapsed_parts') or {}).values())
+    extra = any(f.get('code') == 'EXTRA' for f in r.get('flags') or [])
+    if isinstance(p[0], int) and isinstance(p[1], int) and p[1] > p[0] and not miss and extra:
+        return f"\norder: the result has more parts than the original ({p[0]} -> {p[1]}) - are the files swapped? Give the complete original first"
+    return ''
 
 
 def _where_en(c):

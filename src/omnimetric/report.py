@@ -664,10 +664,25 @@ def _note_text(n, um=None, hd=None):
 
 def _unit_box(r, lg, e):
     """0.1.1: 고른 단위로 읽은 크기가 말이 안 되면 맨 위 노란 칸(모든 보기 탭에 보임). 판정·report.json 그대로."""
-    t = unit_check_text(unit_check(r), lg)
-    if not t: return ''
-    return (f"<div class=om-unitchk role=alert style=\"margin:12px 0;padding:10px 14px;background:#fff4d6;border-left:5px solid #b45309;border-radius:4px\">"
-            f"<b>{e(t[0])}</b> — {e(t[1])}</div>\n")
+    box = lambda h, b: (f"<div class=om-unitchk role=alert style=\"margin:12px 0;padding:10px 14px;background:#fff4d6;border-left:5px solid #b45309;border-radius:4px\">"
+                        f"<b>{e(h)}</b> — {e(b)}</div>\n")
+    t = unit_check_text(unit_check(r), lg); o = order_text(r, lg)
+    return (box(*t) if t else '') + (box(*o) if o else '')
+
+
+ORDER_T = {'en': ('Are the files in the right order?', 'The result has more parts than the original ({a} → {b}) and no part is missing. If the two files were swapped, put the complete original first and check again.'),
+           'ko': ('파일 순서를 확인하세요', '결과 쪽 부품이 원본보다 많고({a} → {b}) 빠진 부품은 없습니다. 두 파일을 바꿔 넣으셨다면 부품이 다 있는 원본을 첫 번째(왼쪽)에 넣고 다시 확인하세요.'),
+           'ja': ('ファイルの順序を確認してください', '結果の部品数が元モデルより多く（{a} → {b}）、欠けた部品はありません。2つのファイルを逆に入れた場合は、部品がそろった元モデルを先（左）にして再確認してください。')}
+
+
+def order_text(r, lg):
+    """0.1.1: 결과 쪽 부품이 더 많고 사라진 부품이 없으면 두 파일을 바꿔 넣었을 수 있음(화면 알림 전용, 판정 그대로)."""
+    p = (r.get('structure') or {}).get('parts') or [None, None]
+    miss = any(c.get('kind') == '사라짐' for c in (r.get('collapsed_parts') or {}).values())
+    extra = any(f.get('code') == 'EXTRA' for f in r.get('flags') or [])   # shapes added, not only meshes split
+    if not (isinstance(p[0], int) and isinstance(p[1], int) and p[1] > p[0]) or miss or not extra: return None
+    h, b = ORDER_T.get(lg, ORDER_T['en'])
+    return h, b.format(a=p[0], b=p[1])
 
 
 def _page(r, lg, hm, work, no, scn=(), sample_id=None, setting=None):

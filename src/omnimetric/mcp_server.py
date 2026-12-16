@@ -171,6 +171,7 @@ def omnimetric_check(original_path: str, optimized_path: str, unit: str = None,
         "unit_hint": ("The sizes look like millimetres but the files were read as metres: call again with unit=\"mm\" for correct mm numbers."
                       if any(f.get("code") == "UNIT_SUSPECT" for f in flags) else
                       ((rep.get("unit_check") or {}).get("message") if (rep.get("unit_check") or {}).get("suspect") else None)),  # names of parts that are gone in the result; size_mm = corner to corner
+        "order_hint": _order_hint(rep, missing),
         "report_id": (rep.get("repro") or {}).get("id"),
         "report_html": os.path.normpath(html) if os.path.isfile(html) else None,
         "report_json": os.path.normpath(os.path.join(out_dir, "report.json")),
@@ -179,6 +180,16 @@ def omnimetric_check(original_path: str, optimized_path: str, unit: str = None,
         "how_to_read": ("A critical flag means fail; a warning flag means at least review; info flags never change "
                         "the verdict. follow_on flags are consequences of an earlier cause."),
     }
+
+
+def _order_hint(rep, missing):
+    """0.1.1: the result has more parts than the original and nothing is missing - the files may be swapped."""
+    p = (rep.get("structure") or {}).get("parts") or [None, None]
+    extra = any(f.get("code") == "EXTRA" for f in rep.get("flags") or [])
+    if isinstance(p[0], int) and isinstance(p[1], int) and p[1] > p[0] and not missing and extra:
+        return (f"The optimized file has more parts than the original ({p[0]} -> {p[1]}). If the two paths are swapped, "
+                "call again with the complete original as original_path.")
+    return None
 
 
 @mcp.tool(annotations=ToolAnnotations(title="PM OmniMetric verify", readOnlyHint=True, destructiveHint=False,
