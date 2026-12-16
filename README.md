@@ -299,6 +299,7 @@ The names PocketMemory, PM AutoTwin and PM OmniMetric and their logos are not li
 ## Questions and problems
 
 - A result looks wrong, or you need another file format: open an issue (there is a form for each). See [CONTRIBUTING.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/CONTRIBUTING.md).
+- Share a report or ask a question: [Discussions](https://github.com/pocketmemory-ai/pm-omnimetric/discussions) (see "Show your report").
 - A security problem: email us, do not open a public issue. See [SECURITY.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/SECURITY.md).
 
 We aim to reply within 5 business days.
@@ -306,3 +307,5 @@ We aim to reply within 5 business days.
 ## Need help with a model?
 
 PM OmniMetric is made by PocketMemory. The checker, the report format and `omnimetric-verify` are free under Apache-2.0, and they stay free. What we offer on top is help: fixing a model that a report flags, running this check on your own files without installing anything, or making models lighter in PM AutoTwin Studio, which adds this report to each result. Email contact@pmautotwin.com or see https://www.pocketmemory.co.kr/omnimetric?utm_source=github&utm_medium=readme&utm_campaign=omnimetric-launch
+
+[Check your own file for free →](https://www.pocketmemory.co.kr/omnimetric?src=github)
