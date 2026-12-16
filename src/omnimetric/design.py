@@ -57,6 +57,10 @@ MOBILE = ("@media screen and (max-width:640px){.om-cover{padding:12px 16px 6px}m
 COLS = "<colgroup><col class=c-id><col class=c-item><col class=c-val><col class=c-ref><col class=c-dev><col class=c-tol><col class=c-j></colgroup>"
 
 
+GITHUB_URL = 'https://github.com/pocketmemory-ai/pm-omnimetric'
+CONTACT_URL = 'https://www.pmautotwin.com'
+
+
 def apply(t, lang):
     lb, l2, T = L[lang], L2[lang], _table()
 
@@ -186,7 +190,11 @@ def apply(t, lang):
     t = re.sub(r"<section><h3>([^<]*)</h3><table>\n<tr><td>", r"<section class=repro data-om-collapse><h3>\1</h3><table>\n<tr><td>", t, count=1)
     t = re.sub(r"<b>(OMF-[0-9a-f-]+)</b>", r"<b class=om-fp data-om-copy>\1</b>", t)
 
-    t = re.sub(r"<div class='om-foot'>(.*?) · (pmautotwin\.com)</div>", r"<div class='om-foot'><span>\1</span><a>\2</a></div>", t, count=1)
+    # 0.1.1: real links in the footer (GitHub + contact). www. is needed: the bare domain has no valid TLS certificate.
+    _fl = {'ko': ('소스', '문의'), 'ja': ('ソース', 'お問い合わせ')}.get(str(lang).lower(), ('Source', 'Contact'))
+    _links = (f"<span><a href='{GITHUB_URL}' target=_blank rel=noopener>{_fl[0]}: GitHub</a> · "
+              f"<a href='{CONTACT_URL}' target=_blank rel=noopener>{_fl[1]}: www.pmautotwin.com</a></span>")
+    t = re.sub(r"<div class='om-foot'>(.*?) · (pmautotwin\.com)</div>", lambda m: f"<div class='om-foot'><span>{m.group(1)}</span>{_links}</div>", t, count=1)
 
     t = t.replace('</main></html>', '</main><script>\n' + _read('om-interactive.js') + '\n</script></html>', 1)
 

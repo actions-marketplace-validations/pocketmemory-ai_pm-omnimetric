@@ -10,9 +10,9 @@ SYMBOL = os.path.join(HERE, 'assets', 'omni_monogram_16.svg')
 CHECKED = 'Checked by PM OmniMetric'
 MEASURED = 'Measured by PM OmniMetric'                                                               
 NAVY = '#25348A'
-TXT = {'KO': dict(no='리포트 번호', draft='자체 점검(정식 번호 없음)', eng='엔진', scope='측정 범위: 이 리포트에 적힌 항목', work='작업: {w}'),
-       'EN': dict(no='Report No.', draft='Self-check (no report number)', eng='Engine', scope='Scope: the items listed in this report', work='Work: {w}'),
-       'JA': dict(no='レポート番号', draft='セルフチェック（正式番号なし）', eng='エンジン', scope='測定範囲:本レポートに記載の項目', work='作業:{w}')}
+TXT = {'KO': dict(no='리포트 번호', draft='자체 점검 — 발행된 리포트 아님', eng='엔진', scope='측정 범위: 이 리포트에 적힌 항목', work='작업: {w}'),
+       'EN': dict(no='Report No.', draft='Self-check — not an issued report', eng='Engine', scope='Scope: the items listed in this report', work='Work: {w}'),
+       'JA': dict(no='レポート番号', draft='セルフチェック — 正式発行のレポートではありません', eng='エンジン', scope='測定範囲:本レポートに記載の項目', work='作業:{w}')}
 CSS = (f".om-top{{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid {NAVY};padding-bottom:4px;margin-bottom:6px}}"
        f".om-wm{{font-weight:800;color:{NAVY};font-size:20px;letter-spacing:.4px}}.om-wm svg{{width:22px;height:22px;vertical-align:-4px;margin-right:6px}}"
        ".om-by{font-size:8px;color:#5b6574;letter-spacing:1px}"

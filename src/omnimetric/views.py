@@ -25,7 +25,7 @@ TXT = {
                ph=('순위', '부품', '최대 차이', '표본 점', '상태'), only='불합격·주의만 보기', sort='차이 큰 순', g1here='G1 최대 지점 포함',
                st=dict(fail='불합격', warn='주의', ref='참고'), noparts='부품별 값 없음(단위 정보 없음 또는 표본 없음)',
                fix='고칠 곳', nofix='고칠 곳 없음 — 치명·주의 항목이 없습니다.', fixh=('부품·항목', '이유', '고치는 방법(제안)'),
-               aud='검수형 리포트', a_no='리포트 번호', a_date='날짜', a_eng='엔진', a_preset='용도 기준', a_draft='자체 점검(정식 번호 없음)',
+               aud='검수형 리포트', a_no='리포트 번호', a_date='날짜', a_eng='엔진', a_preset='용도 기준', a_draft='자체 점검 — 발행된 리포트 아님',
                a_tbl='1. 지표 표', a_over='2. 종합 판정', a_score='참고: 종합 점수 {s} / 100 (판정은 위 표와 판정 규칙으로 정함)',
                a_fact='최대 차이 {v}로 측정됨({t})', a_tnone='기준 미지정', a_tset='공차 {t}',
                a_cond='4. 측정 조건', a_rep='5. 재현 정보', a_def='6. 용어 정의', a_rule='3. 판정 규칙', a_sign='7. 확인',
@@ -50,7 +50,7 @@ TXT = {
                ph=('Rank', 'Part', 'Max difference', 'Sample points', 'Status'), only='Fail / review only', sort='Largest first', g1here='contains the G1 max point',
                st=dict(fail='Fail', warn='Review', ref='Ref.'), noparts='No per-part values (no unit or no samples)',
                fix='What to fix', nofix='Nothing to fix — no fail or review items.', fixh=('Part / item', 'Reason', 'How to fix (suggestion)'),
-               aud='Audit report', a_no='Report no.', a_date='Date', a_eng='Engine', a_preset='Use case', a_draft='Self-check (no report number)',
+               aud='Audit report', a_no='Report no.', a_date='Date', a_eng='Engine', a_preset='Use case', a_draft='Self-check — not an issued report',
                a_tbl='1. Metrics table', a_over='2. Overall verdict', a_score='Reference: overall score {s} / 100 (the verdict is set by the table and the verdict rules)',
                a_fact='Max difference measured as {v} ({t})', a_tnone='no reference set', a_tset='tolerance {t}',
                a_cond='4. Measurement conditions', a_rep='5. Reproduction', a_def='6. Definitions', a_rule='3. Verdict rules', a_sign='7. Sign-off',
@@ -75,7 +75,7 @@ TXT = {
                ph=('順位', '部品', '最大差', 'サンプル点', '状態'), only='不合格・要確認のみ', sort='差の大きい順', g1here='G1 最大点を含む',
                st=dict(fail='不合格', warn='要確認', ref='参考'), noparts='部品別の値なし（単位情報またはサンプルなし）',
                fix='修正箇所', nofix='修正箇所なし — 不合格・要確認の項目はありません。', fixh=('部品・項目', '理由', '修正方法（提案）'),
-               aud='検査用レポート', a_no='レポート番号', a_date='日付', a_eng='エンジン', a_preset='用途基準', a_draft='セルフチェック（正式番号なし）',
+               aud='検査用レポート', a_no='レポート番号', a_date='日付', a_eng='エンジン', a_preset='用途基準', a_draft='セルフチェック — 正式発行のレポートではありません',
                a_tbl='1. 指標表', a_over='2. 総合判定', a_score='参考：総合スコア {s} / 100（判定は上の表と判定規則で決まります）',
                a_fact='最大差 {v} と測定（{t}）', a_tnone='基準未設定', a_tset='許容差 {t}',
                a_cond='4. 測定条件', a_rep='5. 再現情報', a_def='6. 用語の定義', a_rule='3. 判定規則', a_sign='7. 確認',
@@ -237,6 +237,21 @@ T10 = {'ko': dict(app_ok='측정 최대 {a}(표본 측정과 X1 독립 정밀 �
                   next_h='ご自身の許容差で判定するには：', next='--tol-mm に許容差（mm）を指定して再実行してください')}
 
 
+# 0.1.1: 웹 체험 화면(HF Space 등)에서 만든 리포트 — 명령줄 옵션(--tol-mm) 안내 대신 웹에 맞는 문장.
+# 웹 화면이 명령을 부를 때 환경 변수 OMNIMETRIC_CONTEXT=web 을 준다. 판정·report.json 그대로(HTML 문장만).
+WEB = {'ko': dict(next_h='내 공차로 판정하려면:', next='이 웹 체험은 기본 기준으로만 판정합니다. 공차(mm)를 넣어 판정하려면 패키지를 설치해 내 컴퓨터에서 실행하세요(pip install pm-omnimetric).',
+                  src='OmniMetric 기본 기준(업계 표준 아님) — 내 공차 판정은 설치형 패키지에서'),
+       'en': dict(next_h='To judge against your own tolerance:', next='this web demo judges with the default reference only. Install the package and run it on your computer to give a tolerance in mm (pip install pm-omnimetric).',
+                  src='OmniMetric default reference (not an industry standard) — your own tolerance can be set in the installed package'),
+       'ja': dict(next_h='ご自身の許容差で判定するには：', next='この Web 体験は標準基準でのみ判定します。許容差（mm）で判定するにはパッケージをインストールしてお使いのPCで実行してください（pip install pm-omnimetric）。',
+                  src='OmniMetric 標準基準（業界標準ではありません）— ご自身の許容差はインストール版で指定できます')}
+
+
+def _web():
+    import os
+    return os.environ.get('OMNIMETRIC_CONTEXT', '').strip().lower() == 'web'
+
+
 def rel_point(r):
     """부품 크기 대비 비율이 가장 큰 표본 점(엔진 core: hd_rel = max(dab/La, dba/Lb) = inputs.studio_tol.max_pct_part).
     원본 표본 쪽에서 그 값이 나오면 그 점의 부품 크기(mm)를 돌려줌. 결과 표본 쪽이면(크기 자료 없음) None — 지어내지 않음."""
@@ -369,7 +384,7 @@ def apply(t, r, lg, sample_id=None, setting=None, unset='—', jw=None):
                lambda m: m.group(1) + f"<span>{T['meas']}: {sep.join(got)}</span><span>{T['nomeas']}: {sep.join(no)}</span>", t, count=1)
 
     pur = T['purpose'].get(r.get('preset'), T['purpose']['general'])
-    L7 = T7[lg]; RL = ref_limit(r); L10 = T10[lg]; rw10 = ''
+    L7 = T7[lg]; RL = ref_limit(r); L10 = dict(T10[lg], **(WEB[lg] if _web() else {})); rw10 = ''
     limit = L7['limit'].format(l={'ko': ', ', 'en': ', ', 'ja': '、'}[lg].join([L7['nm_flow']] + ([] if r.get('physics') else [L7['nm_mass']])))                                          
     it7 = (r.get('info') or {}).get('items') or {}
     bas = [L7['basis'][0]] + [L7['basis'][i] for i, k in ((1, 'names'), (2, 'hierarchy')) if (it7.get(k) or {}).get('keep') is not None]
@@ -378,7 +393,7 @@ def apply(t, r, lg, sample_id=None, setting=None, unset='—', jw=None):
 
     tl = (r.get('tolerance') or {}).get('tol_mm'); stl = (r.get('inputs') or {}).get('studio_tol') or {}
     Lf = lambda v: f'{v:.0f}' if v >= 10 else _mmf(v)
-    L8 = T8[lg]; RP = rel_point(r); q8 = ((r.get('inputs') or {}).get('studio_tol') or {}).get('max_pct_part')
+    L8 = dict(T8[lg], **({'src': WEB[lg]['src']} if _web() else {})); RP = rel_point(r); q8 = ((r.get('inputs') or {}).get('studio_tol') or {}).get('max_pct_part')
     if RL and RL['kind'] == 'tol': crit = L7['crit_t'].format(t=f"{RL['lim']:g}", f=_frac(RL['ratio'], L7)) if RL['ratio'] is not None else T['crit_tol'].format(t=f'{tl:g}')                                                                                                                     
     elif RL and RL['lim'] is not None:                                                                               
         same8 = bool(RP) and abs(RP['L'] - RL['L']) <= 1e-6 * RL['L']                                            
