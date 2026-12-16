@@ -65,7 +65,7 @@ pip install "pm-omnimetric[cad]"     # + STEP/IGES input
 
 | Input | Install | Unit |
 |---|---|---|
-| GLB / glTF, OBJ, STL, PLY | `pm-omnimetric` | read as metres; add `--unit mm` for files made in millimetres |
+| GLB / glTF, OBJ, STL, PLY | `pm-omnimetric` | GLB and glTF are read as metres; OBJ, STL and PLY have no unit. Add `--unit mm` for files made in millimetres |
 | OpenUSD | `pm-omnimetric[usd]` | taken from the file |
 | IFC | `pm-omnimetric[ifc]` | taken from the file |
 | STEP / IGES | `pm-omnimetric[cad]` | taken from the file |
@@ -128,7 +128,7 @@ On the same kind of processor (x86-64, as on Windows and Linux) the same files a
 
 Each flag has a `code` (for example `MISSING`, `HOLES`) and a `level_code`: `critical`, `warning` or `info`. The verdict comes from the score (`fidelity`) and the flags: a `critical` flag means `fail`, a `warning` flag means at least `review`, and `info` flags never change it. Two `info` flags you may see on a pass: `NORMALS_LOST` (the result has no vertex normals, so viewers recompute shading; shape is not affected) and `STUDIO_TOL` (on one part the largest error is above 0.5% of that part's size, the limit where PM AutoTwin Studio's quality mode stops reducing; a hint, not a failure).
 
-A file with no unit information (GLB, OBJ, STL) is read as metres. If the numbers look like millimetres, you get the `UNIT_SUSPECT` info flag; it does not change the verdict. Tell OmniMetric the unit with `--unit mm` (also `cm`, `m`, `in`); files that carry their own unit (USD, IFC, STEP) keep it. Exit code `2` means it could not measure; the reason is printed and saved in `error.json` (`msg_en` in English).
+GLB and glTF files are read as metres (the glTF standard). If the numbers look like millimetres, you get the `UNIT_SUSPECT` info flag; it does not change the verdict. OBJ, STL and PLY files carry no unit, so their sizes are reported without one. Tell OmniMetric the unit with `--unit mm` (also `cm`, `m`, `in`); files that carry their own unit (USD, IFC, STEP) keep it. Exit code `2` means it could not measure; the reason is printed and saved in `error.json` (`msg_en` in English).
 
 Without `--brief`, the command prints the result in English: `verdict` and each flag's `level` are the English codes, and each `msg` is the same sentence as in `report_en.html`. `report.json` itself is the engine's record and is not translated: read `verdict_code`, `flags[].code` and `flags[].level_code` from it. Each flag's English sentence is in `flags[].msgs.en` (`flags[].msg` is the engine's original Korean text). If a Windows console shows encoding errors, set `PYTHONUTF8=1`.
 
