@@ -255,7 +255,7 @@ def _selftest() -> int:
                 if d.get("error"):
                     return f"{d.get('error')}: {d.get('message')}"
                 miss = sorted(m.get("part") or "" for m in d.get("missing_parts") or [])
-                print(f"    verdict {d.get('verdict')}, missing parts: {', '.join(miss) or 'none'}  ({d.get('seconds')} s)", flush=True)
+                print(f"    verdict {d.get('verdict')}, missing parts: {', '.join(miss) or 'none'}  ({d.get('seconds')} s) - as expected, the bolts were removed on purpose", flush=True)
                 if d.get("verdict") != "fail" or miss != ["bolt3", "bolt4"]:
                     return "the example did not give the expected result (fail, bolt3 and bolt4 missing)"
         return None

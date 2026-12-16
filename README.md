@@ -202,9 +202,11 @@ Two ways to set it up. Both take a few minutes the first time (about 1 GB of lib
    uvx --from "pm-omnimetric[mcp]" omnimetric-mcp --selftest    # ends with "OK, ready to connect"
    ```
 
+   The example it checks has two bolts removed on purpose, so "verdict fail, missing parts: bolt3, bolt4" is the expected result.
+
 2. Add the server to your app:
    - Claude Code: run `claude mcp add --scope user pm-omnimetric -- uvx --from "pm-omnimetric[mcp]" omnimetric-mcp`, then check with `claude mcp list` (or `/mcp` inside Claude Code).
-   - Claude Desktop, Cursor and others: paste this into the app's MCP settings:
+   - Claude Desktop, Cursor and others: paste this into the app's MCP settings file (Claude Desktop: Settings > Developer > Edit Config; see Option B for where the file is and how to add to a file that already has servers), then restart the app:
 
    ```json
    {"mcpServers": {"pm-omnimetric": {"command": "uvx", "args": ["--from", "pm-omnimetric[mcp]", "omnimetric-mcp"]}}}
