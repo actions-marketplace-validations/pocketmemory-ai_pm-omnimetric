@@ -20,7 +20,8 @@ omnimetric original.glb converted.glb --out result    # open result/report_en.ht
 Try it on the robot cell in this repository, where one M8 cap screw (13 × 33 mm) is missing out of 72 parts (the example files are in the repository, not in the pip package):
 
 ```bash
-git clone https://github.com/pocketmemory-ai/pm-omnimetric && cd pm-omnimetric
+git clone https://github.com/pocketmemory-ai/pm-omnimetric
+cd pm-omnimetric
 omnimetric examples/real/cell_base.glb examples/real/cell_missing_screw.glb --out demo   # verdict: fail, MISSING
 omnimetric examples/real/cell_base.glb examples/real/cell_merged_no_names.glb --out demo2   # shape score 100, still fail: part names and hierarchy lost
 ```
@@ -114,7 +115,7 @@ Exit code `0` means the check ran. The verdict is `verdict_code` in `report.json
 In a script or CI job, add `--fail-on fail` (or `--fail-on review`) and the command exits with `1` when the verdict is that bad or worse:
 
 ```bash
-omnimetric original.glb optimized.glb --out result --brief --fail-on fail || exit 1
+omnimetric original.glb optimized.glb --out result --brief --fail-on fail
 ```
 
 ### More about the result
@@ -193,7 +194,7 @@ The checker can run as an MCP server, so an AI assistant (Claude, Cursor, VS Cod
 pip install "pm-omnimetric[mcp]"
 ```
 
-Add it to your MCP client settings. Desktop clients usually start servers outside your virtual environment, so give the full path to `omnimetric-mcp` (find it with `where omnimetric-mcp` on Windows or `which omnimetric-mcp` on macOS and Linux, with the environment active):
+Add it to your MCP client settings. Desktop clients usually start servers outside your virtual environment, so give the full path to `omnimetric-mcp` (find it with `where.exe omnimetric-mcp` on Windows or `which omnimetric-mcp` on macOS and Linux, with the environment active):
 
 ```json
 {"mcpServers": {"pm-omnimetric": {"command": "C:/work/om/.venv/Scripts/omnimetric-mcp.exe"}}}
