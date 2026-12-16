@@ -188,6 +188,14 @@ omnimetric-compare original.glb toolA.glb toolB.glb --names A,B --out compare
 
 You get `compare/compare.csv` and `compare/compare.html`, sorted best first. Add `--unit mm` for files made in millimetres, the same as for a single check.
 
+## Check a whole folder
+
+```bash
+omnimetric batch originals/ results/ --unit mm     # or one original file: omnimetric batch original.step results/
+```
+
+Each result is paired with the original of the same name, or with the only original whose name starts with the same word (`cell_keep05.glb` → `cell_base.glb`). Files without a pair are listed, not guessed. You get `results/omnimetric_batch/batch_summary.html` (and `.md`, `.json`): how many pass, review and fail, one line on why for each file, what to do next and a link to each report. Files are checked one at a time.
+
 ## Use from an AI tool (MCP)
 
 The checker can run as an MCP server, so an AI assistant (Claude, Cursor, VS Code and others) can check a converted file for you. It runs on your computer: no network, no upload, no login.
@@ -229,7 +237,10 @@ In the check result, `missing_parts` gives each missing part's name, its size co
 Tools:
 
 - `omnimetric_check(original_path, optimized_path, unit=None, preset="general", tol_mm=None, out_dir=None)`: returns the verdict, scores, flags, the names and sizes of any missing parts (`missing_parts`) and the report path. Give `unit="mm"` for GLB, OBJ, STL or PLY files made in millimetres. A check takes from about 15 seconds for small files up to a minute or more for large ones.
+- `omnimetric_check_folder(original, results_folder, preset="general", unit=None, tol_mm=None, out_dir=None)`: the same as `omnimetric batch` — checks a folder, reports progress after each file and returns the counts, one row per file (verdict, why, next step, report path) and the summary page.
 - `omnimetric_verify(report_json, original_path=None, optimized_path=None)`: checks that a report was not changed.
+
+With `tol_mm`, the answer also has `tolerance` (largest distance, share of points within it). The verdict still follows the score and flags. A STEP part that comes in several pieces (`screw_4_6`, `screw_4_8`, ...) is listed once, as `screw_4` with `pieces: 3`.
 
 Add `[usd]`, `[ifc]` or `[cad]` to the install line above for those input formats (with uv: `"pm-omnimetric[mcp,usd]"`).
 
@@ -269,7 +280,7 @@ If you use PM OmniMetric in a paper or a report, please cite it. GitHub shows th
 
 ## Version and changes
 
-`omnimetric --version` prints the package version and the measuring engine version, for example `pm-omnimetric 0.1.2 (engine 2.9.9-rd31)`. Every report shows the engine version next to its result, and `omnimetric-verify` uses it to recompute the report ID. The engine number is the same one PM AutoTwin Studio uses for these checks. What changed in each release: [CHANGELOG.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/CHANGELOG.md).
+`omnimetric --version` prints the package version and the measuring engine version, for example `pm-omnimetric 0.1.3 (engine 2.9.9-rd31)`. Every report shows the engine version next to its result, and `omnimetric-verify` uses it to recompute the report ID. The engine number is the same one PM AutoTwin Studio uses for these checks. What changed in each release: [CHANGELOG.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/CHANGELOG.md).
 
 ## What is open and what is not
 

@@ -58,9 +58,9 @@ SHOW = 8   # 0.1.1: places listed (was 3)
 
 def _parts_en(r):
     # 0.1.1 (field test 12/16): pieces of one part at one place counted once; same names numbered; all places up to SHOW
+    from omnimetric import pieces
     g = {}
-    for c in (r.get('collapsed_parts') or {}).values():
-        if not c.get('part'): continue
+    for c in pieces.group((r.get('collapsed_parts') or {}).values()):   # 0.1.3: STEP pieces of one part shown once
         k = (str(c['part']), c.get('kind'), _where_en(c))
         if k not in g or (c.get('part_size') or 0) > (g[k].get('part_size') or 0): g[k] = c
     cs = sorted(g.values(), key=lambda c: c.get('kind') not in ('사라짐', 'missing'))
@@ -68,7 +68,7 @@ def _parts_en(r):
     if len(cs) > 1: lines.append(f"\n{len(cs)} places found")
     for c in cs[:SHOW]:
         nm = str(c['part']); seen[nm] = seen.get(nm, 0) + 1; tag = f" #{seen[nm]}" if names.count(nm) > 1 else ''
-        lines.append(f"\n{'missing part' if c.get('kind') in ('사라짐', 'missing') else 'part shape badly changed (part still there)'}: {nm}{tag} ({_where_en(c)})")
+        lines.append(f"\n{'missing part' if c.get('kind') in ('사라짐', 'missing') else 'part shape badly changed (part still there)'}: {pieces.label(c)}{tag} ({_where_en(c)})")
     return ''.join(lines) + (f"\n... and {len(cs) - SHOW} more in the report's part table" if len(cs) > SHOW else '') + _order_en(r)
 
 
@@ -195,7 +195,10 @@ def main(argv=None):
     if (sys.argv[1:] if argv is None else list(argv))[:1] == ['mcp-config']:   # 0.1.2: print a ready-to-paste MCP setting
         from omnimetric import mcp_config
         return mcp_config.main((sys.argv[1:] if argv is None else list(argv))[1:])
-    ap = argparse.ArgumentParser(epilog='Use it from an AI tool (MCP): omnimetric mcp-config prints a ready-to-paste setting.'); ap.add_argument('orig'); ap.add_argument('opt')
+    if (sys.argv[1:] if argv is None else list(argv))[:1] == ['batch']:   # 0.1.3: check a folder, one-page summary
+        from omnimetric import batch
+        return batch.main((sys.argv[1:] if argv is None else list(argv))[1:])
+    ap = argparse.ArgumentParser(epilog='Check a whole folder: omnimetric batch ORIGINALS RESULTS. Use it from an AI tool (MCP): omnimetric mcp-config prints a ready-to-paste setting.'); ap.add_argument('orig'); ap.add_argument('opt')
     ap.add_argument('--preset', default='general'); ap.add_argument('--out'); ap.add_argument('--brief', action='store_true')
     ap.add_argument('--unit', choices=['mm', 'cm', 'm', 'in'], help='file unit for GLB/OBJ/STL/PLY (these formats store no unit; default is the glTF standard, metres). USD/IFC/STEP keep their own unit'); ap.add_argument('--norender', action='store_true'); ap.add_argument('--align', action='store_true'); ap.add_argument('--tol-mm', type=float); ap.add_argument('--total-kg', type=float, help='total mass in kg (scale or datasheet); for USD with physics values, adds the scale-factor line')
     ap.add_argument('--work', default='', help="'Work:' line on the cover, e.g. 'decimated for web viewer' (leave empty for a stand-alone check)"); ap.add_argument('--issue', action='store_true', help='issue a report number OM-YYMM-0001 for delivery')

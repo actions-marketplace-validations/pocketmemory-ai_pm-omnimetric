@@ -2,6 +2,14 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## 0.1.3 — check a folder (not released yet) · engine 2.9.9-rd31 (unchanged)
+
+Verdicts, scores and report fingerprints are the same as in 0.1.2.
+
+- `omnimetric batch ORIGINALS RESULTS` and the MCP tool `omnimetric_check_folder`: pair each result with its original by name, check them one by one with progress, and write a one-page summary (`batch_summary.html`, `.md`, `.json`) with pass / review / fail counts, why, the next step and links to each report. Files without a pair are listed as "no pair".
+- MCP `omnimetric_check`: with `tol_mm`, the answer now has `tolerance` (largest distance, share within, and a note when all points are within your tolerance but the verdict is still review or fail).
+- Pieces of one part (STEP exports such as `screw_4_6`, `screw_4_8`, `screw_4_9`) are listed once, as `screw_4 (3 pieces)`, in the MCP answer and the `--brief` line. The report itself is unchanged.
+
 ## 0.1.2 — MCP setup without paths (2026-12-16) · engine 2.9.9-rd31 (unchanged)
 
 Verdicts, scores and report fingerprints are the same as in 0.1.1; only the MCP setup changed.
