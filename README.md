@@ -340,3 +340,5 @@ Put this badge in your own README or delivery notes, and link it to the report i
 - A security problem: email us, do not open a public issue. See [SECURITY.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/SECURITY.md).
 
 We aim to reply within 5 business days.
+
+[Get release notes & validation cases →](https://www.pocketmemory.co.kr/twinnote?src=omnimetric)
