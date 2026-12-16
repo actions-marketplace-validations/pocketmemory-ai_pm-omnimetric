@@ -56,6 +56,12 @@ It does not matter which tool made the converted file: OmniMetric only needs the
 
 </details>
 
+## Need help with a model?
+
+Want this on your own models (IFC, USD, STEP, large files)? [Talk to us](https://www.pocketmemory.co.kr/omnimetric?src=github)
+
+PM OmniMetric is made by PocketMemory. The checker, the report format and `omnimetric-verify` are free under Apache-2.0, and they stay free. What we offer on top is help: fixing a model that a report flags, running this check on your own files without installing anything, or making models lighter in PM AutoTwin Studio, which adds this report to each result. Email contact@pmautotwin.com.
+
 ## Install
 
 ```bash
@@ -146,6 +152,11 @@ When the whole model is scaled, moved, mirrored or rotated, almost every other c
 
 `--tol-mm 0.5` adds your own tolerance line to the report. `--norender` skips the 3D pictures and is faster; the report ID then differs from a run with pictures.
 
+**What decides the verdict.**
+- The verdict is automatic: the score and the flags for the preset you pick decide it.
+- `--tol-mm` adds your tolerance, and the share of points within it, to the report. It can add a warning when a distance is over it, but it never turns review or fail into pass; judging by your tolerance instead of the score is not part of this version.
+- If a change was on purpose (for example a hole made larger), the report shows which part changed and by how much, and you decide.
+
 ## Examples
 
 A robot work cell with one small part removed (`examples/real/`): a UR10e arm with a Robotiq 2F-85 gripper over a work table with a drilled jig plate, dowel pins, 12 M8 cap screws, a workpiece and two toggle clamps. 72 parts, about 1.4 m wide; one M8 cap screw (13 × 33 mm) is missing in the second file; the report gives part size corner to corner, about 38 mm for this screw. The close-up picture at the top of this page was cropped from the 3D view for this README; the report itself shows the whole model with the missing part marked. Arm and gripper from MuJoCo Menagerie (BSD-3-Clause and BSD-2-Clause, see `NOTICE.md`). The files are in metres, so no `--unit` is needed:
@@ -164,6 +175,10 @@ omnimetric examples/00_base.glb examples/08_missing_bolts.glb --unit mm --out ex
 ```
 
 The numbers in these example reports describe these example files only.
+
+### A large BIM model
+
+In PM AutoTwin Studio, on one public Revit building model (IFC2X3 export from Revit 2027, all property sets on), we converted IFC to OpenUSD and compared the two by GlobalId: 3,258 elements and 162,723 properties, 0 mismatches. Two separate IFC readers (IfcOpenShell and IFClite) gave the same result. That property-by-property comparison runs in PM AutoTwin Studio; this package reads IFC too (install with `[cad]`) and checks shape, parts and names.
 
 ## Result format
 
@@ -294,7 +309,17 @@ Code: [Apache-2.0](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/LI
 
 Reports are measurements to help you review a converted model. A pass is a measurement result, not a certification or approval of the model. Reports are provided as is, without warranty (see LICENSE). For safety-critical or contractual use, confirm the parts that matter against your own requirements.
 
-The names PocketMemory, PM AutoTwin and PM OmniMetric and their logos are not licensed under Apache-2.0 (section 6). You may say that your tool works with PM OmniMetric.
+The names PocketMemory, PM AutoTwin and PM OmniMetric and their logos are not licensed under Apache-2.0 (section 6). You may say that your tool works with PM OmniMetric, and use the badge below to link to a report it made.
+
+## Show that a model was checked
+
+[![Checked by PM OmniMetric](https://img.shields.io/badge/checked%20by-PM%20OmniMetric-2ea44f)](https://github.com/pocketmemory-ai/pm-omnimetric)
+
+Put this badge in your own README or delivery notes, and link it to the report it stands for (the HTML report or `report.json` in your repository), so anyone can open the result and run `omnimetric-verify` on it:
+
+```markdown
+[![Checked by PM OmniMetric](https://img.shields.io/badge/checked%20by-PM%20OmniMetric-2ea44f)](path/to/report.html)
+```
 
 ## Questions and problems
 
@@ -303,9 +328,3 @@ The names PocketMemory, PM AutoTwin and PM OmniMetric and their logos are not li
 - A security problem: email us, do not open a public issue. See [SECURITY.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/SECURITY.md).
 
 We aim to reply within 5 business days.
-
-## Need help with a model?
-
-PM OmniMetric is made by PocketMemory. The checker, the report format and `omnimetric-verify` are free under Apache-2.0, and they stay free. What we offer on top is help: fixing a model that a report flags, running this check on your own files without installing anything, or making models lighter in PM AutoTwin Studio, which adds this report to each result. Email contact@pmautotwin.com or see https://www.pocketmemory.co.kr/omnimetric?utm_source=github&utm_medium=readme&utm_campaign=omnimetric-launch
-
-[Check your own file for free →](https://www.pocketmemory.co.kr/omnimetric?src=github)

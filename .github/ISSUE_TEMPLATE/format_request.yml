@@ -22,3 +22,9 @@ body:
     attributes:
       label: Sample file (optional)
       description: A link to a file we may use for testing, and its license.
+  - type: input
+    id: company
+    attributes:
+      label: Company / use (optional)
+      description: Your company or team, and what the model is for (for example robot simulation, BIM review). Leave empty if you prefer.
+      placeholder: "ACME Robotics, robot cell simulation"
