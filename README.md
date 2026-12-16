@@ -29,12 +29,12 @@ omnimetric --demo    # two checks on a 72-part robot cell; reports in ./omnimetr
 1. The cell made lighter in PM AutoTwin Studio (reduction set to 50%: half the faces, all 72 parts kept): **pass**.
 2. The same cell with one M8 cap screw (13 × 33 mm) removed on purpose: **fail**, and the report names the missing screw.
 
-With the repository you can run the same pairs and one more:
+With the repository you can run the passing pair and the other examples:
 
 ```bash
 git clone https://github.com/pocketmemory-ai/pm-omnimetric
 cd pm-omnimetric
-omnimetric examples/real/cell_base.glb examples/real/cell_studio_50pct.glb --out demo0   # verdict: pass, half the faces, all 72 parts kept
+omnimetric examples/real/cell_studio_input.glb examples/real/cell_studio_50pct.glb --out demo0   # verdict: pass, half the faces, all 72 parts kept
 omnimetric examples/real/cell_base.glb examples/real/cell_missing_screw.glb --out demo   # verdict: fail, MISSING
 omnimetric examples/real/cell_base.glb examples/real/cell_merged_no_names.glb --out demo2   # shape score 100, still fail: part names and hierarchy lost
 ```
@@ -170,10 +170,10 @@ When the whole model is scaled, moved, mirrored or rotated, almost every other c
 
 ## Examples
 
-A robot work cell (`examples/real/`): a UR10e arm with a Robotiq 2F-85 gripper over a work table with a drilled jig plate, dowel pins, 12 M8 cap screws, a workpiece and two toggle clamps. 72 parts, about 1.4 m wide. `cell_studio_50pct.glb` is the output of PM AutoTwin Studio with the reduction set to 50% (same 72 parts, half the faces); one M8 cap screw (13 × 33 mm) is missing in the second file; the report gives part size corner to corner, about 38 mm for this screw. The close-up picture at the top of this page was cropped from the 3D view for this README; the report itself shows the whole model with the missing part marked. Arm and gripper from MuJoCo Menagerie (BSD-3-Clause and BSD-2-Clause, see `NOTICE.md`). The files are in metres, so no `--unit` is needed:
+A robot work cell (`examples/real/`): a UR10e arm with a Robotiq 2F-85 gripper over a work table with a drilled jig plate, dowel pins, 12 M8 cap screws, a workpiece and two toggle clamps. 72 parts, about 1.4 m wide. `cell_studio_50pct.glb` is the output of PM AutoTwin Studio with the reduction set to 50% from `cell_studio_input.glb` (same 72 parts, half the faces); one M8 cap screw (13 × 33 mm) is missing in the second file; the report gives part size corner to corner, about 38 mm for this screw. The close-up picture at the top of this page was cropped from the 3D view for this README; the report itself shows the whole model with the missing part marked. Arm and gripper from MuJoCo Menagerie (BSD-3-Clause and BSD-2-Clause, see `NOTICE.md`). The files are in metres, so no `--unit` is needed:
 
 ```bash
-omnimetric examples/real/cell_base.glb examples/real/cell_studio_50pct.glb --out ex00   # Pass: made lighter in PM AutoTwin Studio, all 72 parts kept
+omnimetric examples/real/cell_studio_input.glb examples/real/cell_studio_50pct.glb --out ex00   # Pass: made lighter in PM AutoTwin Studio, all 72 parts kept
 omnimetric examples/real/cell_base.glb examples/real/cell_missing_screw.glb --out ex0   # Fail: one cap screw is missing
 omnimetric examples/real/cell_base.glb examples/real/cell_merged_no_names.glb --out ex0b   # Fail: same shape, 72 named parts merged into 1 unnamed mesh
 ```

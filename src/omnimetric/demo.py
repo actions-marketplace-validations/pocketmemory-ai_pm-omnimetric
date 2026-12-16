@@ -10,9 +10,9 @@ import sys
 HERE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "demo")
 
 CASES = [
-    ("1/2", "pass", "cell_studio_50pct.glb", "pass",
+    ("1/2", "pass", "studio_50pct.glb", "pass",
      "Robot work cell (72 parts) made lighter in PM AutoTwin Studio (reduction 50%: half the faces)"),
-    ("2/2", "fail", "cell_missing_screw.glb", "fail",
+    ("2/2", "fail", "one_screw_removed.glb", "fail",
      "The same cell with one M8 cap screw removed on purpose"),
 ]
 
@@ -30,7 +30,7 @@ def main(argv=None):
             pass
     from omnimetric import core, report, cli
     langs = [x.strip().lower() for x in a.lang.split(",") if x.strip()]
-    orig = os.path.join(HERE, "cell_base.glb")
+    orig = os.path.join(HERE, "original.glb")
     print("PM OmniMetric demo: the original robot work cell compared with two results (about 1 minute each).", flush=True)
     bad = 0
     paths = []
