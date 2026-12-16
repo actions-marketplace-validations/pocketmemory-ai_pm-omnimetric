@@ -251,13 +251,13 @@ If you use PM OmniMetric in a paper or a report, please cite it. GitHub shows th
 
 ## What is open and what is not
 
-Open: the measurement rules, the result format, this checker, the calibration set. Not included: PM AutoTwin's own reduction engine.
+Open: the measurement rules, the result format and this checker. Not included: PM AutoTwin's own reduction engine.
 
 ## License
 
 Patent pending (KR 10-2026-0258020). Apache-2.0 section 3 gives every user a patent license for this code.
 
-Code: [Apache-2.0](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/LICENSE). The calibration set on Hugging Face: CC BY 4.0, except third-party models, which keep their own licenses (listed next to each model).
+Code: [Apache-2.0](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/LICENSE). The example models keep their own licenses (see `examples/real/NOTICE.md`).
 
 Reports are measurements to help you review a converted model. A pass is a measurement result, not a certification or approval of the model. Reports are provided as is, without warranty (see LICENSE). For safety-critical or contractual use, confirm the parts that matter against your own requirements.
 
