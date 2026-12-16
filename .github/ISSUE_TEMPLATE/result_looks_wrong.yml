@@ -10,7 +10,7 @@ body:
     attributes:
       label: Version
       description: Output of `omnimetric --version` (or "web page" if you used the Hugging Face page).
-      placeholder: pm-omnimetric 0.1.0 (engine 2.9.9-rd31)
+      placeholder: pm-omnimetric 0.1.1 (engine 2.9.9-rd31)
     validations:
       required: true
   - type: input

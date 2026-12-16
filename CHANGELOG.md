@@ -2,6 +2,16 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## 0.1.1 — clearer messages (not released yet) · engine 2.9.9-rd31 (unchanged)
+
+Verdicts, scores and report fingerprints are the same as in 0.1.0; only messages and report wording changed.
+
+- Wrong unit: when the unit you chose with `--unit` gives an implausible size (for example a model made in millimetres read as metres, or a metre model read as millimetres), the report, the `--brief` line, the JSON output (`unit_check`) and the MCP `unit_hint` now say so and suggest the likely unit.
+- Truncated or damaged GLB/OBJ/STL/PLY files: a plain message ("This file could not be read to the end — it may be truncated or damaged") instead of the parser's error. The parser's message stays in `error.json` (`detail`); `error.json` also gets `reason: file_unreadable` and the file name.
+- Report header: "Self-check — not an issued report" instead of "Self-check (no report number)".
+- Report footer: links to the source code (GitHub) and to contact (www.pmautotwin.com).
+- Reports made by a web page (environment variable `OMNIMETRIC_CONTEXT=web`, used by the Hugging Face Space) explain how to judge against your own tolerance without naming the command-line option `--tol-mm`.
+
 ## 0.1.0 — first public release (2026-12-16) · engine 2.9.9-rd31
 
 - `omnimetric original converted --out result`: compares a converted or optimized 3D model with its original and writes a report (HTML in English, Korean or Japanese, plus `report.json`) with a verdict — Pass, Review or Fail — and the reasons for it.

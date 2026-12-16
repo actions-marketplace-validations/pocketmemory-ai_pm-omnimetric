@@ -128,7 +128,7 @@ On the same kind of processor (x86-64, as on Windows and Linux) the same files a
 
 Each flag has a `code` (for example `MISSING`, `HOLES`) and a `level_code`: `critical`, `warning` or `info`. The verdict comes from the score (`fidelity`) and the flags: a `critical` flag means `fail`, a `warning` flag means at least `review`, and `info` flags never change it. Two `info` flags you may see on a pass: `NORMALS_LOST` (the result has no vertex normals, so viewers recompute shading; shape is not affected) and `STUDIO_TOL` (on one part the largest error is above 0.5% of that part's size, the limit where PM AutoTwin Studio's quality mode stops reducing; a hint, not a failure).
 
-GLB and glTF files are read as metres (the glTF standard). If the numbers look like millimetres, you get the `UNIT_SUSPECT` info flag; it does not change the verdict. OBJ, STL and PLY files carry no unit, so their sizes are reported without one. Tell OmniMetric the unit with `--unit mm` (also `cm`, `m`, `in`); files that carry their own unit (USD, IFC, STEP) keep it. Exit code `2` means it could not measure; the reason is printed and saved in `error.json` (`msg_en` in English).
+GLB and glTF files are read as metres (the glTF standard). If the numbers look like millimetres, you get the `UNIT_SUSPECT` info flag; it does not change the verdict. OBJ, STL and PLY files carry no unit, so their sizes are reported without one. Tell OmniMetric the unit with `--unit mm` (also `cm`, `m`, `in`); files that carry their own unit (USD, IFC, STEP) keep it. If the unit you give makes the model implausibly large or small, the report and the `--brief` line say so. Exit code `2` means it could not measure; the reason is printed and saved in `error.json` (`msg_en` in English).
 
 Without `--brief`, the command prints the result in English: `verdict` and each flag's `level` are the English codes, and each `msg` is the same sentence as in `report_en.html`. `report.json` itself is the engine's record and is not translated: read `verdict_code`, `flags[].code` and `flags[].level_code` from it. Each flag's English sentence is in `flags[].msgs.en` (`flags[].msg` is the engine's original Korean text). If a Windows console shows encoding errors, set `PYTHONUTF8=1`.
 
@@ -247,7 +247,7 @@ If you use PM OmniMetric in a paper or a report, please cite it. GitHub shows th
 
 ## Version and changes
 
-`omnimetric --version` prints the package version and the measuring engine version, for example `pm-omnimetric 0.1.0 (engine 2.9.9-rd31)`. Every report shows the engine version next to its result, and `omnimetric-verify` uses it to recompute the report ID. The engine number is the same one PM AutoTwin Studio uses for these checks. What changed in each release: [CHANGELOG.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/CHANGELOG.md).
+`omnimetric --version` prints the package version and the measuring engine version, for example `pm-omnimetric 0.1.1 (engine 2.9.9-rd31)`. Every report shows the engine version next to its result, and `omnimetric-verify` uses it to recompute the report ID. The engine number is the same one PM AutoTwin Studio uses for these checks. What changed in each release: [CHANGELOG.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/CHANGELOG.md).
 
 ## What is open and what is not
 
