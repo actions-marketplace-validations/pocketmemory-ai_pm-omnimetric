@@ -340,6 +340,52 @@ def unit_note(r, lg, x=None):
     return a + ('' if not (u.get('suspect_mm') and x is not None) else ' · ' + b.format(v=f'{x:.4g} mm'))
 
 
+USER_UNITS = {'mm': 0.001, 'cm': 0.01, 'm': 1.0, 'in': 0.0254}
+UNITNAME = {'en': dict(mm='millimetres', cm='centimetres', m='metres', **{'in': 'inches'}),
+            'ko': dict(mm='mm', cm='cm', m='m', **{'in': '인치'}), 'ja': dict(mm='mm', cm='cm', m='m', **{'in': 'インチ'})}
+
+
+def unit_check(r):
+    """0.1.1: 사용자가 고른 단위(--unit)로 읽은 실제 크기 + 그 크기가 말이 안 되면 의심(suspect).
+    UNIT_SUSPECT 규칙(대각선 ≥ 1000단위, 또는 ≥ 50단위이면서 부품 가운데값 ≥ 5단위 = mm 숫자)을 그대로 다시 씀.
+    화면 알림 전용: report.json·판정·점수·지문에는 넣지 않는다."""
+    u = r.get('unit') or {}; um = r.get('unit_m'); O = (r.get('inputs') or {}).get('original') or {}; d_u = O.get('diag')
+    if u.get('source') != 'user' or not um or not d_u: return None
+    if os.path.splitext(str(O.get('path', '')))[1].lower() not in ('.glb', '.gltf', '.obj', '.stl', '.ply'): return None
+    name = next((k for k, v in USER_UNITS.items() if abs(v - um) < 1e-12), None)
+    if name is None: return None
+    med_u = None
+    E = r.get('_err') or {}
+    if E.get('La') is not None and E.get('comp') is not None and len(E['comp']):
+        _, ix = np.unique(np.asarray(E['comp']), return_index=True); med_u = float(np.median(np.asarray(E['La'])[ix]))
+    raw_mm = bool(d_u >= 1000 or (d_u >= 50 and med_u is not None and med_u >= 5))
+    d_m = float(d_u * um)
+    if name == 'mm': sus = 'm' if d_m < 0.005 else None
+    elif name == 'm': sus = 'mm' if raw_mm else None
+    else: sus = 'mm' if (raw_mm and d_m >= 20) or d_m >= 1000 else None
+    return dict(unit=name, size_m=d_m, suspect=sus is not None, suggest=sus)
+
+
+def _len_txt(m):
+    return f'{m:,.0f} m' if m >= 100 else f'{m:.3g} m' if m >= 1 else f'{1000 * m:.3g} mm'
+
+
+UNITCHK = {'en': ('Check the unit', 'Read as {u}, the original model is about {s} corner to corner — that looks {how}. If the model was made in {g}, choose {k} and check again. Verdict and score do not change (they use size ratios).',
+                  ('too large', 'too small')),
+           'ko': ('단위를 확인하세요', '{u}로 읽으면 원본 모델의 대각선이 약 {s}입니다 — {how}. {g}로 만든 모델이면 단위를 {k}로 골라 다시 확인하세요. 판정·점수는 크기 비율로 정하므로 바뀌지 않습니다.',
+                  ('너무 큽니다', '너무 작습니다')),
+           'ja': ('単位を確認してください', '{u}として読むと元モデルの対角線は約 {s} です — {how}。{g}で作られたモデルなら単位を {k} にして再確認してください。判定・点数は大きさの比率で決めるため変わりません。',
+                  ('大きすぎます', '小さすぎます'))}
+
+
+def unit_check_text(uc, lg):
+    """unit_check() 결과 → (제목, 문장) 또는 None."""
+    if not uc or not uc.get('suspect'): return None
+    h, s, how = UNITCHK.get(lg, UNITCHK['en']); N = UNITNAME.get(lg, UNITNAME['en'])
+    big = uc['suggest'] == 'mm'
+    return h, s.format(u=N[uc['unit']], s=_len_txt(uc['size_m']), how=how[0 if big else 1], g=N[uc['suggest']], k=uc['suggest'])
+
+
 def _newflag(f, lg, um):
     a = dict(f.get('args') or {}); T = NEWFLAG[lg][f['code']]
     mm = lambda v: '—' if v is None else f'{v:.3f} mm'
@@ -616,6 +662,14 @@ def _note_text(n, um=None, hd=None):
     return n
 
 
+def _unit_box(r, lg, e):
+    """0.1.1: 고른 단위로 읽은 크기가 말이 안 되면 맨 위 노란 칸(모든 보기 탭에 보임). 판정·report.json 그대로."""
+    t = unit_check_text(unit_check(r), lg)
+    if not t: return ''
+    return (f"<div class=om-unitchk role=alert style=\"margin:12px 0;padding:10px 14px;background:#fff4d6;border-left:5px solid #b45309;border-radius:4px\">"
+            f"<b>{e(t[0])}</b> — {e(t[1])}</div>\n")
+
+
 def _page(r, lg, hm, work, no, scn=(), sample_id=None, setting=None):
     from . import brand as BR
     e = lambda s: html.escape(str(s))
@@ -710,7 +764,7 @@ figure{{display:inline-block;margin:6px}}figure img{{max-width:520px;border:1px 
 @media print{{@page{{size:A4;margin:12mm}}.pgbrk{{page-break-after:always}}body{{background:#fff}}main{{padding:0}}.om-cover{{padding:0 0 4px;border:none}}section{{border:none;padding:6px 0;margin-bottom:8px}}.p1{{border-top:none}}tr,figure{{break-inside:avoid}}}}
 </style>
 <div class=om-cover><div>{BR.cover(lg.upper(), cover_title, sub, wk, no, r['verdict'] == '합격')}</div></div><main>
-{page1(r, lg, scn)}
+{_unit_box(r, lg, e)}{page1(r, lg, scn)}
 <section><h3>{e(P1[lg]['head'][-1])}: <span style="color:{vc}">{e(vtxt)}</span> · {r["fidelity"]:.2f} / 100</h3>
 <p class=s>{e(t["rule"])}</p>
 <div class=grid><div>{e(t["of"])}<br><b>{O["tris"]:,}</b>{uq(O)}</div><div>{e(t["rf"])}<br><b>{Z["tris"]:,}</b> ({e(t["red"].format(p=inp["tri_reduction_pct"]))}){uq(Z)}</div>

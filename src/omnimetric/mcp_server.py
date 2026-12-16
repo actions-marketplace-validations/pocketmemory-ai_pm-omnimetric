@@ -123,7 +123,7 @@ def omnimetric_check(original_path: str, optimized_path: str, unit: str = None,
     secs = round(time.time() - t0, 1)
 
     if r.returncode != 0:
-        msg = ""
+        msg = ""; e = {}
         err = os.path.join(out_dir, "error.json")
         if os.path.isfile(err):
             try:
@@ -133,7 +133,10 @@ def omnimetric_check(original_path: str, optimized_path: str, unit: str = None,
                 pass
         if not msg:
             msg = (r.stderr or r.stdout or "").strip()[-800:]
-        return {"error": "could_not_measure", "exit_code": r.returncode, "message": msg, "seconds": secs}
+        out = {"error": "could_not_measure", "exit_code": r.returncode, "message": msg, "seconds": secs}
+        if e.get("reason"):   # e.g. file_unreadable: the file is truncated or damaged (plain words; parser detail kept)
+            out.update(reason=e["reason"], file=e.get("file"), detail=e.get("detail"))
+        return out
 
     rep = _first_json(r.stdout)
     if rep is None:
@@ -147,7 +150,8 @@ def omnimetric_check(original_path: str, optimized_path: str, unit: str = None,
     flags = sorted(flags, key=lambda f: (bool(f.get("derived")), order.get(f.get("level_code") or f.get("level"), 3)))
     info = rep.get("info") or {}
     um = rep.get("unit_m") or (rep.get("input") or {}).get("unit_m")
-    if any(f.get("code") == "UNIT_SUSPECT" for f in flags): um = None   # sizes would be 1000x off; see unit_hint
+    if any(f.get("code") == "UNIT_SUSPECT" for f in flags) or (rep.get("unit_check") or {}).get("suspect"):
+        um = None   # sizes would be far off; see unit_hint
     missing = [dict(part=c.get("part"), size_mm=round(c["part_size"] * um * 1000, 1) if c.get("part_size") and um else None,
                     where=_where(c), center_mm=[round(x * um * 1000, 1) for x in c["center"]] if c.get("center") and um else None
                     , _kind=c.get("kind"))
@@ -165,7 +169,8 @@ def omnimetric_check(original_path: str, optimized_path: str, unit: str = None,
         "missing_parts": missing,
         "badly_changed_parts": changed,
         "unit_hint": ("The sizes look like millimetres but the files were read as metres: call again with unit=\"mm\" for correct mm numbers."
-                      if any(f.get("code") == "UNIT_SUSPECT" for f in flags) else None),  # names of parts that are gone in the result; size_mm = corner to corner
+                      if any(f.get("code") == "UNIT_SUSPECT" for f in flags) else
+                      ((rep.get("unit_check") or {}).get("message") if (rep.get("unit_check") or {}).get("suspect") else None)),  # names of parts that are gone in the result; size_mm = corner to corner
         "report_id": (rep.get("repro") or {}).get("id"),
         "report_html": os.path.normpath(html) if os.path.isfile(html) else None,
         "report_json": os.path.normpath(os.path.join(out_dir, "report.json")),

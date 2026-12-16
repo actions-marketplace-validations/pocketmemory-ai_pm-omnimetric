@@ -25,7 +25,8 @@ def brief(r):
     return (f"점수 {r['fidelity']:.2f} [{r['verdict']}] | 평균 {_pc(m['1_mean_shape_error']['pct_part'], 4)}% 최대 {_pc(m['2_max_shape_error']['pct_part'], 2)}%(부품 대비) "
             f"| SMR {f(m['3_points_within_tol']['score'])} F1 {f(m['4_f1']['score'])} 법선 {f(m['5_normal']['score'])}"
             f"(구멍 {m['5_normal']['pnwe_pct']:.2f}% 모서리 {f(m['5_normal']['edge_preservation'])}) "
-            f"| 형상시각 {f(sv['score'] if sv else None)} 텍스처 {f(tv['score'] if tv else None)} | 관문 {[x['code'] for x in r['flags']]} | {r['run']['sec']}초")
+            f"| 형상시각 {f(sv['score'] if sv else None)} 텍스처 {f(tv['score'] if tv else None)} | 관문 {[x['code'] for x in r['flags']]} | {r['run']['sec']}초"
+            + _unit_line(r, 'ko'))
 
 
 def brief_en(r):
@@ -36,7 +37,20 @@ def brief_en(r):
             f"| SMR {f(m['3_points_within_tol']['score'])} F1 {f(m['4_f1']['score'])} normal {f(m['5_normal']['score'])} "
             f"| shape view {f(sv['score'] if sv else None)} texture {f(tv['score'] if tv else None)} | flags {[x['code'] for x in r['flags']]} | id {r['repro']['id']} | {r['run']['sec']} s"
             + _parts_en(r)
-            + ("\nunit: the sizes look like millimetres read as metres - run again with --unit mm" if any(x.get('code') == 'UNIT_SUSPECT' for x in r['flags']) else ''))
+            + ("\nunit: the sizes look like millimetres read as metres - run again with --unit mm" if any(x.get('code') == 'UNIT_SUSPECT' for x in r['flags']) else '')
+            + _unit_line(r, 'en'))
+
+
+def _unit_line(r, lg):
+    """0.1.1: --unit 으로 고른 단위로 읽은 크기가 말이 안 되면 한 줄(판정·점수 그대로)."""
+    from omnimetric import report
+    uc = report.unit_check(r)
+    if not uc or not uc['suspect']: return ''
+    s = report._len_txt(uc['size_m'])
+    if lg == 'ko':
+        return f"\n단위 확인: --unit {uc['unit']}(으)로 읽으면 원본 대각선이 약 {s} — {'너무 큼' if uc['suggest'] == 'mm' else '너무 작음'}. {uc['suggest']}로 만든 모델이면 --unit {uc['suggest']} 로 다시 실행"
+    return (f"\nunit: read as {uc['unit']}, the original is about {s} corner to corner - looks too {'large' if uc['suggest'] == 'mm' else 'small'}."
+            f" If it was made in {uc['suggest']}, run again with --unit {uc['suggest']}")
 
 
 def _parts_en(r):
@@ -99,6 +113,8 @@ def en_view(r):
     from omnimetric.notes_en import view_en
     v = view_en({k: x for k, x in v.items() if k != 'flags'}); v['flags'] = flags
     if isinstance(v.get('info'), dict) and v['info'].get('verdict') in ('합격', '검토', '불합격'): v['info']['verdict'] = {'합격': 'pass', '검토': 'review', '불합격': 'fail'}[v['info']['verdict']]
+    uc = report.unit_check(r)   # 0.1.1: printed view only (report.json unchanged)
+    if uc: v['unit_check'] = dict(uc, message=(report.unit_check_text(uc, 'en') or (None, None))[1])
     return v
 
 
@@ -113,18 +129,43 @@ HELP_EN = dict(
  sample_id="sample report id shown on the cover, e.g. SAMPLE-0001", setting_ratio='reduction setting %% used to make the result (shown in the summary)',
  lang='report languages, comma separated: en, ko, ja (default en)')
 
+READ_FAIL = (r'^GLB 파일이 깨졌거나 잘림', r'^\w+ 파일을 읽지 못함 — 깨졌거나 형식이 맞지 않음', r'^glTF 머리말 없음')
+READ_FAIL_T = dict(ko='이 파일을 끝까지 읽지 못했습니다 — 파일이 잘렸거나 손상되었을 수 있습니다: {f}. 원래 프로그램에서 다시 내보내 주세요.',
+                   en='This file could not be read to the end — it may be truncated or damaged: {f}. Please export it again from the original program.')
+
+
+def _read_fail(e):
+    """0.1.1: 입력 파일을 읽다가 난 오류(잘림·손상)면 그 파일 이름, 아니면 None.
+    이미 쉬운 말이 있는 오류(파일 없음·빈 파일·확장자 바꾸기·압축 GLB 등)는 그대로 둔다."""
+    import re
+    if isinstance(e, (MemoryError, OSError, KeyboardInterrupt)): return None   # not a damaged file: memory, permissions, disk
+    m = str(e); known = any(re.match(p, m) for p, _ in ERR_EN)
+    if known and not any(re.match(p, m) for p in READ_FAIL): return None
+    path = None; tb = e.__traceback__
+    while tb is not None:
+        if os.path.basename(tb.tb_frame.f_code.co_filename) == 'load.py' and isinstance(tb.tb_frame.f_locals.get('path'), str): path = tb.tb_frame.f_locals['path']
+        tb = tb.tb_next
+    if path is None: return None
+    return os.path.basename(path)
+
+
 def _error(a, stage, e, out_hint=None):
     """실패를 알리는 작은 파일: error.json(엔진 버전·단계·예외 종류·메시지·입력 파일 이름·시각·마지막 줄 추적)."""
     err = dict(verdict='측정 불가', verdict_code='cannot_measure', error=type(e).__name__, msg=str(e)[:500], msg_en=msg_en(str(e)[:500]), stage=stage, tool=f'PM OmniMetric {core.VERSION}',
                orig=os.path.basename(a.orig) if a is not None else None, opt=os.path.basename(a.opt) if a is not None else None,
                time=datetime.datetime.now().isoformat(timespec='seconds'), trace=traceback.format_exc().strip().splitlines()[-6:])
+    rf = _read_fail(e) if stage == 'evaluate' else None
+    if rf:   # 0.1.1: plain words instead of the parser's error; the original message stays in 'msg' and 'detail'
+        err.update(reason='file_unreadable', file=rf, detail=err['msg_en'], msg_ko=READ_FAIL_T['ko'].format(f=rf), msg_en=READ_FAIL_T['en'].format(f=rf))
     out = a.out if a is not None else out_hint
     if out:
         try:
             os.makedirs(out, exist_ok=True)
             json.dump(err, open(os.path.join(out, 'error.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
         except Exception: pass
-    print(json.dumps(dict(error=err['error'], msg=err['msg_en'], verdict=err['verdict_code'], stage=err['stage']), ensure_ascii=False))
+    ko = a is not None and str(getattr(a, 'lang', '')).strip().lower().startswith('ko')
+    print(json.dumps(dict(error=err['error'], msg=err['msg_ko'] if ko and err.get('msg_ko') else err['msg_en'], verdict=err['verdict_code'], stage=err['stage'],
+                          **({'reason': err['reason']} if err.get('reason') else {})), ensure_ascii=False))
     return 2
 
 
