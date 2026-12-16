@@ -10,6 +10,8 @@ import re
 # (korean template with {} for each f-string placeholder, english with \1 \2 ...). Specific before generic.
 _T = [
     # --- core.py: unit / alignment / scale
+    ('결과 형식 {}는 {}을(를) 담을 수 없어 정보·구조 점수와 판정에서 뺐습니다(형식 한계).', r'The result format \1 cannot hold \2, so these were left out of the information/structure score and the verdict (format limit).'),
+    ('결과 형식 {}는 색·텍스처를 담을 수 없어 텍스처 점수와 판정에서 뺐습니다(형식 한계, 가중치 재분배).', r'The result format \1 cannot hold color or texture, so the texture score was left out of the score and the verdict (format limit, weights redistributed).'),
     ('단위: 사용자가 정한 대로 1단위 = {}', r'Unit: 1 unit = \1, as set by the user'),
     ('단위 맞춤: 결과 {} m/단위 → 원본 {} m/단위(×{})', r'Unit matched: result \1 m/unit -> original \2 m/unit (x\3)'),
     ('자동 맞춤 적용: 축 {}, 단위 ×{}, 위치 이동 {}(원본 단위)', r'Auto-alignment applied: axis \1, unit x\2, position shift \3 (original units)'),
@@ -93,7 +95,8 @@ FIXED_EN = {
 }
 
 # words that can appear as captured values inside templates (core.AXES names)
-_WORDS = {'Y위→Z위': 'Y-up -> Z-up', 'Z위→Y위': 'Z-up -> Y-up', '그대로': 'unchanged'}
+_WORDS = {'Y위→Z위': 'Y-up -> Z-up', 'Z위→Y위': 'Z-up -> Y-up', '그대로': 'unchanged',
+          '부품 이름': 'part names', '계층': 'hierarchy', '속성': 'attributes', '재질': 'materials', '인스턴스': 'instances'}
 
 NOTES_EN = []
 for _ko, _en in _T:
