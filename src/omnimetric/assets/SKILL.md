@@ -12,7 +12,7 @@ Use the `pm-omnimetric` MCP tools. Everything runs on this computer; files are n
 - Someone asks "is this optimized model OK?", "did we lose parts?", "compare these two 3D files".
 
 ## Steps
-1. Find the original file and the optimized file. Supported: GLB, glTF, OBJ, STL, PLY, DAE, USD (Beta), STEP, IGES, IFC.
+1. Find the original file and the optimized file. Supported: GLB, glTF, OBJ, STL, PLY, DAE, USD, STEP, IGES, IFC.
 2. If the files have no unit information (GLB, OBJ, STL, PLY) and the model looks like it is in millimetres, pass `unit="mm"`.
 3. Choose `preset`: `general` (viewing, sharing — default), `simulation` (physics, robots), `visual` (rendering).
 4. Call `omnimetric_check(original_path, optimized_path, ...)`. Large models take minutes (about 1 minute for 1–2 million faces).
