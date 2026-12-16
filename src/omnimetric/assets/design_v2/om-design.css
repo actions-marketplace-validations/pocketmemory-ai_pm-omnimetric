@@ -49,6 +49,7 @@ th{font-weight:700}
 section.hero{border:1px solid var(--om-line);border-top:4px solid var(--om-navy);box-shadow:var(--om-shadow);padding:28px 32px 22px;margin-bottom:var(--r-gap-sec)}
 .hero>h3{font-size:var(--r-fs-cap);color:var(--om-text-3);letter-spacing:.06em;margin-bottom:10px}
 .hero-top{display:flex;justify-content:space-between;align-items:stretch;gap:24px}
+.hero>.hero-top{flex-wrap:wrap}.hero>.hero-top>p{flex:0 0 100%;margin:6px 0 0}
 .hero .vline{flex:1;background:none!important;border-left:4px solid var(--om-pass);border-radius:0;padding:4px 0 4px 18px;margin:0;align-items:center;gap:18px}
 .hero .v-warn{border-left-color:var(--om-warn)}.hero .v-fail{border-left-color:var(--om-fail)}
 .hero .vword{font-size:var(--r-fs-verdict);font-weight:700}
