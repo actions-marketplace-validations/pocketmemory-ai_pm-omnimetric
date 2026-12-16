@@ -2,7 +2,7 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
-## 0.1.2 — MCP setup without paths (not released yet) · engine 2.9.9-rd31 (unchanged)
+## 0.1.2 — MCP setup without paths (2026-12-16) · engine 2.9.9-rd31 (unchanged)
 
 Verdicts, scores and report fingerprints are the same as in 0.1.1; only the MCP setup changed.
 
