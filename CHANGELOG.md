@@ -2,7 +2,7 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
-## 0.1.1 — clearer messages (not released yet) · engine 2.9.9-rd31 (unchanged)
+## 0.1.1 — clearer messages (2026-12-16) · engine 2.9.9-rd31 (unchanged)
 
 Verdicts, scores and report fingerprints are the same as in 0.1.0; only messages and report wording changed.
 
