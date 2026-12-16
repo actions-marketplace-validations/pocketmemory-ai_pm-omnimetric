@@ -68,15 +68,15 @@ NO_COLOR_EXT = ('.stl',)
 ONE_MESH_EXT = ('.stl', '.ply')
 
 
-def evaluate(orig, opt, preset='general', n=200000, render=True, weights=None, align=False, info=True, tol_mm=None, total_kg=None, unit=None):
+def evaluate(orig, opt, preset='general', n=200000, render=True, weights=None, align=False, info=True, tol_mm=None, total_kg=None, unit=None, judge='score'):
     """성공·실패·예외 모두 끝나면 지움(예전에는 %TEMP%/om2_* 가 남았음). 평가 값은 그대로."""
     import tempfile, shutil
     tmp = tempfile.mkdtemp(prefix='om2_')
-    try: return _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_kg, tmp, unit)
+    try: return _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_kg, tmp, unit, judge)
     finally: shutil.rmtree(tmp, ignore_errors=True)
 
 
-def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_kg, tmp, unit=None):
+def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_kg, tmp, unit=None, judge='score'):
     t0 = time.time(); flags, notes = [], []
     A, B = L.load(orig, os.path.join(tmp, 'a')), L.load(opt, os.path.join(tmp, 'b'))                                   
     notes += [f'원본: {n_}' for n_ in A.notes] + [f'결과: {n_}' for n_ in B.notes]
@@ -832,7 +832,8 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
                 m += f' — 가장 큰 차이가 그 부품 크기의 {100 * hd_rel:.1f}%(기준: 부품 크기의 약 2.4% 넘으면 주의)'
                 if tol_mm is not None and unit_m is not None:
                     _mm = hd * unit_m * 1000
-                    if _mm <= tol_mm: m += f' · 고객 허용 오차 {tol_mm:g}mm 안({_mm:.2f}mm)이지만 부품 크기 대비로 커서 검토 — 둘 중 엄한 쪽을 따름'
+                    if _mm <= tol_mm and judge != 'tolerance': m += f' · 고객 허용 오차 {tol_mm:g}mm 안({_mm:.2f}mm)이지만 부품 크기 대비로 커서 검토 — 둘 중 엄한 쪽을 따름'
+                    elif _mm <= tol_mm: m += f' · 고객 허용 오차 {tol_mm:g}mm 안({_mm:.2f}mm) — 허용 오차 기준 판정이라 판정에는 쓰지 않음'
             flags.append(dict(level='주의', code='LOW_' + k.upper(), msg=m))
     used = {k: w for k, w in W.items() if w > 0 and S.get(k) is not None}
     fid = sum(S[k] * w for k, w in used.items()) / sum(used.values())
@@ -842,9 +843,15 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
             if f['code'] not in root_ and f['code'] not in ('UNIT_SUSPECT', 'UNIT_CONVERTED', 'TOLERANCE'): f['derived'] = True
     crit_f = any(f['level'] == '치명' for f in flags)
     warn_f = any(f['level'] == '주의' for f in flags)
-    verdict = '불합격' if (crit_f or fid < 75) else ('검토' if (fid < 90 or warn_f) else '합격')                                  
+    verdict = '불합격' if (crit_f or fid < 75) else ('검토' if (fid < 90 or warn_f) else '합격')
+    jdg = None
+    if judge == 'tolerance':   # 0.2 B (대표님 12/16): 켰을 때만 — 치명 없음 + 모든 점이 허용 오차 안(경계 아님)이면 '합격(허용 오차 기준)'
+        why = ('no_tolerance' if not tolr else 'no_unit' if tolr.get('verdict') is None else 'outside' if tolr['verdict'] != '합격'
+               else 'border' if tolr.get('border') else 'critical' if crit_f else None)
+        jdg = dict(asked='tolerance', applied=why is None, reason=why, verdict_by_score=verdict)
+        if why is None: verdict = '합격'                                  
     out = dict(
-        tool=f'PM OmniMetric {VERSION}', preset=preset, weights_used=used, fidelity=round(fid, 2), verdict=verdict, verdict_code={'합격': 'pass', '검토': 'review', '불합격': 'fail'}[verdict], flags=[dict(f, level_code={'치명': 'critical', '주의': 'warning', '정보': 'info'}.get(f['level'], 'info')) for f in flags], notes=notes,
+        tool=f'PM OmniMetric {VERSION}', preset=preset, weights_used=used, fidelity=round(fid, 2), verdict=verdict, verdict_code={'합격': 'pass', '검토': 'review', '불합격': 'fail'}[verdict], **({'judge': jdg} if jdg else {}), flags=[dict(f, level_code={'치명': 'critical', '주의': 'warning', '정보': 'info'}.get(f['level'], 'info')) for f in flags], notes=notes,
         metrics={
             '1_mean_shape_error': dict(value=cd, plain=float(cd_plain), pct_diag=100 * cd / diag, pct_part=100 * cd_rel, score=S['chamfer']),
             '2_max_shape_error': dict(value=hd, p999=hd99, p95=hd95, pct_diag=100 * hd / diag, pct_part=100 * hd_rel, worst_part=worst_comp, score=S['hausdorff'],
@@ -872,7 +879,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
     out['_err']['scA'], out['_err']['scB'] = SA.sc, SB.sc                                                                               
     if phys: out['physics'] = phys                                                                                        
     out['repro'] = repro_fp(out, dict(engine=VERSION, preset=preset, align=bool(align), info=bool(info), tol_mm=tol_mm, samples=n, seed=G.SEED,
-                                      weights=dict(sorted(W.items())), render=bool(render), **({'total_kg': float(total_kg)} if total_kg else {}), **({'unit': unit} if unit else {})), A.sha1, B.sha1)
+                                      weights=dict(sorted(W.items())), render=bool(render), **({'total_kg': float(total_kg)} if total_kg else {}), **({'unit': unit} if unit else {}), **({'judge': judge} if judge != 'score' else {})), A.sha1, B.sha1)
     return out
 
 

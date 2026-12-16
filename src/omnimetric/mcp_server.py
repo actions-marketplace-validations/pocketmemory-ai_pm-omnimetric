@@ -32,7 +32,7 @@ mcp = FastMCP("pm-omnimetric")
 @mcp.tool(annotations=ToolAnnotations(title="PM OmniMetric check", readOnlyHint=False, destructiveHint=False,
                                      idempotentHint=True, openWorldHint=False))
 def omnimetric_check(original_path: str, optimized_path: str, unit: str = None,
-                     preset: str = "general", tol_mm: float = None, out_dir: str = None) -> dict:
+                     preset: str = "general", tol_mm: float = None, out_dir: str = None, judge: str = "score") -> dict:
     """Check whether an optimized (lighter) 3D file still matches its original, with PM OmniMetric.
 
     Runs on this computer only; the files are not uploaded anywhere.
@@ -44,17 +44,20 @@ def omnimetric_check(original_path: str, optimized_path: str, unit: str = None,
     unit: unit of files without unit information (GLB, OBJ, STL, PLY): mm, cm, m or in. Default: metres.
     preset: general (viewing, sharing), simulation (physics, robots) or visual (rendering).
     tol_mm: optional tolerance line in millimetres, shown in the report. The answer then has "tolerance" (max_mm, within_pct, all_within);
-      the verdict itself still follows the score and flags.
+      the verdict itself still follows the score and flags, unless judge="tolerance".
+    judge: "score" (default rule) or "tolerance": pass when nothing critical is found and every point is within
+      tol_mm, even if the score is low - for intended changes such as a resized hole. The answer then has
+      verdict_basis="tolerance" and the report says "Pass (by your tolerance)". Needs tol_mm.
     out_dir: folder for the report. Default: "<optimized file name>_omnimetric" next to the optimized file.
     Large originals take longer: about 1 minute for 1-2 million faces, up to about 10 minutes above 3 million.
     """
-    return _check(original_path, optimized_path, unit=unit, preset=preset, tol_mm=tol_mm, out_dir=out_dir)
+    return _check(original_path, optimized_path, unit=unit, preset=preset, tol_mm=tol_mm, out_dir=out_dir, judge=judge)
 
 
 @mcp.tool(annotations=ToolAnnotations(title="PM OmniMetric check folder", readOnlyHint=False, destructiveHint=False,
                                      idempotentHint=True, openWorldHint=False))
 async def omnimetric_check_folder(original: str, results_folder: str, preset: str = "general", unit: str = None,
-                                  tol_mm: float = None, out_dir: str = None, ctx: Context = None) -> dict:
+                                  tol_mm: float = None, out_dir: str = None, judge: str = "score", ctx: Context = None) -> dict:
     """Check every 3D model in a folder against its original and write a one-page summary.
 
     original: a folder of originals, or one original file (then every result is checked against it).
@@ -64,7 +67,7 @@ async def omnimetric_check_folder(original: str, results_folder: str, preset: st
     Returns the counts (pass / review / fail), one row per file (verdict, why, next step, report path) and the
     paths of batch_summary.html / .md / .json (default folder: <results_folder>/omnimetric_batch).
     Files are checked one at a time, about 15 s to a minute each; progress is reported after each file.
-    unit, preset, tol_mm: as in omnimetric_check.
+    unit, preset, tol_mm, judge: as in omnimetric_check.
     """
     import asyncio
     import time
@@ -73,6 +76,8 @@ async def omnimetric_check_folder(original: str, results_folder: str, preset: st
         return {"error": "bad_input", "message": "preset must be one of: " + ", ".join(batch.PRESETS)}
     if unit is not None and unit not in batch.UNITS:
         return {"error": "bad_input", "message": "unit must be one of: " + ", ".join(batch.UNITS)}
+    if judge == "tolerance" and tol_mm is None:
+        return {"error": "bad_input", "message": "judge=\"tolerance\" needs tol_mm (your tolerance in mm)"}
     try:
         pairs, unpaired = batch.pair(original, results_folder)
     except ValueError as e:
@@ -82,10 +87,10 @@ async def omnimetric_check_folder(original: str, results_folder: str, preset: st
     for i, (f, o, rule) in enumerate(pairs):
         if ctx is not None:
             await ctx.report_progress(i, len(pairs), f"checking {f} ({i + 1}/{len(pairs)})")
-        rows.append(await asyncio.to_thread(batch.check_pair, f, o, results_folder, out, preset, unit, tol_mm))
+        rows.append(await asyncio.to_thread(batch.check_pair, f, o, results_folder, out, preset, unit, tol_mm, judge))
     if ctx is not None:
         await ctx.report_progress(len(pairs), len(pairs), "summary written")
-    s = batch.finish(rows, unpaired, out, time.time() - t0, dict(preset=preset, unit=unit, tol_mm=tol_mm))
+    s = batch.finish(rows, unpaired, out, time.time() - t0, dict(preset=preset, unit=unit, tol_mm=tol_mm, judge=judge))
     s["rows"] = [{k: v for k, v in r.items() if k not in ("report_id",)} for r in s["rows"]]
     return s
 

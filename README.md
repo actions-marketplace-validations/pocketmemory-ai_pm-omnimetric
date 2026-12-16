@@ -144,7 +144,7 @@ When the whole model is scaled, moved, mirrored or rotated, almost every other c
 | `simulation` | physics or robot simulation (parts and volume matter more) |
 | `visual` | rendering (surface look matters more) |
 
-`--tol-mm 0.5` adds your own tolerance line to the report. `--norender` skips the 3D pictures and is faster; the report ID then differs from a run with pictures.
+`--tol-mm 0.5` adds your own tolerance line to the report. Add `--judge-by-tol` to judge by that tolerance instead of the score: if nothing critical is found and every point is within it, the verdict is "Pass (by your tolerance)" (off by default). `--norender` skips the 3D pictures and is faster; the report ID then differs from a run with pictures.
 
 ## Examples
 
@@ -240,7 +240,7 @@ Tools:
 - `omnimetric_check_folder(original, results_folder, preset="general", unit=None, tol_mm=None, out_dir=None)`: the same as `omnimetric batch` — checks a folder, reports progress after each file and returns the counts, one row per file (verdict, why, next step, report path) and the summary page.
 - `omnimetric_verify(report_json, original_path=None, optimized_path=None)`: checks that a report was not changed.
 
-With `tol_mm`, the answer also has `tolerance` (largest distance, share of points within it). The verdict still follows the score and flags. A STEP part that comes in several pieces (`screw_4_6`, `screw_4_8`, ...) is listed once, as `screw_4` with `pieces: 3`.
+With `tol_mm`, the answer also has `tolerance` (largest distance, share of points within it). The verdict still follows the score and flags. Pass `judge="tolerance"` (with `tol_mm`) to judge by your tolerance instead; the answer then has `verdict_basis` and `judge`. A STEP part that comes in several pieces (`screw_4_6`, `screw_4_8`, ...) is listed once, as `screw_4` with `pieces: 3`.
 
 Add `[usd]`, `[ifc]` or `[cad]` to the install line above for those input formats (with uv: `"pm-omnimetric[mcp,usd]"`).
 

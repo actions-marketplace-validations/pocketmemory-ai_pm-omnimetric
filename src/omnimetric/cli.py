@@ -22,17 +22,25 @@ def _pc(x, d):
 def brief(r):
     m = r['metrics']; f = lambda x: '—' if x is None else f'{x:.1f}'
     sv = m['6_shape_visual']; tv = m['7_texture_visual']
-    return (f"점수 {r['fidelity']:.2f} [{r['verdict']}] | 평균 {_pc(m['1_mean_shape_error']['pct_part'], 4)}% 최대 {_pc(m['2_max_shape_error']['pct_part'], 2)}%(부품 대비) "
+    return (f"점수 {r['fidelity']:.2f} [{r['verdict']}{judge_tag(r, 'ko')}] | 평균 {_pc(m['1_mean_shape_error']['pct_part'], 4)}% 최대 {_pc(m['2_max_shape_error']['pct_part'], 2)}%(부품 대비) "
             f"| SMR {f(m['3_points_within_tol']['score'])} F1 {f(m['4_f1']['score'])} 법선 {f(m['5_normal']['score'])}"
             f"(구멍 {m['5_normal']['pnwe_pct']:.2f}% 모서리 {f(m['5_normal']['edge_preservation'])}) "
             f"| 형상시각 {f(sv['score'] if sv else None)} 텍스처 {f(tv['score'] if tv else None)} | 관문 {[x['code'] for x in r['flags']]} | {r['run']['sec']}초"
             + _unit_line(r, 'ko'))
 
 
+def judge_tag(r, lg):
+    """0.2 (B): verdict decided by the user's tolerance (--judge-by-tol)."""
+    j = r.get('judge') or {}
+    if not j: return ''
+    if j.get('applied'): return ' (허용 오차 기준)' if lg == 'ko' else ' (by your tolerance)'
+    return (' (허용 오차 기준 적용 안 됨)' if lg == 'ko' else ' (tolerance rule not applied)')
+
+
 def brief_en(r):
     m = r['metrics']; f = lambda x: '-' if x is None else f'{x:.1f}'
     sv = m['6_shape_visual']; tv = m['7_texture_visual']
-    vc = {'합격': 'pass', '검토': 'review', '불합격': 'fail'}.get(r['verdict'], r['verdict'])
+    vc = {'합격': 'pass', '검토': 'review', '불합격': 'fail'}.get(r['verdict'], r['verdict']) + judge_tag(r, 'en')
     return (f"score {r['fidelity']:.2f} [{vc}] | mean {_pc(m['1_mean_shape_error']['pct_part'], 4)}% max {_pc(m['2_max_shape_error']['pct_part'], 2)}% (of part size) "
             f"| SMR {f(m['3_points_within_tol']['score'])} F1 {f(m['4_f1']['score'])} normal {f(m['5_normal']['score'])} "
             f"| shape view {f(sv['score'] if sv else None)} texture {f(tv['score'] if tv else None)} | flags {[x['code'] for x in r['flags']]} | id {r['repro']['id']} | {r['run']['sec']} s"
@@ -135,6 +143,8 @@ def en_view(r):
     from omnimetric.notes_en import view_en
     v = view_en({k: x for k, x in v.items() if k != 'flags'}); v['flags'] = flags
     if isinstance(v.get('info'), dict) and v['info'].get('verdict') in ('합격', '검토', '불합격'): v['info']['verdict'] = {'합격': 'pass', '검토': 'review', '불합격': 'fail'}[v['info']['verdict']]
+    if (r.get('judge') or {}).get('applied'): v['verdict_basis'] = 'tolerance'   # 0.2: Pass (by your tolerance)
+    if isinstance(r.get('judge'), dict): v['judge'] = dict(r['judge'], verdict_by_score={'합격': 'pass', '검토': 'review', '불합격': 'fail'}.get(r['judge'].get('verdict_by_score'), r['judge'].get('verdict_by_score')))
     uc = report.unit_check(r)   # 0.1.1: printed view only (report.json unchanged)
     if uc: v['unit_check'] = dict(uc, message=(report.unit_check_text(uc, 'en') or (None, None))[1])
     return v
@@ -146,7 +156,7 @@ HELP_EN = dict(
  preset='general | simulation | visual (default general)', out='folder for report.json, report_en.html and images',
  brief='print a one-line summary', unit='file unit (GLB, OBJ, STL and PLY carry no unit; default follows glTF: meters)',
  norender='skip the 3D view images (faster)', align='align the result to the original before measuring',
- tol_mm='your tolerance in mm - judge against it instead of the default reference', total_kg='total mass in kg (physics checks)',
+ tol_mm='your tolerance in mm: shown in the report (exceeding it adds a warning); with --judge-by-tol it also decides the verdict', total_kg='total mass in kg (physics checks)',
  work="report cover 'work' line, e.g. 'my optimizer v2' (empty for a plain check)",
  sample_id="sample report id shown on the cover, e.g. SAMPLE-0001", setting_ratio='reduction setting %% used to make the result (shown in the summary)',
  lang='report languages, comma separated: en, ko, ja (default en)')
@@ -209,6 +219,7 @@ def main(argv=None):
     except Exception:
         _pkg = 'source'
     ap.add_argument('--version', action='version', version=f'pm-omnimetric {_pkg} (engine {core.VERSION})')
+    ap.add_argument('--judge-by-tol', action='store_true', help='pass when nothing critical is found and every point is within --tol-mm, even if the score is low (for intended changes). The report then says "Pass (by your tolerance)". Needs --tol-mm')
     ap.add_argument('--fail-on', choices=['fail', 'review'], help='for scripts/CI: exit with code 1 when the verdict is fail (or review-or-worse with "review"); errors still exit with 2')
     ap.add_argument('--lang', default='en', help='report language(s), comma separated: ko -> report.html, en -> report_en.html, ja -> report_ja.html')
     for _x in ap._actions:
@@ -222,8 +233,9 @@ def main(argv=None):
         langs = [x.strip().lower() for x in a.lang.split(',') if x.strip()]
         bad = [x for x in langs if x not in ('ko', 'en', 'ja')]
         if bad or not langs: raise ValueError(f'--lang 은 ko,en,ja 중에서: {a.lang}')
+        if a.judge_by_tol and a.tol_mm is None: raise ValueError('--judge-by-tol needs --tol-mm (your tolerance in mm)')
         stage = 'evaluate'
-        r = core.evaluate(a.orig, a.opt, a.preset, render=not a.norender, align=a.align, tol_mm=a.tol_mm, total_kg=a.total_kg, unit=a.unit)
+        r = core.evaluate(a.orig, a.opt, a.preset, render=not a.norender, align=a.align, tol_mm=a.tol_mm, total_kg=a.total_kg, unit=a.unit, judge='tolerance' if a.judge_by_tol else 'score')
         if a.out:
             stage = 'report'
             from omnimetric import report, brand
