@@ -11,6 +11,8 @@ Tools
 
 Install:  pip install "pm-omnimetric[mcp]"   (add [usd], [ifc], [cad] for those formats)
 Run:      omnimetric-mcp                       (stdio)
+Test:     omnimetric-mcp --selftest            (starts the server, lists the tools, checks an example pair)
+Setting:  omnimetric mcp-config                (prints a ready-to-paste setting for Claude Desktop, Cursor, VS Code, Claude Code)
 Engine: this Python (-m omnimetric.cli); OMNIMETRIC_PYTHON points to another Python that has pm-omnimetric, timeout OMNIMETRIC_TIMEOUT_SEC (default 1800).
 """
 import json
@@ -217,7 +219,74 @@ def omnimetric_verify(report_json: str, original_path: str = None, optimized_pat
     return {"all_pass": r.returncode == 0 and "ALL PASS" in out, "output": out[-2000:]}
 
 
+def _selftest() -> int:
+    """omnimetric-mcp --selftest: start the server as an AI app would, list its tools, check the example pair."""
+    import asyncio
+    import shutil
+    import tempfile
+    from mcp import ClientSession, StdioServerParameters
+    from mcp.client.stdio import stdio_client
+    from omnimetric.mcp_config import server_command
+
+    for st in (sys.stdout, sys.stderr):
+        try:
+            st.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+    ex = os.path.join(os.path.dirname(os.path.abspath(__file__)), "assets", "selftest")
+    cmd, args = server_command()
+    out = tempfile.mkdtemp(prefix="omnimetric_selftest_")
+    log = open(os.path.join(out, "server_log.txt"), "w", encoding="utf-8")   # server messages, shown only if something fails
+
+    async def run():
+        print("1/3 Starting the MCP server the way your AI app will:\n    " + " ".join([cmd] + args), flush=True)
+        async with stdio_client(StdioServerParameters(command=cmd, args=args, env=_env()), errlog=log) as (r, w):
+            async with ClientSession(r, w) as s:
+                await s.initialize()
+                names = sorted(t.name for t in (await s.list_tools()).tools)
+                print("2/3 Tools found: " + ", ".join(names), flush=True)
+                if names != ["omnimetric_check", "omnimetric_verify"]:
+                    return "unexpected tool list"
+                print("3/3 Checking the example pair (a bracket with two bolts removed, about 30 s)...", flush=True)
+                res = await s.call_tool("omnimetric_check", {"original_path": os.path.join(ex, "original.glb"),
+                                                             "optimized_path": os.path.join(ex, "converted.glb"),
+                                                             "unit": "mm", "out_dir": out})
+                d = json.loads(res.content[0].text)
+                if d.get("error"):
+                    return f"{d.get('error')}: {d.get('message')}"
+                miss = sorted(m.get("part") or "" for m in d.get("missing_parts") or [])
+                print(f"    verdict {d.get('verdict')}, missing parts: {', '.join(miss) or 'none'}  ({d.get('seconds')} s)", flush=True)
+                if d.get("verdict") != "fail" or miss != ["bolt3", "bolt4"]:
+                    return "the example did not give the expected result (fail, bolt3 and bolt4 missing)"
+        return None
+
+    try:
+        err = asyncio.run(run())
+    except Exception as e:   # the server did not start or stopped
+        err = f"{type(e).__name__}: {e}"
+    finally:
+        log.close()
+        try:
+            tail = open(log.name, encoding="utf-8", errors="replace").read().strip()[-1500:]
+        except OSError:
+            tail = ""
+        shutil.rmtree(out, ignore_errors=True)
+    if err:
+        print("NOT READY: " + err)
+        if tail:
+            print("Server messages (last lines):\n" + tail)
+        print('Check that "pm-omnimetric[mcp]" is installed in this Python, then run omnimetric-mcp --selftest again.')
+        return 1
+    print("OK, ready to connect. Next, add the server to your AI app:")
+    print("  installed with pip:  omnimetric mcp-config [claude-desktop|cursor|vscode|claude-code]   (prints the setting)")
+    print('  with uv, Claude Code:  claude mcp add --scope user pm-omnimetric -- uvx --from "pm-omnimetric[mcp]" omnimetric-mcp')
+    print('  with uv, other apps:  {"mcpServers": {"pm-omnimetric": {"command": "uvx", "args": ["--from", "pm-omnimetric[mcp]", "omnimetric-mcp"]}}}')
+    return 0
+
+
 def main():
+    if "--selftest" in sys.argv[1:]:
+        sys.exit(_selftest())
     mcp.run()
 
 

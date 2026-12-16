@@ -192,7 +192,10 @@ def _error(a, stage, e, out_hint=None):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(); ap.add_argument('orig'); ap.add_argument('opt')
+    if (sys.argv[1:] if argv is None else list(argv))[:1] == ['mcp-config']:   # 0.1.2: print a ready-to-paste MCP setting
+        from omnimetric import mcp_config
+        return mcp_config.main((sys.argv[1:] if argv is None else list(argv))[1:])
+    ap = argparse.ArgumentParser(epilog='Use it from an AI tool (MCP): omnimetric mcp-config prints a ready-to-paste setting.'); ap.add_argument('orig'); ap.add_argument('opt')
     ap.add_argument('--preset', default='general'); ap.add_argument('--out'); ap.add_argument('--brief', action='store_true')
     ap.add_argument('--unit', choices=['mm', 'cm', 'm', 'in'], help='file unit for GLB/OBJ/STL/PLY (these formats store no unit; default is the glTF standard, metres). USD/IFC/STEP keep their own unit'); ap.add_argument('--norender', action='store_true'); ap.add_argument('--align', action='store_true'); ap.add_argument('--tol-mm', type=float); ap.add_argument('--total-kg', type=float, help='total mass in kg (scale or datasheet); for USD with physics values, adds the scale-factor line')
     ap.add_argument('--work', default='', help="'Work:' line on the cover, e.g. 'decimated for web viewer' (leave empty for a stand-alone check)"); ap.add_argument('--issue', action='store_true', help='issue a report number OM-YYMM-0001 for delivery')

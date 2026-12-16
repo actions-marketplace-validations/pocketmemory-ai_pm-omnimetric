@@ -2,6 +2,14 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## 0.1.2 — MCP setup without paths (not released yet) · engine 2.9.9-rd31 (unchanged)
+
+Verdicts, scores and report fingerprints are the same as in 0.1.1; only the MCP setup changed.
+
+- One setting with no path in it, for anyone with uv: `{"command": "uvx", "args": ["--from", "pm-omnimetric[mcp]", "omnimetric-mcp"]}` (README).
+- `omnimetric mcp-config [claude-desktop|cursor|vscode|claude-code]` prints a ready-to-paste setting with the full path of your installation, and where the app keeps its settings file (for Claude Code: the `claude mcp add` line). It does not change any file.
+- `omnimetric-mcp --selftest` starts the server the way an AI app does, lists the tools, checks a small example pair that now ships with the package, and ends with "OK, ready to connect".
+
 ## 0.1.1 — clearer messages (2026-12-16) · engine 2.9.9-rd31 (unchanged)
 
 Verdicts, scores and report fingerprints are the same as in 0.1.0; only messages and report wording changed.

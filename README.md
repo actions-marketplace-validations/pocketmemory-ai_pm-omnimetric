@@ -17,6 +17,8 @@ pip install pm-omnimetric
 omnimetric original.glb converted.glb --out result    # open result/report_en.html
 ```
 
+Use it from an AI assistant (Claude, Cursor, VS Code): one setting with no path in it, see [Use from an AI tool (MCP)](#use-from-an-ai-tool-mcp).
+
 Try it on the robot cell in this repository, where one M8 cap screw (13 × 33 mm) is missing out of 72 parts (the example files are in the repository, not in the pip package):
 
 ```bash
@@ -190,17 +192,35 @@ You get `compare/compare.csv` and `compare/compare.html`, sorted best first. Add
 
 The checker can run as an MCP server, so an AI assistant (Claude, Cursor, VS Code and others) can check a converted file for you. It runs on your computer: no network, no upload, no login.
 
+Two ways to set it up. Both take a few minutes the first time (about 1 GB of libraries) and about 30 seconds to test afterwards.
+
+**Option A: with [uv](https://docs.astral.sh/uv/) — no path to fill in.**
+
+1. Run this once in a terminal. It installs everything, starts the server the way your app will and checks an example pair. The first start takes longer than most apps wait, so do it here first:
+
+   ```bash
+   uvx --from "pm-omnimetric[mcp]" omnimetric-mcp --selftest    # ends with "OK, ready to connect"
+   ```
+
+2. Add the server to your app:
+   - Claude Code: run `claude mcp add --scope user pm-omnimetric -- uvx --from "pm-omnimetric[mcp]" omnimetric-mcp`, then check with `claude mcp list` (or `/mcp` inside Claude Code).
+   - Claude Desktop, Cursor and others: paste this into the app's MCP settings:
+
+   ```json
+   {"mcpServers": {"pm-omnimetric": {"command": "uvx", "args": ["--from", "pm-omnimetric[mcp]", "omnimetric-mcp"]}}}
+   ```
+
+**Option B: with pip (no uv needed).** Install, test, then let the checker print the setting for you, with the full path of your installation filled in. If you use a virtual environment, activate it first (or run the commands from its `Scripts` or `bin` folder):
+
 ```bash
 pip install "pm-omnimetric[mcp]"
+omnimetric-mcp --selftest                  # ends with "OK, ready to connect"
+omnimetric mcp-config claude-desktop       # or: cursor, vscode, claude-code
 ```
 
-Add it to your MCP client settings. Desktop clients usually start servers outside your virtual environment, so give the full path to `omnimetric-mcp` (find it with `where.exe omnimetric-mcp` on Windows or `which omnimetric-mcp` on macOS and Linux, with the environment active):
+`omnimetric mcp-config` prints the setting to paste and where the app keeps its settings file (for Claude Desktop also: Settings > Developer > Edit Config). It does not change any file. If the settings file already has `mcpServers`, copy only the `"pm-omnimetric": {...}` entry into it and put a comma after the entry before it.
 
-```json
-{"mcpServers": {"pm-omnimetric": {"command": "C:/work/om/.venv/Scripts/omnimetric-mcp.exe"}}}
-```
-
-On macOS and Linux the path looks like `/home/me/om/.venv/bin/omnimetric-mcp`. If you installed it globally (for example with `pipx`), `"command": "omnimetric-mcp"` is enough.
+Restart the app after saving.
 
 In the check result, `missing_parts` gives each missing part's name, its size corner to corner (`size_mm`) and where it was (`where`, for example "right part of the model"). `badly_changed_parts` lists parts that are still there but whose shape changed beyond the limit, in the same form.
 
@@ -209,7 +229,7 @@ Tools:
 - `omnimetric_check(original_path, optimized_path, unit=None, preset="general", tol_mm=None, out_dir=None)`: returns the verdict, scores, flags, the names and sizes of any missing parts (`missing_parts`) and the report path. Give `unit="mm"` for GLB, OBJ, STL or PLY files made in millimetres. A check takes from about 15 seconds for small files up to a minute or more for large ones.
 - `omnimetric_verify(report_json, original_path=None, optimized_path=None)`: checks that a report was not changed.
 
-Add `[usd]`, `[ifc]` or `[cad]` to the install line above for those input formats.
+Add `[usd]`, `[ifc]` or `[cad]` to the install line above for those input formats (with uv: `"pm-omnimetric[mcp,usd]"`).
 
 mcp-name: io.github.pocketmemory-ai/omnimetric-check
 
@@ -247,7 +267,7 @@ If you use PM OmniMetric in a paper or a report, please cite it. GitHub shows th
 
 ## Version and changes
 
-`omnimetric --version` prints the package version and the measuring engine version, for example `pm-omnimetric 0.1.1 (engine 2.9.9-rd31)`. Every report shows the engine version next to its result, and `omnimetric-verify` uses it to recompute the report ID. The engine number is the same one PM AutoTwin Studio uses for these checks. What changed in each release: [CHANGELOG.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/CHANGELOG.md).
+`omnimetric --version` prints the package version and the measuring engine version, for example `pm-omnimetric 0.1.2 (engine 2.9.9-rd31)`. Every report shows the engine version next to its result, and `omnimetric-verify` uses it to recompute the report ID. The engine number is the same one PM AutoTwin Studio uses for these checks. What changed in each release: [CHANGELOG.md](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/CHANGELOG.md).
 
 ## What is open and what is not
 
