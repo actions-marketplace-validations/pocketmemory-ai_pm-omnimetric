@@ -36,12 +36,13 @@ def omnimetric_check(original_path: str, optimized_path: str, unit: str = None,
     """Check whether an optimized (lighter) 3D file still matches its original, with PM OmniMetric.
 
     Runs on this computer only; the files are not uploaded anywhere.
-    Returns the verdict (pass / review / fail), the shape fidelity score (0-100), the information and
+    Returns a one-sentence summary (verdict, missing part names, critical causes, tolerance), the verdict (pass / review / fail), the shape fidelity score (0-100), the information and
     structure score (part names, hierarchy, attributes), the main flags with their causes, the report ID
     and the paths of the HTML/JSON report. Formats: GLB, glTF, OBJ, STL, PLY, DAE, USD, STEP, IGES, IFC
     (USD/IFC/STEP need the matching pip extra).
 
     unit: unit of files without unit information (GLB, OBJ, STL, PLY): mm, cm, m or in. Default: metres.
+      Leave it out for STEP and IGES (they carry their own unit; it is ignored for them).
     preset: general (viewing, sharing), simulation (physics, robots) or visual (rendering).
     tol_mm: optional tolerance line in millimetres, shown in the report. The answer then has "tolerance" (max_mm, within_pct, all_within);
       the verdict itself still follows the score and flags, unless judge="tolerance".

@@ -12,6 +12,7 @@ ALLOWED = {".glb", ".gltf", ".obj", ".stl", ".ply", ".usd", ".usda", ".usdc", ".
            ".step", ".stp", ".iges", ".igs", ".ifc", ".dae"}
 PRESETS = ("general", "simulation", "visual")
 UNITS = ("mm", "cm", "m", "in")
+UNIT_IN_FILE = (".step", ".stp", ".iges", ".igs")   # 0.2.0: these carry their own unit; unit= would scale them twice
 TIMEOUT = int(os.environ.get("OMNIMETRIC_TIMEOUT_SEC", "1800"))
 MAX_FLAGS = 8
 
@@ -86,6 +87,10 @@ def check(original_path: str, optimized_path: str, unit: str = None,
         return {"error": "bad_input", "message": "judge=\"tolerance\" needs tol_mm (your tolerance in mm)"}
     if unit is not None and unit not in UNITS:
         return {"error": "bad_input", "message": "unit must be one of: " + ", ".join(UNITS)}
+    unit_note = None
+    if unit and all(os.path.splitext(p)[1].lower() in UNIT_IN_FILE for p in (original_path, optimized_path)):
+        unit_note = f'unit="{unit}" was ignored: STEP and IGES files carry their own unit.'
+        unit = None
     if not out_dir:
         base, _ = os.path.splitext(os.path.abspath(optimized_path))
         out_dir = base + "_omnimetric"
@@ -146,7 +151,9 @@ def check(original_path: str, optimized_path: str, unit: str = None,
     changed = [{k: v for k, v in m.items() if k != "_kind"} for m in missing if m["_kind"] not in ("사라짐", "missing")]   # still there, shape badly changed
     missing = [{k: v for k, v in m.items() if k != "_kind"} for m in missing if m["_kind"] in ("사라짐", "missing")]
     html = os.path.join(out_dir, "report_en.html")
+    tol = _tolerance(rep)
     return {
+        "summary": _summary(rep, missing, flags, tol),
         "verdict": rep.get("verdict_code"),
         "verdict_basis": "tolerance" if (rep.get("judge") or {}).get("applied") else "score",
         "judge": rep.get("judge"),
@@ -161,7 +168,8 @@ def check(original_path: str, optimized_path: str, unit: str = None,
                       if any(f.get("code") == "UNIT_SUSPECT" for f in flags) else
                       ((rep.get("unit_check") or {}).get("message") if (rep.get("unit_check") or {}).get("suspect") else None)),  # names of parts that are gone in the result; size_mm = corner to corner
         "order_hint": _order_hint(rep, missing),
-        "tolerance": _tolerance(rep),
+        "tolerance": tol,
+        **({"unit_note": unit_note} if unit_note else {}),
         "report_id": (rep.get("repro") or {}).get("id"),
         "report_html": os.path.normpath(html) if os.path.isfile(html) else None,
         "report_json": os.path.normpath(os.path.join(out_dir, "report.json")),
@@ -180,10 +188,13 @@ def _tolerance(rep):
     ok = t.get("verdict") in ("합격", "pass")
     out = {"tol_mm": t.get("tol_mm"), "max_mm": round(t["max_mm"], 3) if isinstance(t.get("max_mm"), (int, float)) else None,
            "within_pct": t.get("within_pct"), "all_within": ok}
-    if ok and rep.get("verdict_code") != "pass":
+    asked = (rep.get("judge") or {}).get("asked") == "tolerance"
+    if asked and not (rep.get("judge") or {}).get("applied"):
+        out["note"] = _judge_note(rep)
+    elif ok and rep.get("verdict_code") != "pass":
         out["note"] = ("Every measured point is within your tolerance, but the overall verdict also weighs the shape score "
                        "(75 or more to pass) and the flags, so an intended change such as a resized hole can still show "
-                       f"{rep.get('verdict_code')}. Look at where it changed in the report before you decide.")
+                       f"{rep.get('verdict_code')}. To judge by your tolerance, call again with judge=\"tolerance\".")
     elif not ok:
         out["note"] = "Some points are farther from the original than your tolerance; see the report for where."
     return out
@@ -197,3 +208,50 @@ def _order_hint(rep, missing):
         return (f"The optimized file has more parts than the original ({p[0]} -> {p[1]}). If the two paths are swapped, "
                 "call again with the complete original as original_path.")
     return None
+
+WHY = dict(outside="some points are farther from the original than your tolerance",
+           border="the largest distance could not be confirmed within your tolerance",
+           critical="a critical problem was found", no_unit="the files have no unit (give unit=)",
+           no_tolerance="no tolerance was given")
+
+
+def _judge_note(rep):
+    """0.2.0: why judge="tolerance" was asked but not used, in one sentence the AI can repeat."""
+    j = rep.get("judge") or {}
+    why = WHY.get(j.get("reason"), j.get("reason") or "")
+    if j.get("reason") == "critical":
+        crit = [f.get("code") for f in rep.get("flags") or [] if (f.get("level_code") or f.get("level")) == "critical"]
+        why += " (" + ", ".join(c for c in crit if c) + ")"
+    return f"Not judged by your tolerance: {why}. The usual rule decided the verdict."
+
+
+def _hierarchy_hint(rep):
+    """0.2.0: names kept but parent-child pairs lost - usually a renamed assembly (parent), not a geometry problem."""
+    it = (rep.get("info") or {}).get("items") or {}
+    h, n = (it.get("hierarchy") or {}).get("keep"), (it.get("names") or {}).get("keep")
+    if isinstance(h, (int, float)) and isinstance(n, (int, float)) and h < 0.2 and n >= 0.8:
+        return ("Part names are kept but the parent-child links are not: usually an assembly (parent) name changed, "
+                "for example the top assembly was renamed. Export with the original assembly name to keep the structure.")
+    return None
+
+
+def _summary(rep, missing, flags, tol):
+    """0.2.0: one plain sentence first, so the answer reads the same in every AI tool."""
+    v = {"pass": "Pass", "review": "Review", "fail": "Fail"}.get(rep.get("verdict_code"), str(rep.get("verdict_code")))
+    if (rep.get("judge") or {}).get("applied"):
+        v += " (by your tolerance)"
+    parts = []
+    if missing:
+        names = [m["part"] for m in missing if m.get("part")]
+        parts.append(f"{len(missing)} part(s) missing: " + ", ".join(names[:5]) + (" ..." if len(names) > 5 else ""))
+    crit = [f for f in flags if (f.get("level_code") or f.get("level")) == "critical" and f.get("code") != "MISSING" and not f.get("derived")]
+    parts += [f"{f.get('code')}: {f.get('msg')}" for f in crit[:2]]
+    hh = _hierarchy_hint(rep) if any(f.get("code") == "INFO_LOSS" for f in crit) else None
+    if hh:
+        parts.append(hh.rstrip("."))
+    if tol and tol.get("max_mm") is not None:
+        parts.append(f"largest distance {tol['max_mm']:g} mm, your tolerance {tol['tol_mm']:g} mm")
+    j = rep.get("judge") or {}
+    if j.get("asked") == "tolerance" and not j.get("applied"):
+        parts.append(_judge_note(rep).rstrip("."))
+    return v + (". " + "; ".join(parts) + "." if parts else ".")
