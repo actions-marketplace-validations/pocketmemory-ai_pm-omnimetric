@@ -68,6 +68,8 @@ It does not matter which tool made the converted file: OmniMetric only needs the
 
 </details>
 
+Built by PocketMemory while preparing robot CAD for NVIDIA Isaac Sim — [read the write-up](https://www.pocketmemory.co.kr/news/robot-cad-to-isaac-sim?utm_source=github&utm_medium=readme&utm_campaign=nvidia-article) (after review, NVIDIA's team promoted it on the official NVIDIA Robotics page; not a certification or partnership).
+
 ## Need help with a model?
 
 Want this on your own models (IFC, USD, STEP, large files)? [Talk to us](https://www.pocketmemory.co.kr/omnimetric?src=github)
