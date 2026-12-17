@@ -10,6 +10,8 @@ Without the new option, verdicts, scores and report fingerprints are the same as
 - Off by default. A missing part or a distance over your tolerance still fails.
 - Report header: "Version: Package 0.2.0 · Engine 2.9.9", so the pip version and the engine version are told apart.
 - Report summary: under the default reference limit (no tolerance of yours), one line says it is a reference, not a pass/fail line: a part above it is noted as Info, and review starts at about 2.4% of part size.
+- MCP `omnimetric_check` answer: a one-sentence `summary` first (verdict, missing parts by name, critical causes, largest distance against your tolerance, and why `judge="tolerance"` was not used when it was asked); `top_deviations` (the 3 largest distances with position, the same points as the report heat map); the `MISSING` flag line counts parts by name, not STEP pieces; a hint when part names are kept but parent-child links are lost (usually a renamed assembly).
+- MCP and `omnimetric batch`: `unit=` is ignored for STEP and IGES pairs (they carry their own unit; giving one made distances 1000 times too small).
 
 ## 0.1.3 — check a folder (2026-12-17) · engine 2.9.9-rd31 (unchanged)
 
