@@ -553,7 +553,7 @@ def page1(r, lg, sc):
     else:
         mx = r['metrics']['2_max_shape_error']; figs = f"<p><b>{e(P[('novis_miss' if any(c.get('kind') == '사라짐' for c in r['collapsed_parts'].values()) else 'novis_coll') if r.get('collapsed_parts') else ('novis' if r.get('verdict') == '합격' else 'novis_rev')].format(v=_fmt(mx['value'], um), p=mx['pct_part']))}</b></p>"
     rp = r.get('repro') or {}
-    return (f"<section class=p1><h3>{e(P['pg'])}</h3><div id=verdict-line class='vline v-{JC[vk]}'><b class=vword>{e(vt)}</b><span class=vreason>{e(verdict_reason(r, lg))}</span></div>"
+    return (f"<section class=p1><h3>{e(P['pg'])}</h3><div id=verdict-line class='vline v-{JC[vk]}'><b class=vword>{e(vt)}</b><span class=vreason>{e(verdict_tag(r, lg).strip(' ()（）') + ' · ' if verdict_tag(r, lg) else '')}{e(verdict_reason(r, lg))}</span></div>"
             f"<p class=s>{e(P['score'].format(s=r['fidelity']))}</p>"
             f"<table class=ind><tr>{''.join(f'<th class=num>{e(x)}</th>' if 2 <= i_ <= 5 else f'<th>{e(x)}</th>' for i_, x in enumerate(P['head']))}</tr>{trs}</table>"
             f"<p class=s>{e(mth)}</p>{aline}"
@@ -667,7 +667,37 @@ def _unit_box(r, lg, e):
     box = lambda h, b: (f"<div class=om-unitchk role=alert style=\"margin:12px 0;padding:10px 14px;background:#fff4d6;border-left:5px solid #b45309;border-radius:4px\">"
                         f"<b>{e(h)}</b> — {e(b)}</div>\n")
     t = unit_check_text(unit_check(r), lg); o = order_text(r, lg)
-    return (box(*t) if t else '') + (box(*o) if o else '')
+    jb = judge_text(r, lg)
+    jbox = (f"<div class=om-judge role=note style=\"margin:12px 0;padding:10px 14px;background:#e8f5e9;border-left:5px solid #1a7f37;border-radius:4px\"><b>{e(jb[0])}</b> — {e(jb[1])}</div>\n") if jb else ''
+    return jbox + (box(*t) if t else '') + (box(*o) if o else '')
+
+
+JUDGE_T = {'en': ('Pass (by your tolerance)', 'You asked to judge by your tolerance of {tol:g} mm. Nothing critical was found and every measured point is within it (largest {mx:.3f} mm), so this is a pass even though the overall score is {fid:.1f} (by score alone: {vs}). Check in the report that only the places you meant to change moved.',
+                   'not applied', 'You asked to judge by your tolerance of {tol:g} mm, but it could not decide the verdict ({why}); the usual rule was used.'),
+           'ko': ('합격(허용 오차 기준)', '허용 오차 {tol:g} mm 기준으로 판정해 달라고 하셨습니다. 치명 문제가 없고 잰 점이 모두 그 안이라(최대 {mx:.3f} mm), 전체 점수가 {fid:.1f}점이어도 합격입니다(점수만으로는 {vs}). 바꾸려던 곳만 움직였는지 리포트에서 확인하세요.',
+                  '적용 안 됨', '허용 오차 {tol:g} mm 기준 판정을 요청하셨지만 적용할 수 없어({why}) 기본 규칙으로 판정했습니다.'),
+           'ja': ('合格（許容差基準）', '許容差 {tol:g} mm で判定する指定です。重大な問題がなく、測った点がすべてその範囲内（最大 {mx:.3f} mm）のため、総合点が {fid:.1f} でも合格です（点数だけなら {vs}）。変えるつもりの箇所だけが動いたか、レポートで確認してください。',
+                  '適用されず', '許容差 {tol:g} mm での判定が指定されましたが、適用できなかったため（{why}）通常の規則で判定しました。')}
+JUDGE_WHY = {'en': dict(outside='some points are outside the tolerance', border='the largest distance could not be confirmed within it', critical='a critical problem was found', no_unit='the files have no unit', no_tolerance='no tolerance was given'),
+             'ko': dict(outside='허용 오차를 넘는 점이 있음', border='가장 큰 차이를 허용 오차 안으로 확정하지 못함', critical='치명 문제가 있음', no_unit='파일에 단위가 없음', no_tolerance='허용 오차가 없음'),
+             'ja': dict(outside='許容差を超える点がある', border='最大差を許容差内と確定できない', critical='重大な問題がある', no_unit='ファイルに単位がない', no_tolerance='許容差の指定がない')}
+VS_T = {'en': {'합격': 'pass', '검토': 'review', '불합격': 'fail'}, 'ko': {'합격': '합격', '검토': '검토', '불합격': '불합격'}, 'ja': {'합격': '合格', '검토': '要確認', '불합격': '不合格'}}
+
+
+def judge_text(r, lg):
+    """0.2 (B, 대표님 12/16): --judge-by-tol 결과 칸(켰을 때만)."""
+    j = r.get('judge'); tl = r.get('tolerance') or {}
+    if not j: return None
+    T = JUDGE_T.get(lg, JUDGE_T['en'])
+    if j.get('applied'):
+        return T[0], T[1].format(tol=tl.get('tol_mm') or 0, mx=tl.get('max_mm') or 0, fid=r.get('fidelity') or 0, vs=VS_T.get(lg, VS_T['en']).get(j.get('verdict_by_score'), ''))
+    return T[2], T[3].format(tol=tl.get('tol_mm') or 0, why=JUDGE_WHY.get(lg, JUDGE_WHY['en']).get(j.get('reason'), j.get('reason')))
+
+
+def verdict_tag(r, lg):
+    """판정 글자 뒤 꼬리표: 합격(허용 오차 기준)."""
+    if not (r.get('judge') or {}).get('applied'): return ''
+    return {'ko': ' (허용 오차 기준)', 'ja': '（許容差基準）'}.get(lg, ' (by your tolerance)')
 
 
 ORDER_T = {'en': ('Are the files in the right order?', 'The result has more parts than the original ({a} → {b}) and no part is missing. If the two files were swapped, put the complete original first and check again.'),
@@ -738,6 +768,7 @@ def _page(r, lg, hm, work, no, scn=(), sample_id=None, setting=None):
     else: views = f'<p class=na>{e(t["noview"])}</p>'
     inp = r['inputs']; vc = {'합격': 'var(--om-pass)', '검토': 'var(--om-warn)', '불합격': 'var(--om-fail)'}[r['verdict']]
     vtxt = r['verdict'] if ko else R['verdict'][VERDICT_KEY[r['verdict']]]
+    vtxt += verdict_tag(r, lg)
     hd_ = m['2_max_shape_error']['value']
     notes = ''.join(f'<li>{e(_note_text(n, um, hd_))}</li>' for n in r['notes']) or f'<li>{e(t["none"])}</li>'
     O, Z = inp['original'], inp['optimized']

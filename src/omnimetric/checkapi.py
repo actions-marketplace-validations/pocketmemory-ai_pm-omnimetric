@@ -57,7 +57,7 @@ def _where(c):
 
 
 def check(original_path: str, optimized_path: str, unit: str = None,
-          preset: str = "general", tol_mm: float = None, out_dir: str = None) -> dict:
+          preset: str = "general", tol_mm: float = None, out_dir: str = None, judge: str = "score") -> dict:
     """Check whether an optimized (lighter) 3D file still matches its original, with PM OmniMetric.
 
     Runs on this computer only; the files are not uploaded anywhere.
@@ -80,6 +80,10 @@ def check(original_path: str, optimized_path: str, unit: str = None,
             return {"error": "bad_input", "message": bad}
     if preset not in PRESETS:
         return {"error": "bad_input", "message": "preset must be one of: " + ", ".join(PRESETS)}
+    if judge not in ("score", "tolerance"):
+        return {"error": "bad_input", "message": "judge must be \"score\" (default) or \"tolerance\""}
+    if judge == "tolerance" and tol_mm is None:
+        return {"error": "bad_input", "message": "judge=\"tolerance\" needs tol_mm (your tolerance in mm)"}
     if unit is not None and unit not in UNITS:
         return {"error": "bad_input", "message": "unit must be one of: " + ", ".join(UNITS)}
     if not out_dir:
@@ -93,6 +97,8 @@ def check(original_path: str, optimized_path: str, unit: str = None,
         args += ["--unit", unit]
     if tol_mm is not None:
         args += ["--tol-mm", str(tol_mm)]
+    if judge == "tolerance":
+        args += ["--judge-by-tol"]
     t0 = time.time()
     try:
         r = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace",
@@ -142,6 +148,8 @@ def check(original_path: str, optimized_path: str, unit: str = None,
     html = os.path.join(out_dir, "report_en.html")
     return {
         "verdict": rep.get("verdict_code"),
+        "verdict_basis": "tolerance" if (rep.get("judge") or {}).get("applied") else "score",
+        "judge": rep.get("judge"),
         "fidelity_score": rep.get("fidelity"),
         "information_score": round(info["score"], 1) if isinstance(info.get("score"), (int, float)) else None,
         "flags": [{"code": f.get("code"), "level": f.get("level_code") or f.get("level"),

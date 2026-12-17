@@ -164,9 +164,15 @@ When the whole model is scaled, moved, mirrored or rotated, almost every other c
 `--tol-mm 0.5` adds your own tolerance line to the report. `--norender` skips the 3D pictures and is faster; the report ID then differs from a run with pictures.
 
 **What decides the verdict.**
-- The verdict is automatic: the score and the flags for the preset you pick decide it.
-- `--tol-mm` adds your tolerance, and the share of points within it, to the report. It can add a warning when a distance is over it, but it never turns review or fail into pass; judging by your tolerance instead of the score is not part of this version.
-- If a change was on purpose (for example a hole made larger), the report shows which part changed and by how much, and you decide.
+- By default the verdict is automatic: the score and the flags for the preset you pick decide it.
+- `--tol-mm` adds your tolerance, and the share of points within it, to the report. On its own it can add a warning when a distance is over it, but it never turns review or fail into pass.
+- If a change was on purpose, add `--judge-by-tol` (with `--tol-mm`) to judge by your tolerance instead: when nothing critical is found and every point is within it, the verdict is "Pass (by your tolerance)", and the report shows the verdict the score alone would give. A missing part or a distance over your tolerance still fails. Off by default.
+
+Example: a jig plate where the holes were made larger on purpose (8.5 to 10.5 mm, so surfaces move 1 mm) and your tolerance is 1.5 mm:
+
+```bash
+omnimetric jig_original.step jig_new_holes.step --tol-mm 1.5 --judge-by-tol --out jig   # Pass (by your tolerance); the score alone says fail
+```
 
 ## Examples
 
@@ -267,7 +273,7 @@ Tools:
 - `omnimetric_check_folder(original, results_folder, preset="general", unit=None, tol_mm=None, out_dir=None)`: the same as `omnimetric batch` — checks a folder, reports progress after each file and returns the counts, one row per file (verdict, why, next step, report path) and the summary page.
 - `omnimetric_verify(report_json, original_path=None, optimized_path=None)`: checks that a report was not changed.
 
-With `tol_mm`, the answer also has `tolerance` (largest distance, share of points within it). The verdict still follows the score and flags. A STEP part that comes in several pieces (`screw_4_6`, `screw_4_8`, ...) is listed once, as `screw_4` with `pieces: 3`.
+With `tol_mm`, the answer also has `tolerance` (largest distance, share of points within it). The verdict still follows the score and flags. Pass `judge="tolerance"` (with `tol_mm`) to judge by your tolerance instead; the answer then has `verdict_basis` and `judge`. A STEP part that comes in several pieces (`screw_4_6`, `screw_4_8`, ...) is listed once, as `screw_4` with `pieces: 3`.
 
 Add `[usd]`, `[ifc]` or `[cad]` to the install line above for those input formats (with uv: `"pm-omnimetric[mcp,usd]"`).
 

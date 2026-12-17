@@ -89,9 +89,9 @@ def _why(c):
     return msg
 
 
-def check_pair(result_file, original, results, out_root, preset="general", unit=None, tol_mm=None):
+def check_pair(result_file, original, results, out_root, preset="general", unit=None, tol_mm=None, judge="score"):
     t = time.time()
-    c = check(original, os.path.join(results, result_file), unit=unit, preset=preset, tol_mm=tol_mm,
+    c = check(original, os.path.join(results, result_file), unit=unit, preset=preset, tol_mm=tol_mm, judge=judge,
               out_dir=os.path.join(out_root, os.path.splitext(result_file)[0]))
     v = c.get("verdict") if not c.get("error") else "error"
     row = dict(file=result_file, original=os.path.basename(original), verdict=v,
@@ -104,6 +104,9 @@ def check_pair(result_file, original, results, out_root, preset="general", unit=
         row["order_hint"] = c["order_hint"]
     if c.get("tolerance"):
         row["tolerance"] = c["tolerance"]
+    if c.get("verdict_basis") == "tolerance":
+        row["verdict_basis"] = "tolerance"
+        row["why"] = ("pass by your tolerance (score alone: " + str((c.get("judge") or {}).get("verdict_by_score")) + "); " + row["why"]).rstrip("; ")
     return row
 
 
@@ -164,7 +167,10 @@ def main(argv=None):
     ap.add_argument("--preset", default="general", choices=PRESETS)
     ap.add_argument("--unit", choices=UNITS, help="unit of GLB/OBJ/STL/PLY files (default metres)")
     ap.add_argument("--tol-mm", type=float, help="your tolerance in mm, shown for each file")
+    ap.add_argument("--judge-by-tol", action="store_true", help="pass files with nothing critical and every point within --tol-mm (intended changes)")
     a = ap.parse_args(argv)
+    if a.judge_by_tol and a.tol_mm is None:
+        print("--judge-by-tol needs --tol-mm (your tolerance in mm)"); return 2
     try:
         pairs, unpaired = pair(a.originals, a.results)
     except ValueError as e:
@@ -175,10 +181,10 @@ def main(argv=None):
     rows, t0 = [], time.time()
     for i, (f, o, rule) in enumerate(pairs, 1):
         print(f"[{i}/{len(pairs)}] {f}  vs  {os.path.basename(o)} ({rule}) ...", end=" ", flush=True)
-        r = check_pair(f, o, a.results, out, a.preset, a.unit, a.tol_mm)
+        r = check_pair(f, o, a.results, out, a.preset, a.unit, a.tol_mm, "tolerance" if a.judge_by_tol else "score")
         rows.append(r)
         print(f"{r['verdict']} ({r['seconds']} s){' - ' + r['why'][:90] if r['why'] else ''}", flush=True)
-    s = finish(rows, unpaired, out, time.time() - t0, dict(preset=a.preset, unit=a.unit, tol_mm=a.tol_mm))
+    s = finish(rows, unpaired, out, time.time() - t0, dict(preset=a.preset, unit=a.unit, tol_mm=a.tol_mm, judge="tolerance" if a.judge_by_tol else "score"))
     c = s["counts"]
     print(f"\nPass {c['pass']} · Review {c['review']} · Fail {c['fail']}" + (f" · Could not check {c['error']}" if c["error"] else "")
           + (f" · No pair {len(unpaired)}" if unpaired else "") + f" · {s['seconds']} s")
