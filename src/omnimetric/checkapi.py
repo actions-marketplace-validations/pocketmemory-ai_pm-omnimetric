@@ -228,6 +228,10 @@ def _judge_note(rep):
 
 def _hierarchy_hint(rep):
     """0.2.0: names kept but parent-child pairs lost - usually a renamed assembly (parent), not a geometry problem."""
+    rr = (rep.get("info") or {}).get("root_renamed")
+    if rr:  # 0.2.1: top assembly renamed only -> compared as the same assembly
+        return (f"The top assembly was renamed ('{rr.get('orig')}' -> '{rr.get('result')}'). "
+                "It was compared as the same assembly, so this alone does not lower the structure score.")
     it = (rep.get("info") or {}).get("items") or {}
     h, n = (it.get("hierarchy") or {}).get("keep"), (it.get("names") or {}).get("keep")
     if isinstance(h, (int, float)) and isinstance(n, (int, float)) and h < 0.2 and n >= 0.8:

@@ -199,6 +199,12 @@ def compare(A, B):
     if A is None: return None
     if B is None: B = []
     root_a = {n['name'] for n in A if n['parent'] is None}
+    root_b = {n['name'] for n in B if n['parent'] is None}
+    root_renamed = None
+    if len(root_a) == 1 and len(root_b) == 1 and root_a != root_b and len(A) > 1 and len(B) > 1:
+        ra, rb = next(iter(root_a)), next(iter(root_b))   # 최상위 조립 이름만 바뀜 → 같은 것으로 본다(0.2.1)
+        B = [dict(n, name=ra if n['name'] == rb else n['name'], parent=ra if n['parent'] == rb else n['parent']) for n in B]
+        root_renamed = dict(orig=ra, result=rb)
                                                                                              
     nA = [norm(n['name']) for n in A if n['name'] and not _is_frag(n)]; nB = [norm(n['name']) for n in B if n['name'] and not _is_frag(n)]
     hA = [(norm(n['parent']), norm(n['name'])) for n in A if n['parent'] is not None and not _is_frag(n)]
@@ -225,7 +231,7 @@ def compare(A, B):
     gone = Counter(x for x in aA if x[1].startswith('pset:')) - Counter(aB)
     bval = {(o, k): v for o, k, v in aB if k.startswith('pset:')}; nm = {_owner(n): n['name'] for n in A}
     pset_diff = dict(n=sum(gone.values()), ex=[dict(el=nm.get(o, o), id=o, key=k[5:], orig=v, result=bval.get((o, k))) for (o, k, v) in sorted(gone)[:20]])
-    return dict(score=score, items=items, tool_meta_excluded=tool_meta, pset_diff=pset_diff, method='가중 평균(이름·계층 3, 속성 2, UV·재질·인스턴스 1, 원본 10개 미만이면 개수 비율만큼 가볍게)', parts=[part_count(A), part_count(B)], parts_raw=[sum(n['mesh'] for n in A), sum(n['mesh'] for n in B)], nodes=[len(A), len(B)])
+    return dict(score=score, items=items, tool_meta_excluded=tool_meta, pset_diff=pset_diff, **({'root_renamed': root_renamed} if root_renamed else {}), method='가중 평균(이름·계층 3, 속성 2, UV·재질·인스턴스 1, 원본 10개 미만이면 개수 비율만큼 가볍게)', parts=[part_count(A), part_count(B)], parts_raw=[sum(n['mesh'] for n in A), sum(n['mesh'] for n in B)], nodes=[len(A), len(B)])
 
 
 def _is_frag(n):
