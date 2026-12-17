@@ -7,6 +7,7 @@
 [![install-test](https://github.com/pocketmemory-ai/pm-omnimetric/actions/workflows/install-test.yml/badge.svg)](https://github.com/pocketmemory-ai/pm-omnimetric/actions/workflows/install-test.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/LICENSE)
 [![Try it on Hugging Face](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-sm.svg)](https://huggingface.co/spaces/pocketmemory-ai/omnimetric?utm_source=github&utm_medium=readme&utm_campaign=omnimetric-launch)
+[![pocketmemory-ai/pm-omnimetric MCP server](https://glama.ai/mcp/servers/pocketmemory-ai/pm-omnimetric/badges/score.svg)](https://glama.ai/mcp/servers/pocketmemory-ai/pm-omnimetric)
 
 PM OmniMetric compares an original 3D model with its converted or optimized copy and gives you a report of what was kept, what was lost and where: shape, parts, names and structure.
 
