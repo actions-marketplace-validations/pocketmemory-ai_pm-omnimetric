@@ -1,0 +1,22 @@
+name: mcp-registry
+# Publish server.json to the official MCP Registry (namespace io.github.pocketmemory-ai) with GitHub OIDC - no token stored anywhere.
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait until the release is on PyPI
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('server.json'))['version'])")
+          for i in $(seq 1 30); do curl -sf "https://pypi.org/pypi/pm-omnimetric/$V/json" >/dev/null && exit 0; sleep 20; done; exit 1
+      - name: Install mcp-publisher
+        run: curl -sL "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.34/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

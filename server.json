@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.pocketmemory-ai/omnimetric-check",
+  "title": "PM OmniMetric",
+  "description": "Checks a converted 3D model against its original and returns a geometry and part-level report.",
+  "repository": {
+    "url": "https://github.com/pocketmemory-ai/pm-omnimetric",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/pocketmemory-ai/pm-omnimetric",
+  "version": "0.2.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "pm-omnimetric",
+      "version": "0.2.0",
+      "runtimeHint": "uvx",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}
