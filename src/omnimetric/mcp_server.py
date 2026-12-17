@@ -37,7 +37,8 @@ def omnimetric_check(original_path: str, optimized_path: str, unit: str = None,
 
     Runs on this computer only; the files are not uploaded anywhere.
     Returns a one-sentence summary (verdict, missing part names, critical causes, tolerance), the verdict (pass / review / fail), the shape fidelity score (0-100), the information and
-    structure score (part names, hierarchy, attributes), the main flags with their causes, the report ID
+    structure score (part names, hierarchy, attributes), the main flags with their causes, missing parts by name,
+    the 3 largest distances (top_deviations, mm and position), the report ID
     and the paths of the HTML/JSON report. Formats: GLB, glTF, OBJ, STL, PLY, DAE, USD, STEP, IGES, IFC
     (USD/IFC/STEP need the matching pip extra).
 

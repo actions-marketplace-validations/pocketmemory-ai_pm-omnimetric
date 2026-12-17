@@ -160,10 +160,11 @@ def check(original_path: str, optimized_path: str, unit: str = None,
         "fidelity_score": rep.get("fidelity"),
         "information_score": round(info["score"], 1) if isinstance(info.get("score"), (int, float)) else None,
         "flags": [{"code": f.get("code"), "level": f.get("level_code") or f.get("level"),
-                   "message": f.get("msg"), "follow_on": bool(f.get("derived"))} for f in flags[:MAX_FLAGS]],
+                   "message": _flag_msg(f, missing), "follow_on": bool(f.get("derived"))} for f in flags[:MAX_FLAGS]],
         "more_flags": max(0, len(flags) - MAX_FLAGS),
         "missing_parts": missing,
         "badly_changed_parts": changed,
+        "top_deviations": _top_dev(rep),
         "unit_hint": ("The sizes look like millimetres but the files were read as metres: call again with unit=\"mm\" for correct mm numbers."
                       if any(f.get("code") == "UNIT_SUSPECT" for f in flags) else
                       ((rep.get("unit_check") or {}).get("message") if (rep.get("unit_check") or {}).get("suspect") else None)),  # names of parts that are gone in the result; size_mm = corner to corner
@@ -255,3 +256,25 @@ def _summary(rep, missing, flags, tol):
     if j.get("asked") == "tolerance" and not j.get("applied"):
         parts.append(_judge_note(rep).rstrip("."))
     return v + (". " + "; ".join(parts) + "." if parts else ".")
+
+def _flag_msg(f, missing):
+    """0.2.0: STEP parts come in pieces; the MISSING flag counts pieces, the answer counts parts by name."""
+    m = f.get("msg")
+    if f.get("code") == "MISSING" and missing and any(x.get("pieces") for x in missing):
+        names = [x["part"] for x in missing if x.get("part")]
+        m = f"{len(missing)} part(s) likely missing: " + ", ".join(names[:5]) + (" ..." if len(names) > 5 else "") + \
+            " (pieces of one part are counted once)"
+    return m
+
+
+def _top_dev(rep):
+    """0.2.0: the 3 largest distances (same points as the report heat map). side=original: the original has
+    surface there that the result lacks (removed or filled); side=result: the result has surface the original lacks."""
+    out = []
+    for h in (rep.get("hotspots") or [])[:3]:
+        if not isinstance(h, dict) or not isinstance(h.get("mm"), (int, float)):
+            continue
+        k = h["mm"] / h["dist"] if h.get("dist") else None
+        out.append(dict(mm=round(h["mm"], 2), side={"orig": "original", "result": "result"}.get(h.get("side"), h.get("side")),
+                        center_mm=[round(x * k, 1) for x in h["pos"]] if k and h.get("pos") else None))
+    return out
