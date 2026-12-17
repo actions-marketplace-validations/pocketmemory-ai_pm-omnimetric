@@ -44,6 +44,7 @@ if props_out:
 for i in range(1, labs.Length() + 1):
     BRepMesh_IncrementalMesh(st.GetShape_s(labs.Value(i)), diag * rel, False, math.radians(ang), True)
 w = RWGltf_CafWriter(TCollection_AsciiString(out), True)
+w.SetMergeFaces(True)  # 0.2.1: 부품마다 메시 하나(면 조각으로 나뉘면 부품별 질량이 '열린 부품'으로 빠짐)
 cs = RWMesh_CoordinateSystem.RWMesh_CoordinateSystem_Zup
 w.ChangeCoordinateSystemConverter().SetInputCoordinateSystem(cs)
 w.ChangeCoordinateSystemConverter().SetInputLengthUnit(0.001)                      

@@ -166,7 +166,7 @@ def load(path, tmpdir=None):
                                                                                          
                                                                                          
         cache = _cad_cache_dir() or tmpdir; os.makedirs(cache, exist_ok=True)
-        out = os.path.join(cache, _sha1(path) + '_5e-5_5.glb')
+        out = os.path.join(cache, _sha1(path) + '_5e-5_5_m.glb')
         if os.path.exists(out): notes.append('CAD 변환 재사용(같은 파일 지문)')
         else:
             tmp_out = out + f'.{os.getpid()}.part.glb'                                                       
