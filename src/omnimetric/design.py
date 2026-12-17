@@ -36,9 +36,9 @@ def _apply_rows(t, rows):
 
 
 L = {                               
-    'ko': dict(no='리포트 번호', date='날짜', eng='엔진', score='종합 점수', orig='원본', res='결과', legend=('작음', '기준 근처', '붕괴'), reason='판정 이유'),
-    'en': dict(no='Report no.', date='Date', eng='Engine', score='Overall score', orig='Original', res='Result', legend=('Small', 'Near limit', 'Collapse'), reason='Reasons'),
-    'ja': dict(no='レポート番号', date='日付', eng='エンジン', score='総合スコア', orig='元モデル', res='結果', legend=('小', '基準付近', '崩れ'), reason='判定の理由'),
+    'ko': dict(no='리포트 번호', date='날짜', eng='엔진', ver='버전', pkg='패키지 {v}', engv='엔진 {v}', score='종합 점수', orig='원본', res='결과', legend=('작음', '기준 근처', '붕괴'), reason='판정 이유'),
+    'en': dict(no='Report no.', date='Date', eng='Engine', ver='Version', pkg='Package {v}', engv='Engine {v}', score='Overall score', orig='Original', res='Result', legend=('Small', 'Near limit', 'Collapse'), reason='Reasons'),
+    'ja': dict(no='レポート番号', date='日付', eng='エンジン', ver='バージョン', pkg='パッケージ {v}', engv='エンジン {v}', score='総合スコア', orig='元モデル', res='結果', legend=('小', '基準付近', '崩れ'), reason='判定の理由'),
 }
 L2 = {'ko': dict(max='실측 최대 차이', where='어디가 다른가', hint='빨강에 가까울수록 원본과 차이가 큼 · 누르면 크게', mean='평균',
                  cross='교차 확인', internal='독립 재측정 — 같은 엔진, 다른 계산 방법', ext='외부 검사기', ext_none='이 리포트에는 외부 검사기 결과가 첨부되지 않았습니다.'),
@@ -61,6 +61,14 @@ GITHUB_URL = 'https://github.com/pocketmemory-ai/pm-omnimetric'
 CONTACT_URL = 'https://www.pmautotwin.com'
 
 
+def _pkg_version():
+    try:
+        from importlib.metadata import version
+        return version('pm-omnimetric')
+    except Exception:
+        return ''
+
+
 def apply(t, lang):
     lb, l2, T = L[lang], L2[lang], _table()
 
@@ -76,9 +84,11 @@ def apply(t, lang):
         no = re.sub(r'</?b>', '', lines[0]) if lines else ''
         eng = re.sub(r'^\S+\s', '', lines[1], count=1) if len(lines) > 1 else ''
         date = lines[2] if len(lines) > 2 else ''
+        m8 = re.search(r'\d+\.\d+(?:\.\d+)?', eng); pv = _pkg_version()
+        if m8: eng = (lb['pkg'].format(v=pv) + ' · ' if pv else '') + lb['engv'].format(v=m8.group(0))   # 0.2.0: package and engine numbers told apart
         no_html = f"<span class='om-j om-j--ref'>{no}</span>" if ('(' in no or '（' in no) else f"<span class=om-id>{no}</span>"
         return (f"<div class='om-meta'><dl><dt>{lb['no']}</dt><dd>{no_html}</dd><dt>{lb['date']}</dt><dd>{date}</dd>"
-                f"<dt>{lb['eng']}</dt><dd class=om-id>{eng}</dd></dl></div>")
+                f"<dt>{lb['ver']}</dt><dd class=om-id>{eng}</dd></dl></div>")
     t = re.sub(r"<div class='om-meta'>((?:(?!</div>|<div).)*(?:<div class='om-chk[^']*'>.*?</div>)?)</div>", meta, t, count=1, flags=re.S)
 
 

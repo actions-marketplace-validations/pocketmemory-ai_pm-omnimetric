@@ -358,6 +358,11 @@ def _measured(r, T):
     return got, no
 
 
+REFNOTE = {'ko': "참고 기준 — 합격·불합격 선이 아닙니다. 넘은 부품은 '정보'로 적고, 부품 크기의 약 2.4%부터 '검토'입니다.",
+           'en': 'Reference only — not a pass/fail line. A part above it is noted as Info; review starts at about 2.4% of part size.',
+           'ja': '参考基準 — 合否の線ではありません。超えた部品は「情報」として記載し、部品寸法の約2.4%から「要確認」です。'}   # 0.2.0 (core.py LOW_HAUSDORFF: about 2.4%)
+
+
 def apply(t, r, lg, sample_id=None, setting=None, unset='—', jw=None):
     T = TXT[lg]; e = html.escape; sep = ', ' if lg == 'en' else '・' if lg == 'ja' else '·'
     um = r.get('unit_m'); mx = r['metrics']['2_max_shape_error']
@@ -398,10 +403,10 @@ def apply(t, r, lg, sample_id=None, setting=None, unset='—', jw=None):
     elif RL and RL['lim'] is not None:                                                                               
         same8 = bool(RP) and abs(RP['L'] - RL['L']) <= 1e-6 * RL['L']                                            
         rw = '' if q8 is None or same8 else L8['crit_rw' if RL['within'] else 'crit_rx'].format(w=L7['w_in'] if RL['within'] else L7['w_out'], q=f'{q8:.3f}', at=L8['at'].format(L=Lf(RP['L'])) if RP else '')
-        crit = (L7['crit_r'].format(m=_mmf(RL['lim']), f=_frac(RL['ratio'], L7)) + f"<br><span class=s>{L8['crit_rs'].format(L=Lf(RL['L']), p=format(RL['p'], 'g'))} · {L8['src']}</span>"
+        crit = (L7['crit_r'].format(m=_mmf(RL['lim']), f=_frac(RL['ratio'], L7)) + f"<br><span class=s>{L8['crit_rs'].format(L=Lf(RL['L']), p=format(RL['p'], 'g'))} · {L8['src']}</span>" + f"<br><span class='s om-refnote' style='font-weight:600;color:#1f2a44'>{REFNOTE.get(lg, '')}</span>"
                 )
         rw10 = rw                                                                           
-    elif RL: crit = T['crit_ref'].format(p=format(RL['p'], 'g')) + f"<br><span class=s>{L7['crit_rs0']} · {L8['src']}</span>"                                                
+    elif RL: crit = T['crit_ref'].format(p=format(RL['p'], 'g')) + f"<br><span class=s>{L7['crit_rs0']} · {L8['src']}</span>" + f"<br><span class='s om-refnote' style='font-weight:600;color:#1f2a44'>{REFNOTE.get(lg, '')}</span>"   # 0.2.0: why a pass can sit above the reference                                                
     else: crit = T['crit_none']
 
     vmm8 = None if um is None else 1000 * mx['value'] * um

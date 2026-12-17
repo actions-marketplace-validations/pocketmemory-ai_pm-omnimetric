@@ -8,6 +8,8 @@ Without the new option, verdicts, scores and report fingerprints are the same as
 
 - `--judge-by-tol` (with `--tol-mm`), MCP `judge="tolerance"`, `omnimetric batch --judge-by-tol`: when no critical flag is found and every point is within your tolerance (the upper bound included), the verdict is **Pass (by your tolerance)**. The report shows the tag, the rule and the verdict the score alone would give. If any condition is not met, the usual rule applies and the report says why ("tolerance rule not applied").
 - Off by default. A missing part or a distance over your tolerance still fails.
+- Report header: "Version: Package 0.2.0 · Engine 2.9.9", so the pip version and the engine version are told apart.
+- Report summary: under the default reference limit (no tolerance of yours), one line says it is a reference, not a pass/fail line: a part above it is noted as Info, and review starts at about 2.4% of part size.
 
 ## 0.1.3 — check a folder (2026-12-17) · engine 2.9.9-rd31 (unchanged)
 
