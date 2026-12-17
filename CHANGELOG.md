@@ -2,7 +2,7 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
-## 0.2.0 — judge by your tolerance, opt-in (not released yet) · engine 2.9.9-rd31 (unchanged)
+## 0.2.0 — judge by your tolerance, opt-in (2026-12-17) · engine 2.9.9-rd31 (unchanged)
 
 Without the new option, verdicts, scores and report fingerprints are the same as in 0.1.3.
 
