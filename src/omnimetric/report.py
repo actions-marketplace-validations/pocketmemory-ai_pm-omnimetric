@@ -248,6 +248,22 @@ def _i18n():
     return _I18N_CACHE['d']
 
 
+MISSING_NAMED = {'ko': '부품 {n}개가 빠진 것으로 보임: {names} (한 부품의 조각은 한 번만 셈)',
+                 'en': '{n} part(s) likely missing: {names} (pieces of one part are counted once)',
+                 'ja': '{n}個の部品が欠落している可能性: {names}（1つの部品の断片は1回として数えます）'}
+
+
+def flag_text_r(f, lg, r):
+    """0.2.1: like flag_text, but the MISSING sentence counts parts by name when STEP pieces were grouped (same as the MCP answer)."""
+    if f.get('code') == 'MISSING':
+        from omnimetric import pieces
+        g = [c for c in pieces.group((r.get('collapsed_parts') or {}).values()) if c.get('kind') in ('사라짐', 'missing')]
+        if g and any(c.get('_pieces') for c in g):
+            names = [str(c['part']) for c in g]
+            return MISSING_NAMED.get(lg, MISSING_NAMED['en']).format(n=len(g), names=', '.join(names[:5]) + (' ...' if len(names) > 5 else ''))
+    return flag_text(f, lg, r.get('info'), r.get('unit_m'))
+
+
 def flag_text(f, lang, info=None, um=None):
     """웹 화면(i18n.js flagText)과 같은 방식: 엔진 코드 + 한국어 문장 속 숫자로 영어·일본어 문장을 다시 씀(모르는 코드는 원문 그대로)."""
     if lang == 'ko': return f['msg']
@@ -485,7 +501,7 @@ def verdict_reason(r, lg):
     P = P1[lg]
     for lv in ('치명', '주의'):
         f = next((f for f in r['flags'] if f['level'] == lv), None)
-        if f: return flag_text(f, lg, r.get('info'), r.get('unit_m'))
+        if f: return flag_text_r(f, lg, r)
     if r['fidelity'] < 75: return P['sfail'].format(s=r['fidelity'])
     if r['fidelity'] < 90: return P['swarn'].format(s=r['fidelity'])
     return P['ok']
@@ -748,7 +764,7 @@ def _page(r, lg, hm, work, no, scn=(), sample_id=None, setting=None):
     lvl = (lambda f: f['level']) if ko else (lambda f: R['level'].get(LEVEL_KEY.get(f['level']), f['level']))
     def _li(f):
         d = f' <span class=s>({e(MORE_T.get(lg, MORE_T["en"])[1])})</span>' if f.get('derived') else ''
-        return f'<li><span class=lv style="background:{LEVEL_COL.get(f["level"], "#1a56db")}">{e(lvl(f))}</span> {e(flag_text(f, lg, r.get("info"), r.get("unit_m")))}{d}</li>'
+        return f'<li><span class=lv style="background:{LEVEL_COL.get(f["level"], "#1a56db")}">{e(lvl(f))}</span> {e(flag_text_r(f, lg, r))}{d}</li>'
     _top, _rest = flag_order(r['flags'])
     flags = (''.join(_li(f) for f in _top) + (f'<li class=more><details><summary>{e(MORE_T.get(lg, MORE_T["en"])[0].format(n=len(_rest)))}</summary><ul>'
              + ''.join(_li(f) for f in _rest) + '</ul></details></li>' if _rest else '')) or f'<li>{e(t["none"])}</li>'
