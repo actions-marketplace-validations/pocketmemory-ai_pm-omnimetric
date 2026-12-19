@@ -497,29 +497,12 @@ def flag_order(flags):
     return top, [f for f in fs if id(f) not in ids]
 
 
-LOCAL_T = {'ko': '한 곳만 달라졌습니다 — 가장 큰 차이 {v}(그 부품 크기의 {p:.2f}%), 나머지 표면은 원본과 같습니다.',
-           'en': 'Only one area differs — largest difference {v} ({p:.2f}% of that part\'s size); the rest of the surface matches the original.',
-           'ja': '1か所だけ異なります — 最大の差 {v}（その部品サイズの{p:.2f}%）、ほかの表面は元モデルと同じです。'}
-
-
-def local_change(r, f, lg):
-    """0.2.1 I-211: when the lead warning is HOLES but the difference sits in one place (95% of the surface within 1% of the max),
-    that max is over the reference limit and the result also has surface away from the original (moved, not just removed), say that first — a face moved 2 mm read as 'new holes 0.08%'. Wording only; verdict unchanged."""
-    if f.get('code') != 'HOLES' or f.get('soft'): return ''
-    m = r['metrics']['2_max_shape_error']; st = (r.get('inputs') or {}).get('studio_tol') or {}
-    lim = st.get('limit_pct_part') or 0.5
-    if not m.get('value') or m.get('p95') is None or m['p95'] > 0.01 * m['value'] or m['pct_part'] < lim: return ''
-    if not any(h.get('side') == 'result' and h.get('dist', 0) >= 0.5 * m['value'] for h in r.get('hotspots') or []): return ''   # a pure hole has nothing new on the result side
-    return LOCAL_T.get(lg, LOCAL_T['en']).format(v=_fmt(m['value'], r.get('unit_m')), p=m['pct_part'])
-
-
 def verdict_reason(r, lg):
     P = P1[lg]
     for lv in ('치명', '주의'):
         f = next((f for f in r['flags'] if f['level'] == lv), None)
         if f:
-            lo = local_change(r, f, lg)
-            return lo + ('' if lg == 'ja' else ' ') + re.split(r'(?<=\.)\s+|(?<=。)', flag_text_r(f, lg, r), maxsplit=1)[0] if lo else flag_text_r(f, lg, r)   # fact only; the 'reduce less' advice does not fit a moved face
+            return flag_text_r(f, lg, r)
     if r['fidelity'] < 75: return P['sfail'].format(s=r['fidelity'])
     if r['fidelity'] < 90: return P['swarn'].format(s=r['fidelity'])
     return P['ok']
