@@ -14,6 +14,9 @@ Verdicts, scores and report fingerprints for GLB, glTF, OBJ, STL and PLY pairs a
 - Report: problem-area close-ups now appear (they were never drawn in the public versions; a picture setting was missing).
 - Report: the "Original vs result" picture uses the view where the change shows most, instead of always the first view.
 - Report: when only one area moved (the rest of the surface matches), the first reason line says so with the largest difference, before the gap note. Verdict and score unchanged.
+- For AI agents and CI: `examples/agent/gate.py` compares two files, prints a short verdict JSON (`schema/verdict.schema.json`) and exits 0 on pass, 1 on review or fail, 2 when the pair could not be measured.
+- Issue form "Result looks wrong" (false alarm, missed problem, wrong number, or confirmed by an engineer).
+- Every push now re-checks the six example pairs on Windows, Linux and macOS (verdict, score and fingerprint must match `tests/expected_examples.json`).
 
 ## 0.2.0 — judge by your tolerance, opt-in (2026-12-17) · engine 2.9.9-rd31 (unchanged)
 
