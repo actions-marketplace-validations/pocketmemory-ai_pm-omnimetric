@@ -1,0 +1,21 @@
+name: regression
+# Every public example pair must keep its verdict, its key flags and its score (within 1.0).
+# Table: tests/expected_examples.json
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  examples:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: system libraries (Linux, README instructions)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgl1 libgomp1
+      - run: python -m pip install .
+      - name: compare every example with the expected table
+        run: python tests/check_examples.py
