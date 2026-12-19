@@ -83,8 +83,9 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
     if unit:                                                            
         um_ = {'mm': 0.001, 'cm': 0.01, 'm': 1.0, 'in': 0.0254}[unit]
         for M_ in (A, B):
-            if not getattr(M_, 'unit_authored', False) or getattr(M_, 'unit_m', None) is None: M_.unit_m = um_
-        notes.append(f'단위: 사용자가 정한 대로 1단위 = {unit}')
+            if not getattr(M_, 'unit_authored', False) or getattr(M_, 'unit_m', None) is None: M_.unit_m = um_; M_.unit_user = True
+        if any(getattr(M_, 'unit_user', False) for M_ in (A, B)): notes.append(f'단위: 사용자가 정한 대로 1단위 = {unit}')
+        else: notes.append(f'단위: --unit {unit}은 쓰지 않음 — STEP·IGES·IFC·단위가 적힌 USD는 파일의 단위를 씀')
     ua, ub = getattr(A, 'unit_m', None), getattr(B, 'unit_m', None)
     if ua and ub and abs(ub / ua - 1) > 1e-6 and getattr(A, 'unit_authored', True) and getattr(B, 'unit_authored', True):                                                                                                         
         B.V = B.V * (ub / ua); B.render_path = None
@@ -594,7 +595,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
                                                                                                              
                                                                                  
     unit_info = None
-    if unit:
+    if unit and getattr(A, 'unit_user', False):
         unit_info = dict(source='user', read_as=f'1단위 = 1{unit}(사용자 지정)', suspect_mm=False)
     elif unit_m is not None and os.path.splitext(str(orig))[1].lower() in ('.glb', '.gltf'):
         pdg = _named_part_diag(A, Fa)
