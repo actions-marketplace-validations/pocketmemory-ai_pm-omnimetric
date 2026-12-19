@@ -2,7 +2,7 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
-## 0.2.1 — STEP and English output fixes (not released yet) · engine 2.9.9-rd31
+## 0.2.1 — STEP and English output fixes, report pictures, agent gate example (2026-12-20) · engine 2.9.9-rd31
 
 Verdicts, scores and report fingerprints for GLB, glTF, OBJ, STL and PLY pairs are the same as in 0.2.0 (20 fixed cases checked). STEP pairs can change, as listed below.
 
