@@ -27,7 +27,7 @@ if f is None or r.get('verdict_code') is None:
     error('The report has no score or verdict, so this pair was not measured.')
 info = (r.get('info') or {}).get('score') if isinstance(r.get('info'), dict) else None
 v = {
-    'verdict': r.get('verdict_code'), 'score': round(float(f), 2), 'info_score': info,
+    'verdict': r.get('verdict_code'), 'score': round(float(f), 2), 'info_score': round(float(info), 2) if info is not None else None,
     'top_issues': sorted(({'code': x.get('code'), 'level': LEVEL.get(x.get('level'), x.get('level'))} for x in (r.get('flags') or [])),
                          key=lambda x: ['critical', 'warning', 'info'].index(x['level']) if x['level'] in LEVEL.values() else 3)[:5],
     'max_deviation_pct_part': round(float(((r.get('metrics') or {}).get('2_max_shape_error') or {}).get('pct_part', 0)), 2),
