@@ -731,6 +731,19 @@ def judge_text(r, lg):
     return T[2], T[3].format(tol=tl.get('tol_mm') or 0, why=JUDGE_WHY.get(lg, JUDGE_WHY['en']).get(j.get('reason'), j.get('reason')))
 
 
+STUDIO_T = {'ko': '고쳐야 하거나, 고객 규모 파일을 확인해야 하나요?', 'en': 'Need to fix it, or check customer-scale files?',
+            'ja': '修正が必要、または顧客規模のファイルを確認したいですか？'}
+STUDIO_URL = 'https://studio.pmautotwin.com'
+
+
+def studio_line(r, lg):
+    """0.2.1: one closing line with a link, only when the verdict is review or fail (never on pass). HTML only; report.json unchanged."""
+    if r.get('verdict') not in ('검토', '불합격'):
+        return ''
+    return (f"<p class=om-studio style='margin:14px 0 6px;font-size:var(--om-fs-sm,13px)'>{html.escape(STUDIO_T.get(lg, STUDIO_T['en']))} "
+            f"<a href='{STUDIO_URL}' target=_blank rel=noopener>PM AutoTwin Studio → {STUDIO_URL}</a></p>")
+
+
 def verdict_tag(r, lg):
     """판정 글자 뒤 꼬리표: 합격(허용 오차 기준)."""
     if not (r.get('judge') or {}).get('applied'): return ''
@@ -868,6 +881,7 @@ figure{{display:inline-block;margin:6px}}figure img{{max-width:520px;border:1px 
 <tr><td>{e(t["set"])}</td><td>{e(t["setv"].format(n=r["run"]["samples"], s=r["run"]["seed"], w=W, t=r["run"]["sec"]))}</td></tr>
 <tr><td>{e(P1[lg]["fp"])}</td><td><b>{e((r.get("repro") or {}).get("id", "—"))}</b> · {e(P1[lg]["fpn"])} · <span class=s>{e({"ko": "엔진 빌드", "en": "engine build", "ja": "エンジンビルド"}[lg])} {e(r.get("tool", "").replace("PM OmniMetric ", ""))}</span></td></tr>
 {f'<tr><td>{e(t["notes"])}</td><td><ul>{notes}</ul></td></tr>' if ko else ''}</table></section>
+{studio_line(r, lg)}
 {BR.footer(foot)}</main></html>'''
     from . import design                                                                                               
     from . import views                                                                                                       
