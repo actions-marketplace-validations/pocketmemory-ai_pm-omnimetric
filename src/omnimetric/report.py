@@ -609,6 +609,9 @@ def write(r, outdir, work='', no='OM-DRAFT', langs=('ko',), sample_id=None, sett
     os.makedirs(outdir, exist_ok=True)
     pub = {k: v for k, v in r.items() if not k.startswith('_')}
     json.dump(pub, open(os.path.join(outdir, 'report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=float)
+    if 'en' in langs:   # 0.2.1: English values (verdict, levels, flag sentences) for English users; report.json stays the checked original (fingerprint)
+        from omnimetric.cli import en_view
+        json.dump(en_view(r), open(os.path.join(outdir, 'report_en.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=float)
     hm = heatmap(r['_err']); Image.fromarray(hm).save(os.path.join(outdir, 'heatmap.png'))
     try: sc = scenes(r)                                                                           
     except Exception: sc = []
