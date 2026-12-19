@@ -13,4 +13,4 @@ Each button is a plain link:
 
 - Only the version and the fingerprint are filled in. No file, no path, no file name, no numbers from the user's model.
 - The web page on Hugging Face shows the same three links.
-- Count of "Confirmed / False alarm / Missed" per release goes into the CHANGELOG as a public accuracy log.
+- (정할 것 — 대표님 확인 전) Count of "Confirmed / False alarm / Missed" per release goes into the CHANGELOG as a public accuracy log.
