@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/pocketmemory-ai/pm-omnimetric/schema/verdict.schema.json",
+  "title": "OmniMetric gate verdict (short form for agents and CI)",
+  "type": "object",
+  "required": ["verdict", "score", "fingerprint"],
+  "properties": {
+    "verdict": {"enum": ["pass", "review", "fail"], "description": "pass = use as is; review = a person should look; fail = do not use"},
+    "score": {"type": "number", "minimum": 0, "maximum": 100, "description": "shape fidelity score"},
+    "info_score": {"type": ["number", "null"], "description": "structure and information kept, 0-100"},
+    "top_issues": {"type": "array", "maxItems": 5, "items": {
+      "type": "object", "required": ["code", "level"],
+      "properties": {"code": {"type": "string"}, "level": {"type": "string"}, "message": {"type": "string"}}}},
+    "max_deviation_pct_part": {"type": ["number", "null"], "description": "largest deviation, % of the part size"},
+    "report": {"type": "string", "description": "path or link to the full report (report.json / HTML)"},
+    "fingerprint": {"type": "string", "pattern": "^OMF-", "description": "reproducibility fingerprint; omnimetric-verify checks it"},
+    "version": {"type": "string"}
+  }
+}

@@ -5,6 +5,17 @@ body:
   - type: markdown
     attributes:
       value: Thanks. These details let us run exactly the same check. Please do not attach files you are not allowed to share.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of report is this?
+      options:
+        - "False alarm: it flags a problem that is not there"
+        - "Missed: there is a real problem it did not flag"
+        - "Wrong number: the verdict is right but a number is off"
+        - "Confirmed: the result matched what an engineer found (thank you)"
+    validations:
+      required: true
   - type: input
     id: version
     attributes:
