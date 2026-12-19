@@ -248,6 +248,22 @@ def _i18n():
     return _I18N_CACHE['d']
 
 
+MISSING_NAMED = {'ko': '부품 {n}개가 빠진 것으로 보임: {names} (한 부품의 조각은 한 번만 셈)',
+                 'en': '{n} part(s) likely missing: {names} (pieces of one part are counted once)',
+                 'ja': '{n}個の部品が欠落している可能性: {names}（1つの部品の断片は1回として数えます）'}
+
+
+def flag_text_r(f, lg, r):
+    """0.2.1: like flag_text, but the MISSING sentence counts parts by name when STEP pieces were grouped (same as the MCP answer)."""
+    if f.get('code') == 'MISSING':
+        from omnimetric import pieces
+        g = [c for c in pieces.group((r.get('collapsed_parts') or {}).values()) if c.get('kind') in ('사라짐', 'missing')]
+        if g and any(c.get('_pieces') for c in g):
+            names = [str(c['part']) for c in g]
+            return MISSING_NAMED.get(lg, MISSING_NAMED['en']).format(n=len(g), names=', '.join(names[:5]) + (' ...' if len(names) > 5 else ''))
+    return flag_text(f, lg, r.get('info'), r.get('unit_m'))
+
+
 def flag_text(f, lang, info=None, um=None):
     """웹 화면(i18n.js flagText)과 같은 방식: 엔진 코드 + 한국어 문장 속 숫자로 영어·일본어 문장을 다시 씀(모르는 코드는 원문 그대로)."""
     if lang == 'ko': return f['msg']
@@ -481,11 +497,29 @@ def flag_order(flags):
     return top, [f for f in fs if id(f) not in ids]
 
 
+LOCAL_T = {'ko': '한 곳만 달라졌습니다 — 가장 큰 차이 {v}(그 부품 크기의 {p:.2f}%), 나머지 표면은 원본과 같습니다.',
+           'en': 'Only one area differs — largest difference {v} ({p:.2f}% of that part\'s size); the rest of the surface matches the original.',
+           'ja': '1か所だけ異なります — 最大の差 {v}（その部品サイズの{p:.2f}%）、ほかの表面は元モデルと同じです。'}
+
+
+def local_change(r, f, lg):
+    """0.2.1 I-211: when the lead warning is HOLES but the difference sits in one place (95% of the surface within 1% of the max),
+    that max is over the reference limit and the result also has surface away from the original (moved, not just removed), say that first — a face moved 2 mm read as 'new holes 0.08%'. Wording only; verdict unchanged."""
+    if f.get('code') != 'HOLES' or f.get('soft'): return ''
+    m = r['metrics']['2_max_shape_error']; st = (r.get('inputs') or {}).get('studio_tol') or {}
+    lim = st.get('limit_pct_part') or 0.5
+    if not m.get('value') or m.get('p95') is None or m['p95'] > 0.01 * m['value'] or m['pct_part'] < lim: return ''
+    if not any(h.get('side') == 'result' and h.get('dist', 0) >= 0.5 * m['value'] for h in r.get('hotspots') or []): return ''   # a pure hole has nothing new on the result side
+    return LOCAL_T.get(lg, LOCAL_T['en']).format(v=_fmt(m['value'], r.get('unit_m')), p=m['pct_part'])
+
+
 def verdict_reason(r, lg):
     P = P1[lg]
     for lv in ('치명', '주의'):
         f = next((f for f in r['flags'] if f['level'] == lv), None)
-        if f: return flag_text(f, lg, r.get('info'), r.get('unit_m'))
+        if f:
+            lo = local_change(r, f, lg)
+            return lo + ('' if lg == 'ja' else ' ') + re.split(r'(?<=\.)\s+|(?<=。)', flag_text_r(f, lg, r), maxsplit=1)[0] if lo else flag_text_r(f, lg, r)   # fact only; the 'reduce less' advice does not fit a moved face
     if r['fidelity'] < 75: return P['sfail'].format(s=r['fidelity'])
     if r['fidelity'] < 90: return P['swarn'].format(s=r['fidelity'])
     return P['ok']
@@ -517,7 +551,7 @@ def scenes(r, k=3, size=320):
                 sc_ = abs(float(n @ c_)) + (0.2 if ci == 0 else 0)
                 if best is None or sc_ > best[0]: best = (sc_, c_)
         d = best[1] if best else cands[0] / np.linalg.norm(cands[0])
-        up = np.array([0, 1.0, 0]) if abs(d[1]) < 0.9 else np.array([0, 0, 1.0]); x = np.cross(up, d)                                                                            
+        up = np.array([0, 1.0, 0]) if abs(d[1]) < 0.9 else np.array([0, 0, 1.0]); x = np.cross(up, d); x /= np.linalg.norm(x); y = np.cross(d, x)   # 0.2.1 I-211: y was missing since 0.1.0, so problem-scene pictures never rendered                                                                            
         g = (np.arange(size) + .5) / size * 2 - 1; gx, gy = np.meshgrid(g * w, -g * w)
         O = p + d * 3 * w + gx[..., None] * x + gy[..., None] * y; O2 = O.reshape(-1, 3)
         rays = o3d.core.Tensor(np.concatenate([O2, np.broadcast_to(-d, O2.shape)], -1).astype(np.float32))
@@ -609,6 +643,9 @@ def write(r, outdir, work='', no='OM-DRAFT', langs=('ko',), sample_id=None, sett
     os.makedirs(outdir, exist_ok=True)
     pub = {k: v for k, v in r.items() if not k.startswith('_')}
     json.dump(pub, open(os.path.join(outdir, 'report.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=float)
+    if 'en' in langs:   # 0.2.1: English values (verdict, levels, flag sentences) for English users; report.json stays the checked original (fingerprint)
+        from omnimetric.cli import en_view
+        json.dump(en_view(r), open(os.path.join(outdir, 'report_en.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1, default=float)
     hm = heatmap(r['_err']); Image.fromarray(hm).save(os.path.join(outdir, 'heatmap.png'))
     try: sc = scenes(r)                                                                           
     except Exception: sc = []
@@ -745,7 +782,7 @@ def _page(r, lg, hm, work, no, scn=(), sample_id=None, setting=None):
     lvl = (lambda f: f['level']) if ko else (lambda f: R['level'].get(LEVEL_KEY.get(f['level']), f['level']))
     def _li(f):
         d = f' <span class=s>({e(MORE_T.get(lg, MORE_T["en"])[1])})</span>' if f.get('derived') else ''
-        return f'<li><span class=lv style="background:{LEVEL_COL.get(f["level"], "#1a56db")}">{e(lvl(f))}</span> {e(flag_text(f, lg, r.get("info"), r.get("unit_m")))}{d}</li>'
+        return f'<li><span class=lv style="background:{LEVEL_COL.get(f["level"], "#1a56db")}">{e(lvl(f))}</span> {e(flag_text_r(f, lg, r))}{d}</li>'
     _top, _rest = flag_order(r['flags'])
     flags = (''.join(_li(f) for f in _top) + (f'<li class=more><details><summary>{e(MORE_T.get(lg, MORE_T["en"])[0].format(n=len(_rest)))}</summary><ul>'
              + ''.join(_li(f) for f in _rest) + '</ul></details></li>' if _rest else '')) or f'<li>{e(t["none"])}</li>'
@@ -754,7 +791,7 @@ def _page(r, lg, hm, work, no, scn=(), sample_id=None, setting=None):
                     for c, v in r['collapsed_parts'].items())
     shapes = r['_imgs'].get('shape', [])
     if shapes:
-        sv = m['6_shape_visual']; order = list(range(len(shapes)))
+        sv = m['6_shape_visual']; order = sorted(range(len(shapes)), key=lambda i: (-int((np.abs(shapes[i][0].astype(int) - shapes[i][1].astype(int)).max(2) > 12).sum()), -int((shapes[i][0].min(2) < 240).sum())))   # 0.2.1 I-211: view where the change shows most, then the biggest (view 0 was a tall arm seen from the top)
         pick = order[:2] + ([sv['worst_view']] if sv['worst_view'] not in order[:2] else [])
         hv = hero_view(r) or {}; bi = hv.get('i', pick[0])                                                            
         if bi != pick[0]: pick = list(dict.fromkeys([bi, sv['worst_view']] + order[:2]))[:3]

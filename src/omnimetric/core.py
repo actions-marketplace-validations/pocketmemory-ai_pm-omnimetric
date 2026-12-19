@@ -83,8 +83,9 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
     if unit:                                                            
         um_ = {'mm': 0.001, 'cm': 0.01, 'm': 1.0, 'in': 0.0254}[unit]
         for M_ in (A, B):
-            if not getattr(M_, 'unit_authored', False) or getattr(M_, 'unit_m', None) is None: M_.unit_m = um_
-        notes.append(f'단위: 사용자가 정한 대로 1단위 = {unit}')
+            if not getattr(M_, 'unit_authored', False) or getattr(M_, 'unit_m', None) is None: M_.unit_m = um_; M_.unit_user = True
+        if any(getattr(M_, 'unit_user', False) for M_ in (A, B)): notes.append(f'단위: 사용자가 정한 대로 1단위 = {unit}')
+        else: notes.append(f'단위: --unit {unit}은 쓰지 않음 — STEP·IGES·IFC·단위가 적힌 USD는 파일의 단위를 씀')
     ua, ub = getattr(A, 'unit_m', None), getattr(B, 'unit_m', None)
     if ua and ub and abs(ub / ua - 1) > 1e-6 and getattr(A, 'unit_authored', True) and getattr(B, 'unit_authored', True):                                                                                                         
         B.V = B.V * (ub / ua); B.render_path = None
@@ -594,7 +595,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
                                                                                                              
                                                                                  
     unit_info = None
-    if unit:
+    if unit and getattr(A, 'unit_user', False):
         unit_info = dict(source='user', read_as=f'1단위 = 1{unit}(사용자 지정)', suspect_mm=False)
     elif unit_m is not None and os.path.splitext(str(orig))[1].lower() in ('.glb', '.gltf'):
         pdg = _named_part_diag(A, Fa)
@@ -613,7 +614,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
     pshift = []
     clear = None
                                                                                                   
-    mass = None; _mold = False
+    mass = None; _mold = False; _cp = None
     try:
         import trimesh as _tm
         def _mp(V, F):
@@ -633,6 +634,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
         pb_, ob_ = pp_bg.get('mpb') if pp_bg is not None else _mass_parts(B.V, Fb, Fwb, B.FP_clean, _part_keys(getattr(B, 'names', None), B.parts, getattr(B, 'chains', None)))
         use_ = sorted((set(pa_) | set(pb_)) - oa_ - ob_); ref_ = sorted(oa_ | ob_)
         va, ca, ia = _mass_total([pa_[k] for k in use_ if k in pa_]); vb, cb, ib = _mass_total([pb_[k] for k in use_ if k in pb_])
+        if not ref_ and va > 0 and vb > 0: _cp = (va, np.asarray(ca, float), vb, np.asarray(cb, float))  # 0.2.1: 모든 부품이 닫혔으면 CAD 값 비교도 부품별 합계로(맞닿은 면이 중복으로 지워져 부피·무게중심이 틀어지던 것)
         if va > 0:
             dv = 100 * (vb - va) / va; dc = float(np.linalg.norm(cb - ca)); di = float(100 * np.max(np.abs(ib - ia) / np.maximum(np.abs(ia), 1e-30)))
             mass = dict(volume_orig=va, volume_result=vb, volume_change_pct=dv, com_shift=dc, com_shift_pct_diag=100 * dc / diag,
@@ -663,8 +665,11 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
             def _cmp(vol, area, com):
                 return dict(volume_pct=None if not vol_cad else 100 * (vol - vol_cad) / vol_cad, area_pct=100 * (area - area_cad) / area_cad,
                             com_mm=1000 * float(np.linalg.norm(com - com_cad)) * unit_m)
-            ra = _cmp(_mp(A.V, Fa_u)[0] if _mold else 0, _area(A.V, Fa_u), np.asarray(_mp(A.V, Fa_u)[1]) if _mold else com_cad)                                    
-            rb = _cmp(_mp(B.V, Fb_u)[0] if _mold else 0, _area(B.V, Fb_u), np.asarray(_mp(B.V, Fb_u)[1]) if _mold else com_cad)
+            if _cp is not None:
+                ra = _cmp(_cp[0], _area(A.V, Fa), _cp[1]); rb = _cmp(_cp[2], _area(B.V, Fb), _cp[3])
+            else:
+              ra = _cmp(_mp(A.V, Fa_u)[0] if _mold else 0, _area(A.V, Fa_u), np.asarray(_mp(A.V, Fa_u)[1]) if _mold else com_cad)                                    
+              rb = _cmp(_mp(B.V, Fb_u)[0] if _mold else 0, _area(B.V, Fb_u), np.asarray(_mp(B.V, Fb_u)[1]) if _mold else com_cad)
             stepc = dict(cad=dict(volume_mm3=sp['volume_mm3'], area_mm2=sp['area_mm2']), orig_mesh=ra, result=rb)
             if (rb['volume_pct'] is not None and abs(rb['volume_pct']) > 2) or abs(rb['area_pct']) > 2 or rb['com_mm'] > 0.005 * diag * 1000 * unit_m:
                 flags.append(dict(level='주의' if preset == 'simulation' else '정보', code='STEP_PROPS',

@@ -2,6 +2,19 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## 0.2.1 — STEP and English output fixes (not released yet) · engine 2.9.9-rd31
+
+Verdicts, scores and report fingerprints for GLB, glTF, OBJ, STL and PLY pairs are the same as in 0.2.0 (20 fixed cases checked). STEP pairs can change, as listed below.
+
+- STEP and IGES: each part is read as one mesh, so a part is no longer split into pieces (one missing bolt is one missing part, not three).
+- A renamed top assembly (for example `jig` to `jig2`) is compared as the same assembly; renaming it alone no longer lowers the structure score.
+- `--unit` on the command line no longer rescales STEP, IGES or IFC files (they carry their own unit; distances were 1000 times too small with `--unit mm`). The report says the unit was not used.
+- English runs also write `report_en.json`: verdict, levels and flag sentences in English. `report.json` is unchanged and stays the file `omnimetric-verify` checks.
+- Report: when pieces of one part are grouped, the missing-part sentence counts parts by name (ko, en, ja), as the MCP answer does.
+- Report: problem-area close-ups now appear (they were never drawn in the public versions; a picture setting was missing).
+- Report: the "Original vs result" picture uses the view where the change shows most, instead of always the first view.
+- Report: when only one area moved (the rest of the surface matches), the first reason line says so with the largest difference, before the gap note. Verdict and score unchanged.
+
 ## 0.2.0 — judge by your tolerance, opt-in (2026-12-17) · engine 2.9.9-rd31 (unchanged)
 
 Without the new option, verdicts, scores and report fingerprints are the same as in 0.1.3.
