@@ -497,11 +497,29 @@ def flag_order(flags):
     return top, [f for f in fs if id(f) not in ids]
 
 
+LOCAL_T = {'ko': '한 곳만 달라졌습니다 — 가장 큰 차이 {v}(그 부품 크기의 {p:.2f}%), 나머지 표면은 원본과 같습니다.',
+           'en': 'Only one area differs — largest difference {v} ({p:.2f}% of that part\'s size); the rest of the surface matches the original.',
+           'ja': '1か所だけ異なります — 最大の差 {v}（その部品サイズの{p:.2f}%）、ほかの表面は元モデルと同じです。'}
+
+
+def local_change(r, f, lg):
+    """0.2.1 I-159: when the lead warning is HOLES but the difference sits in one place (95% of the surface within 1% of the max),
+    that max is over the reference limit and the result also has surface away from the original (moved, not just removed), say that first — a face moved 2 mm read as 'new holes 0.08%'. Wording only; verdict unchanged."""
+    if f.get('code') != 'HOLES' or f.get('soft'): return ''
+    m = r['metrics']['2_max_shape_error']; st = (r.get('inputs') or {}).get('studio_tol') or {}
+    lim = st.get('limit_pct_part') or 0.5
+    if not m.get('value') or m.get('p95') is None or m['p95'] > 0.01 * m['value'] or m['pct_part'] < lim: return ''
+    if not any(h.get('side') == 'result' and h.get('dist', 0) >= 0.5 * m['value'] for h in r.get('hotspots') or []): return ''   # a pure hole has nothing new on the result side
+    return LOCAL_T.get(lg, LOCAL_T['en']).format(v=_fmt(m['value'], r.get('unit_m')), p=m['pct_part'])
+
+
 def verdict_reason(r, lg):
     P = P1[lg]
     for lv in ('치명', '주의'):
         f = next((f for f in r['flags'] if f['level'] == lv), None)
-        if f: return flag_text_r(f, lg, r)
+        if f:
+            lo = local_change(r, f, lg)
+            return lo + ('' if lg == 'ja' else ' ') + re.split(r'(?<=\.)\s+|(?<=。)', flag_text_r(f, lg, r), maxsplit=1)[0] if lo else flag_text_r(f, lg, r)   # fact only; the 'reduce less' advice does not fit a moved face
     if r['fidelity'] < 75: return P['sfail'].format(s=r['fidelity'])
     if r['fidelity'] < 90: return P['swarn'].format(s=r['fidelity'])
     return P['ok']
@@ -533,7 +551,7 @@ def scenes(r, k=3, size=320):
                 sc_ = abs(float(n @ c_)) + (0.2 if ci == 0 else 0)
                 if best is None or sc_ > best[0]: best = (sc_, c_)
         d = best[1] if best else cands[0] / np.linalg.norm(cands[0])
-        up = np.array([0, 1.0, 0]) if abs(d[1]) < 0.9 else np.array([0, 0, 1.0]); x = np.cross(up, d)                                                                            
+        up = np.array([0, 1.0, 0]) if abs(d[1]) < 0.9 else np.array([0, 0, 1.0]); x = np.cross(up, d); x /= np.linalg.norm(x); y = np.cross(d, x)   # 0.2.1 I-159: y was missing since 0.1.0, so problem-scene pictures never rendered                                                                            
         g = (np.arange(size) + .5) / size * 2 - 1; gx, gy = np.meshgrid(g * w, -g * w)
         O = p + d * 3 * w + gx[..., None] * x + gy[..., None] * y; O2 = O.reshape(-1, 3)
         rays = o3d.core.Tensor(np.concatenate([O2, np.broadcast_to(-d, O2.shape)], -1).astype(np.float32))
@@ -773,7 +791,7 @@ def _page(r, lg, hm, work, no, scn=(), sample_id=None, setting=None):
                     for c, v in r['collapsed_parts'].items())
     shapes = r['_imgs'].get('shape', [])
     if shapes:
-        sv = m['6_shape_visual']; order = list(range(len(shapes)))
+        sv = m['6_shape_visual']; order = sorted(range(len(shapes)), key=lambda i: (-int((np.abs(shapes[i][0].astype(int) - shapes[i][1].astype(int)).max(2) > 12).sum()), -int((shapes[i][0].min(2) < 240).sum())))   # 0.2.1 I-159: view where the change shows most, then the biggest (view 0 was a tall arm seen from the top)
         pick = order[:2] + ([sv['worst_view']] if sv['worst_view'] not in order[:2] else [])
         hv = hero_view(r) or {}; bi = hv.get('i', pick[0])                                                            
         if bi != pick[0]: pick = list(dict.fromkeys([bi, sv['worst_view']] + order[:2]))[:3]

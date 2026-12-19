@@ -11,6 +11,9 @@ Verdicts, scores and report fingerprints for GLB, glTF, OBJ, STL and PLY pairs a
 - `--unit` on the command line no longer rescales STEP, IGES or IFC files (they carry their own unit; distances were 1000 times too small with `--unit mm`). The report says the unit was not used.
 - English runs also write `report_en.json`: verdict, levels and flag sentences in English. `report.json` is unchanged and stays the file `omnimetric-verify` checks.
 - Report: when pieces of one part are grouped, the missing-part sentence counts parts by name (ko, en, ja), as the MCP answer does.
+- Report: problem-area close-ups now appear (they were never drawn in the public versions; a picture setting was missing).
+- Report: the "Original vs result" picture uses the view where the change shows most, instead of always the first view.
+- Report: when only one area moved (the rest of the surface matches), the first reason line says so with the largest difference, before the gap note. Verdict and score unchanged.
 
 ## 0.2.0 — judge by your tolerance, opt-in (not released yet) · engine 2.9.9-rd31 (unchanged)
 
