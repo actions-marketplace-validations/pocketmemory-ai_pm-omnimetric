@@ -1,0 +1,12 @@
+{
+  "_note": "Regression table for the public examples. Run with --norender. Score must stay within 'tol' of 'score'; the verdict and the listed flags must match exactly. Update only together with a CHANGELOG entry.",
+  "tol": 1.0,
+  "cases": [
+    {"name": "same",      "a": "examples/00_base.glb",          "b": "examples/01_same.glb",                 "verdict": "pass",   "score": 100.0, "flags": []},
+    {"name": "holes",     "a": "examples/00_base.glb",          "b": "examples/04_holes.glb",                "verdict": "review", "score": 91.78, "flags": ["HOLES"]},
+    {"name": "bolts",     "a": "examples/00_base.glb",          "b": "examples/08_missing_bolts.glb",        "verdict": "fail",   "score": 87.03, "flags": ["MISSING"]},
+    {"name": "cell_screw","a": "examples/real/cell_base.glb",   "b": "examples/real/cell_missing_screw.glb", "verdict": "fail",   "score": 88.43, "flags": ["MISSING"]},
+    {"name": "cell_merged","a": "examples/real/cell_base.glb",  "b": "examples/real/cell_merged_no_names.glb","verdict": "fail",  "score": 100.0, "flags": ["PART_MERGE", "INFO_LOSS"]},
+    {"name": "cell_studio50","a": "examples/real/cell_studio_input.glb", "b": "examples/real/cell_studio_50pct.glb", "verdict": "pass", "score": 99.41, "flags": []}
+  ]
+}
