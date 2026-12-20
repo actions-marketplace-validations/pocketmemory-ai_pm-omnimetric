@@ -5,5 +5,5 @@ startCommand:
     type: object
     properties: {}
   commandFunction: |-
-    (config) => ({ command: 'uvx', args: ['--from', 'pm-omnimetric[mcp]==0.2.2', 'omnimetric-mcp'] })
+    (config) => ({ command: 'uvx', args: ['--from', 'pm-omnimetric[mcp]==0.2.3', 'omnimetric-mcp'] })
   exampleConfig: {}
