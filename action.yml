@@ -51,6 +51,13 @@ runs:
     - uses: actions/setup-python@v5
       with:
         python-version: '3.12'
+    - name: Linux graphics libraries for Open3D (no screen or GPU needed)
+      if: runner.os == 'Linux'
+      shell: bash
+      run: |
+        if ! ldconfig -p | grep -q libEGL.so.1 || ! ldconfig -p | grep -q libGL.so.1; then
+          sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgl1 libgomp1
+        fi
     - name: Install PM OmniMetric
       shell: bash
       env:
