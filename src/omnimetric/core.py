@@ -427,6 +427,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
         if shade and shade.get('bad_pct') is not None and shade['bad_pct'] > 2:
             flags.append(dict(level='주의' if preset == 'visual' else '정보', code='NORMAL_SHADING',
                               msg=f'꼭짓점 법선(음영) 어긋남 — 보이는 표면의 {shade["bad_pct"]:.1f}%에서 원본 음영 방향과 30° 넘게 다름(모양은 같아도 얼룩·검은 면으로 보일 수 있음)'))
+        elif shade and shade.get('flat_src'): notes.append('원본 꼭짓점 법선이 면마다 각진 법선(면 방향과 같음) → 결과에 없어도 뷰어가 같은 음영으로 그림')
         elif shade and shade.get('lost'): notes.append('원본엔 꼭짓점 법선이 있는데 결과엔 없음 — 뷰어가 다시 계산(각진·매끈 음영이 원본과 다를 수 있음)')
         if shade and shade.get('lost'):                                                                 
             flags.append(dict(level='정보', code='NORMALS_LOST', msg='꼭짓점 법선(음영 정보)이 결과에서 모두 빠짐 — 뷰어가 다시 계산하므로 곡면이 각지거나 원본과 다른 음영으로 보일 수 있음. 모양·판정에는 영향 없음',
@@ -723,6 +724,12 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
         import re as _re
         sa_ = set(na_); nb2 = {(_re.sub(r'_[0-9A-Za-z]{6}$', '', x) if _re.sub(r'_[0-9A-Za-z]{6}$', '', x) in sa_ else x) for x in nb_}                             
         kept = round(100 * len(sa_ & nb2) / max(len(sa_), 1), 1)
+    if kept is not None and getattr(A, 'parts', 0) == 1 and getattr(B, 'parts', 0) == 1 and str(orig).lower().endswith('.obj') and str(opt).lower().endswith('.obj'):
+        # I-216: 재질 없는 OBJ 는 trimesh 가 한 덩어리로 읽어 첫 이름만 남음 → 이름 유지 0% 오보. 파일 안 o/g 이름으로 셈(구조 칸과 같은 읽기)
+        try:
+            oa_ = {n['name'] for n in ST._from_obj(orig) if n['name']}; ob_ = {n['name'] for n in ST._from_obj(opt) if n['name']}
+            if len(oa_) > 1: kept = round(100 * len(oa_ & ob_) / len(oa_), 1)
+        except Exception: pass
     info_r = None; st_cmp = None
     try: st_cmp = ST.compare(ST.extract(getattr(A, 'struct_src', None) or orig), ST.extract(getattr(B, 'struct_src', None) or opt))
     except Exception as e: notes.append(f'정보·구조 비교 실패: {type(e).__name__}')
@@ -764,7 +771,9 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
                                                                                                               
     if info and st_cmp and st_cmp.get('parts_raw'):
         ma_, mb_ = st_cmp['parts_raw']; nda_, ndb_ = st_cmp.get('nodes') or [None, None]
-        if ma_ and mb_ and (mb_ > PART_SPLIT_RATIO * ma_ or mb_ < ma_ / PART_SPLIT_RATIO):
+        pc_ = st_cmp.get('parts') or [None, None]   # I-217: 부품 주인 기준 수(조각은 부모 하나)가 기준 안이면 메시만 재질별로 나뉜 것(IFC→USD) → 묶음은 살아 있음
+        grp_ok_ = bool(pc_[0] and pc_[1] and pc_[0] / PART_SPLIT_RATIO <= pc_[1] <= pc_[0] * PART_SPLIT_RATIO)
+        if ma_ and mb_ and not grp_ok_ and (mb_ > PART_SPLIT_RATIO * ma_ or mb_ < ma_ / PART_SPLIT_RATIO):
             sp_ = mb_ > ma_; nd_ = '' if nda_ is None else f' · 노드 {nda_:,} → {ndb_:,}개'
             nde_ = '' if nda_ is None else f' · nodes {nda_:,} → {ndb_:,}'; ndj_ = '' if nda_ is None else f'・ノード {nda_:,} → {ndb_:,}個'
             flags.append(dict(level='정보' if (not sp_ and rext_ in ONE_MESH_EXT) else '주의', code='PART_SPLIT' if sp_ else 'PART_MERGE', args=dict(orig=ma_, result=mb_, nodes=[nda_, ndb_], ratio=PART_SPLIT_RATIO),                                                 

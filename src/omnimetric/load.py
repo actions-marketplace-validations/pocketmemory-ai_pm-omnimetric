@@ -109,7 +109,8 @@ def _ifc_to_glb(path, out):
         while True:
             sh = it.get(); g = sh.geometry
             V = np.asarray(g.verts, float).reshape(-1, 3); F = np.asarray(g.faces, int).reshape(-1, 3)
-            if len(F):
+            V = V[:, [0, 2, 1]] * np.array([1.0, 1.0, -1.0])   # I-217: IFC 는 Z 위 → 다른 형식(GLB·USD Y 위로 맞춤)과 같은 Y 위로(빠진 축 바꿈으로 IFC↔USD 거짓 불합격)
+            if len(F) and sh.type not in ('IfcSpace', 'IfcOpeningElement'):   # I-217: 방 부피·구멍 자리는 실제 형상이 아님(변환기도 숨김)
                 el = f.by_id(sh.id); nm = (el.Name or el.is_a()) if el else sh.type
                 sc.add_geometry(trimesh.Trimesh(V, F, process=False), node_name=f'{nm}#{sh.guid}', geom_name=sh.guid)
             if not it.next(): break

@@ -74,6 +74,8 @@ FIXED_EN = {
     '크기·위치가 크게 달라 최대 오차 정밀 재계산은 생략(판정은 이미 불합격)': 'Size and position differ greatly, so the precise max-error recalculation was skipped (verdict is already fail)',
     '크기·위치가 크게 달라 독립 재측정은 생략(판정은 이미 불합격)': 'Size and position differ greatly, so the independent re-measurement was skipped (verdict is already fail)',
     '날카로운 모서리 없음 → 모서리 보존은 계산 제외': 'No sharp edges -> edge preservation excluded from the calculation',
+    '원본 꼭짓점 법선이 면마다 각진 법선(면 방향과 같음) → 결과에 없어도 뷰어가 같은 음영으로 그림':
+        'The original vertex normals are flat (same as face directions), so viewers draw the same shading even though the result has none',
     '원본엔 꼭짓점 법선이 있는데 결과엔 없음 — 뷰어가 다시 계산(각진·매끈 음영이 원본과 다를 수 있음)':
         'The original has vertex normals but the result does not - the viewer recomputes them (faceted/smooth shading may differ from the original)',
     '원본에 색·텍스처가 없음 → 텍스처 점수 해당 없음(가중치 재분배)': 'The original has no color/texture -> texture score not applicable (weights redistributed)',

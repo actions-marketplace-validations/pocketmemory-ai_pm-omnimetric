@@ -105,7 +105,15 @@ def shading_normals(A, B, Fa, Fb, fia, bya, pidb, byab, Na, nab, w, deg=30.0):
     두 파일 모두 그 부품에 법선이 있을 때만. 면 방향 자체가 달라진 곳(모서리 건너편 등, 면 법선 20° 넘게 차이)은 형상 지표 몫이라 뺌."""
     ha, hb = getattr(A, 'HVN', None), getattr(B, 'HVN', None)
     if ha is None or not ha.any(): return None
-    if hb is None or not hb.any(): return dict(lost=True, bad_pct=None)
+    if hb is None or not hb.any():
+        try:   # I-218: 원본 법선이 면마다 각진 법선(면 법선과 0.5° 안)이면 빠져도 뷰어가 같은 음영으로 그림
+            F_ = np.asarray(A.F); VN_ = np.asarray(A.VN, float); VN_ = VN_ / np.maximum(np.linalg.norm(VN_, axis=1, keepdims=True), 1e-30)
+            ok = ha[np.asarray(A.FP)] & (np.abs(VN_[F_[:, 0]]).sum(1) > 0); c_ = np.cos(np.radians(0.5))   # 면의 세 꼭짓점 법선이 같으면 각진 법선
+            same = (np.einsum('ij,ij->i', VN_[F_[:, 0]], VN_[F_[:, 1]]) > c_) & (np.einsum('ij,ij->i', VN_[F_[:, 0]], VN_[F_[:, 2]]) > c_)
+            if ok.sum() >= 100 and float(same[ok].mean()) >= 0.95:
+                return dict(lost=False, bad_pct=None, flat_src=True)
+        except Exception: pass
+        return dict(lost=True, bad_pct=None)
     pa, pb = A.FP_clean[fia], B.FP_clean[pidb]
     na = _interp(A.VN, Fa, fia, bya); nb = _interp(B.VN, Fb, pidb, byab)
     la, lb = np.linalg.norm(na, axis=1), np.linalg.norm(nb, axis=1)
