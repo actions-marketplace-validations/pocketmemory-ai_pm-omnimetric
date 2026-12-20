@@ -2,7 +2,7 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
-## 0.2.2 — gate command and GitHub Action (unreleased)
+## 0.2.2 — gate command and GitHub Action (2026-12-20) · engine 2.9.9-rd31
 
 Verdicts, scores and report fingerprints are the same as in 0.2.1.
 
