@@ -1,0 +1,9 @@
+# Smithery listing config: runs the MCP server locally over stdio (no hosted server, files never leave the user's machine).
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties: {}
+  commandFunction: |-
+    (config) => ({ command: 'uvx', args: ['--from', 'pm-omnimetric[mcp]==0.2.2', 'omnimetric-mcp'] })
+  exampleConfig: {}
