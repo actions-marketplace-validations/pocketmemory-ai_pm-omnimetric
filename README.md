@@ -6,6 +6,7 @@
 [![Python](https://img.shields.io/pypi/pyversions/pm-omnimetric)](https://pypi.org/project/pm-omnimetric/)
 [![install-test](https://github.com/pocketmemory-ai/pm-omnimetric/actions/workflows/install-test.yml/badge.svg)](https://github.com/pocketmemory-ai/pm-omnimetric/actions/workflows/install-test.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/pocketmemory-ai/pm-omnimetric/blob/main/LICENSE)
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-PM%20OmniMetric%20gate-blue?logo=github)](https://github.com/marketplace/actions/pm-omnimetric-gate)
 [![Try it on Hugging Face](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-sm.svg)](https://huggingface.co/spaces/pocketmemory-ai/omnimetric?utm_source=github&utm_medium=readme&utm_campaign=omnimetric-launch)
 [![pocketmemory-ai/pm-omnimetric MCP server](https://glama.ai/mcp/servers/pocketmemory-ai/pm-omnimetric/badges/score.svg)](https://glama.ai/mcp/servers/pocketmemory-ai/pm-omnimetric)
 
@@ -149,7 +150,7 @@ omnimetric gate original.step converted.glb            # 0 = pass, 1 = review or
 omnimetric gate original.step converted.glb --allow-review --json-out verdict.json
 ```
 
-In GitHub Actions, the same gate is one step. It writes the verdict to the job summary and keeps the full report as an artifact:
+In GitHub Actions, the same gate is one step ([PM OmniMetric gate on GitHub Marketplace](https://github.com/marketplace/actions/pm-omnimetric-gate)). It writes the verdict to the job summary and keeps the full report as an artifact:
 
 ```yaml
 - uses: pocketmemory-ai/pm-omnimetric@v0.2.2
