@@ -27,6 +27,11 @@ from mcp.types import ToolAnnotations
 from omnimetric.checkapi import ALLOWED, TIMEOUT, _cmd, _env, check as _check  # noqa: F401  (shared with omnimetric batch)
 
 mcp = FastMCP("pm-omnimetric")
+try:   # 0.2.3: serverInfo.version 이 mcp 라이브러리 번호(1.30.0)로 나가던 것 → 우리 패키지 번호
+    from importlib.metadata import version as _pkg_version
+    mcp._mcp_server.version = _pkg_version("pm-omnimetric")
+except Exception:
+    pass
 
 
 @mcp.tool(annotations=ToolAnnotations(title="PM OmniMetric check", readOnlyHint=False, destructiveHint=False,
