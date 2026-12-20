@@ -140,6 +140,25 @@ In a script or CI job, add `--fail-on fail` (or `--fail-on review`) and the comm
 omnimetric original.glb optimized.glb --out result --brief --fail-on fail
 ```
 
+### Gate for AI agents and CI (one line)
+
+`omnimetric gate` prints a short verdict JSON ([schema](schema/verdict.schema.json)) and exits `0` only on pass, so an agent or a pipeline can stop a bad conversion before it is used:
+
+```bash
+omnimetric gate original.step converted.glb            # 0 = pass, 1 = review or fail, 2 = could not measure
+omnimetric gate original.step converted.glb --allow-review --json-out verdict.json
+```
+
+In GitHub Actions, the same gate is one step. It writes the verdict to the job summary and keeps the full report as an artifact:
+
+```yaml
+- uses: pocketmemory-ai/pm-omnimetric@v0.2.2
+  with:
+    original: models/robot.step
+    converted: build/robot.glb
+    extras: step          # pip extras for your formats (step, usd, ifc); none for GLB/OBJ/STL/PLY
+```
+
 ### More about the result
 
 `report.json` is UTF-8. On Windows, read it with `open(path, encoding="utf-8")`.

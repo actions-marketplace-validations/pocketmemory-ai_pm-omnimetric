@@ -208,10 +208,13 @@ def main(argv=None):
     if '--demo' in (sys.argv[1:] if argv is None else list(argv)):   # 0.1.3: try it with no files
         from omnimetric import demo
         return demo.main((sys.argv[1:] if argv is None else list(argv)))
+    if (sys.argv[1:] if argv is None else list(argv))[:1] == ['gate']:   # 0.2.2: exit gate for agents and CI (exit 0 only on pass)
+        from omnimetric import gate
+        return gate.main((sys.argv[1:] if argv is None else list(argv))[1:])
     if (sys.argv[1:] if argv is None else list(argv))[:1] == ['batch']:   # 0.1.3: check a folder, one-page summary
         from omnimetric import batch
         return batch.main((sys.argv[1:] if argv is None else list(argv))[1:])
-    ap = argparse.ArgumentParser(epilog='Try it with no files: omnimetric --demo. Check a whole folder: omnimetric batch ORIGINALS RESULTS. Use it from an AI tool (MCP): omnimetric mcp-config prints a ready-to-paste setting.'); ap.add_argument('orig'); ap.add_argument('opt')
+    ap = argparse.ArgumentParser(epilog='Try it with no files: omnimetric --demo. Check a whole folder: omnimetric batch ORIGINALS RESULTS. Gate for agents and CI: omnimetric gate ORIGINAL CONVERTED. Use it from an AI tool (MCP): omnimetric mcp-config prints a ready-to-paste setting.'); ap.add_argument('orig'); ap.add_argument('opt')
     ap.add_argument('--preset', default='general'); ap.add_argument('--out'); ap.add_argument('--brief', action='store_true')
     ap.add_argument('--unit', choices=['mm', 'cm', 'm', 'in'], help='file unit for GLB/OBJ/STL/PLY (these formats store no unit; default is the glTF standard, metres). USD/IFC/STEP keep their own unit'); ap.add_argument('--norender', action='store_true'); ap.add_argument('--align', action='store_true'); ap.add_argument('--tol-mm', type=float); ap.add_argument('--total-kg', type=float, help='total mass in kg (scale or datasheet); for USD with physics values, adds the scale-factor line')
     ap.add_argument('--work', default='', help="'Work:' line on the cover, e.g. 'decimated for web viewer' (leave empty for a stand-alone check)"); ap.add_argument('--issue', action='store_true', help='issue a report number OM-YYMM-0001 for delivery')

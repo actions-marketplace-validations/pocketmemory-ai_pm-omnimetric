@@ -1,0 +1,38 @@
+name: gate-action
+# Runs this repository's own GitHub Action on the example pairs, so the action is checked on every push.
+on:
+  push:
+  pull_request:
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {converted: examples/01_same.glb, allow: 'false', expect: pass, outcome: success}
+          - {converted: examples/08_missing_bolts.glb, allow: 'false', expect: fail, outcome: failure}
+          - {converted: examples/04_holes.glb, allow: 'true', expect: review, outcome: success}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5   # same Python as the action, so it finds this checkout
+        with:
+          python-version: '3.12'
+      - name: Install this checkout (not the PyPI release)
+        run: python -m pip install --quiet .
+      - id: g
+        continue-on-error: true
+        uses: ./
+        with:
+          original: examples/00_base.glb
+          converted: ${{ matrix.converted }}
+          allow-review: ${{ matrix.allow }}
+          version: ''
+      - name: Check the result
+        env:
+          V: ${{ steps.g.outputs.verdict }}
+          O: ${{ steps.g.outcome }}
+        run: |
+          echo "verdict=$V outcome=$O"
+          test "$V" = "${{ matrix.expect }}"
+          test "$O" = "${{ matrix.outcome }}"

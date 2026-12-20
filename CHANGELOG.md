@@ -2,6 +2,14 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## 0.2.2 — gate command and GitHub Action (unreleased)
+
+Verdicts, scores and report fingerprints are the same as in 0.2.1.
+
+- `omnimetric gate ORIGINAL CONVERTED`: the agent and CI gate is now a built-in command (short verdict JSON, exit 0 only on pass, `--allow-review`, `--json-out`, `--preset`, `--unit`, `--tol-mm`). `examples/agent/gate.py` now calls it.
+- GitHub Action (`action.yml`): `uses: pocketmemory-ai/pm-omnimetric@v0.2.2` with `original` and `converted`; outputs `verdict` and `score`, writes the job summary and keeps the report as an artifact.
+- The verdict JSON now carries the package version in `version`.
+
 ## 0.2.1 — STEP and English output fixes, report pictures, agent gate example (2026-12-20) · engine 2.9.9-rd31
 
 Verdicts, scores and report fingerprints for GLB, glTF, OBJ, STL and PLY pairs are the same as in 0.2.0 (20 fixed cases checked). STEP pairs can change, as listed below.

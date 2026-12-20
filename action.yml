@@ -1,0 +1,112 @@
+name: PM OmniMetric gate
+description: Check that a converted or optimized 3D file still matches its original. Fails the step unless the verdict is pass.
+author: Pocket Memory
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  original:
+    description: Path to the original file (STEP, IGES, IFC, USD, GLB, glTF, OBJ, STL, PLY, DAE)
+    required: true
+  converted:
+    description: Path to the converted or optimized file
+    required: true
+  preset:
+    description: general (viewing, sharing), simulation (physics, robots) or visual (rendering)
+    required: false
+    default: general
+  unit:
+    description: Unit of GLB/OBJ/STL/PLY files (mm, cm, m, in). Leave empty for metres
+    required: false
+    default: ''
+  tol-mm:
+    description: Optional tolerance line in millimetres, shown in the report
+    required: false
+    default: ''
+  allow-review:
+    description: Also pass the step when the verdict is review
+    required: false
+    default: 'false'
+  extras:
+    description: pip extras for the formats you check, e.g. "step,usd,ifc" (GLB/OBJ/STL/PLY need none)
+    required: false
+    default: ''
+  version:
+    description: pm-omnimetric version to install (empty = latest)
+    required: false
+    default: ''
+outputs:
+  verdict:
+    description: pass, review, fail or error
+    value: ${{ steps.gate.outputs.verdict }}
+  score:
+    description: Shape fidelity score, 0-100
+    value: ${{ steps.gate.outputs.score }}
+  verdict-json:
+    description: Path to the short verdict JSON
+    value: ${{ steps.gate.outputs.verdict-json }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+    - name: Install PM OmniMetric
+      shell: bash
+      env:
+        OM_EXTRAS: ${{ inputs.extras }}
+        OM_VERSION: ${{ inputs.version }}
+      run: |
+        pkg="pm-omnimetric"
+        if [ -n "$OM_EXTRAS" ]; then pkg="pm-omnimetric[$OM_EXTRAS]"; fi
+        if [ -n "$OM_VERSION" ]; then pkg="$pkg==$OM_VERSION"; fi
+        python -m pip install --quiet "$pkg"
+    - name: Run the gate
+      id: gate
+      shell: bash
+      env:
+        OM_ORIGINAL: ${{ inputs.original }}
+        OM_CONVERTED: ${{ inputs.converted }}
+        OM_PRESET: ${{ inputs.preset }}
+        OM_UNIT: ${{ inputs.unit }}
+        OM_TOL: ${{ inputs.tol-mm }}
+        OM_ALLOW: ${{ inputs.allow-review }}
+      run: |
+        out="$RUNNER_TEMP/omnimetric_gate"; mkdir -p "$out"
+        args=("$OM_ORIGINAL" "$OM_CONVERTED" --preset "$OM_PRESET" --out "$out" --json-out "$out/verdict.json")
+        [ -n "$OM_UNIT" ] && args+=(--unit "$OM_UNIT")
+        [ -n "$OM_TOL" ] && args+=(--tol-mm "$OM_TOL")
+        [ "$OM_ALLOW" = "true" ] && args+=(--allow-review)
+        set +e; omnimetric gate "${args[@]}"; rc=$?; set -e
+        python - "$out/verdict.json" <<'PY' >> "$GITHUB_OUTPUT"
+        import json, sys
+        try:
+            v = json.load(open(sys.argv[1], encoding='utf-8'))
+        except Exception:
+            v = {'verdict': 'error'}
+        print('verdict=%s' % v.get('verdict', 'error'))
+        print('score=%s' % ('' if v.get('score') is None else v['score']))
+        PY
+        echo "verdict-json=$out/verdict.json" >> "$GITHUB_OUTPUT"
+        python - "$out/verdict.json" <<'PY' >> "$GITHUB_STEP_SUMMARY"
+        import json, sys
+        try:
+            v = json.load(open(sys.argv[1], encoding='utf-8'))
+        except Exception:
+            v = {'verdict': 'error', 'message': 'no verdict file'}
+        print('### PM OmniMetric gate: **%s**' % v.get('verdict'))
+        if 'score' in v:
+            print('Shape score %s, information %s, largest deviation %s%% of the part' % (v.get('score'), v.get('info_score'), v.get('max_deviation_pct_part')))
+            for i in v.get('top_issues') or []:
+                print('- %s (%s)' % (i.get('code'), i.get('level')))
+        else:
+            print(v.get('message', ''))
+        PY
+        exit $rc
+    - name: Keep the report
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: omnimetric-gate-report
+        path: ${{ runner.temp }}/omnimetric_gate
+        if-no-files-found: ignore
