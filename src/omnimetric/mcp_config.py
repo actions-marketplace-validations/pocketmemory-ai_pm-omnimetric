@@ -11,7 +11,7 @@ import sysconfig
 
 NAME = "pm-omnimetric"
 TARGETS = ("claude-desktop", "cursor", "vscode", "claude-code")
-UVX = ["uvx", "--from", "pm-omnimetric[mcp]", "omnimetric-mcp"]
+UVX = ["uvx", "--python", "3.12", "--from", "pm-omnimetric[mcp]", "omnimetric-mcp"]
 
 
 def _p(path):

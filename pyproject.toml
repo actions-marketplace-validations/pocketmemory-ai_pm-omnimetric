@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pm-omnimetric"
-version = "0.2.3"
+version = "0.2.3.post1"
 description = "PM OmniMetric — check what a converted or optimized 3D model kept from its original (shape, parts, structure)."
 readme = "README.md"
 license = "Apache-2.0"
