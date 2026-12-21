@@ -196,8 +196,8 @@ def _selftest() -> int:
         return 1
     print("OK, ready to connect. Next, add the server to your AI app:")
     print("  installed with pip:  omnimetric mcp-config [claude-desktop|cursor|vscode|claude-code]   (prints the setting)")
-    print('  with uv, Claude Code:  claude mcp add --scope user pm-omnimetric -- uvx --from "pm-omnimetric[mcp]" omnimetric-mcp')
-    print('  with uv, other apps:  {"mcpServers": {"pm-omnimetric": {"command": "uvx", "args": ["--from", "pm-omnimetric[mcp]", "omnimetric-mcp"]}}}')
+    print('  with uv, Claude Code:  claude mcp add --scope user pm-omnimetric -- uvx --python 3.12 --from "pm-omnimetric[mcp]" omnimetric-mcp')
+    print('  with uv, other apps:  {"mcpServers": {"pm-omnimetric": {"command": "uvx", "args": ["--python", "3.12", "--from", "pm-omnimetric[mcp]", "omnimetric-mcp"]}}}')
     return 0
 
 

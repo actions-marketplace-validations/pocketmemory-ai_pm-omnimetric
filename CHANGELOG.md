@@ -2,6 +2,12 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## 0.2.3.post1 — install fix for new Python (2026-12-21) · engine 2.9.9-rd31
+
+Packaging only; results are the same as 0.2.3.
+
+- `uvx`/`uv` on a computer without a suitable Python picked Python 3.15, where open3d has no wheel yet, so the install failed. The package now declares Python 3.10–3.14. The install lines (README, `omnimetric mcp-config`, `--selftest` hints, MCP registry entry) now pass `--python 3.12` to uvx, because uvx picks its Python before it reads the package's Python range.
+
 ## 0.2.3 — IFC vs USD/GLB, USD normals, OBJ names, clearer AI tool description (2026-12-21) · engine 2.9.9-rd31
 
 The six bundled example cases give the same verdicts and scores as in 0.2.2. Results can change for the pairs listed below.

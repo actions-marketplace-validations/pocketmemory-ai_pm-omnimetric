@@ -4,12 +4,12 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pm-omnimetric"
-version = "0.2.3"
+version = "0.2.3.post1"
 description = "PM OmniMetric — check what a converted or optimized 3D model kept from its original (shape, parts, structure)."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
-requires-python = ">=3.10"
+requires-python = ">=3.10,<3.15"
 authors = [{ name = "PocketMemory", email = "contact@pmautotwin.com" }]
 keywords = [
   "3d", "mesh", "glb", "gltf", "openusd", "ifc", "step", "cad",

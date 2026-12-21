@@ -263,17 +263,17 @@ Two ways to set it up. Both take a few minutes the first time (about 1 GB of lib
 1. Run this once in a terminal. It installs everything, starts the server the way your app will and checks an example pair. The first start takes longer than most apps wait, so do it here first:
 
    ```bash
-   uvx --from "pm-omnimetric[mcp]" omnimetric-mcp --selftest    # ends with "OK, ready to connect"
+   uvx --python 3.12 --from "pm-omnimetric[mcp]" omnimetric-mcp --selftest    # ends with "OK, ready to connect"
    ```
 
    The example it checks has two bolts removed on purpose, so "verdict fail, missing parts: bolt3, bolt4" is the expected result.
 
 2. Add the server to your app:
-   - Claude Code: run `claude mcp add --scope user pm-omnimetric -- uvx --from "pm-omnimetric[mcp]" omnimetric-mcp`, then check with `claude mcp list` (or `/mcp` inside Claude Code).
+   - Claude Code: run `claude mcp add --scope user pm-omnimetric -- uvx --python 3.12 --from "pm-omnimetric[mcp]" omnimetric-mcp`, then check with `claude mcp list` (or `/mcp` inside Claude Code).
    - Claude Desktop, Cursor and others: paste this into the app's MCP settings file (Claude Desktop: Settings > Developer > Edit Config; see Option B for where the file is and how to add to a file that already has servers), then restart the app:
 
    ```json
-   {"mcpServers": {"pm-omnimetric": {"command": "uvx", "args": ["--from", "pm-omnimetric[mcp]", "omnimetric-mcp"]}}}
+   {"mcpServers": {"pm-omnimetric": {"command": "uvx", "args": ["--python", "3.12", "--from", "pm-omnimetric[mcp]", "omnimetric-mcp"]}}}
    ```
 
 **Option B: with pip (no uv needed).** Install, test, then let the checker print the setting for you, with the full path of your installation filled in. If you use a virtual environment, activate it first (or run the commands from its `Scripts` or `bin` folder):
