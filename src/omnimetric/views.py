@@ -150,7 +150,7 @@ T8 = {'ko': dict(comp_l='원본 연결 덩어리(붙은 면끼리 묶은 수 · 
                  rel='이 점의 부품(크기 {L} mm) 대비 {p}%', relmax='부품 크기 대비 비율이 가장 큰 곳',
                  src='OmniMetric 기본 기준(업계 표준 아님) — --tol-mm 으로 공차를 주면 그 값으로 판정',
                  crit_rs='고객 공차 미지정 · 참고 기준 = 그 부품 크기({L} mm)의 {p}%', crit_rw='부품마다 기준이 다름: {w} — 기준에 가장 가까운 곳도 부품 크기 대비 {q}%{at}', at='(크기 {L} mm 부품)', crit_rx='부품마다 기준이 다름: {w} — 부품 크기 대비 비율이 가장 큰 곳 {q}%{at}',
-                 basis='판정 근거: {d}', all_ok='판정 항목 {ids} {n}개 모두 합격', by_flags=' — 판정({v})은 위 경고 알림에서 나옴', mix='판정 항목 {n}개 중 {c}', refs=' · 참고(판정 제외): {ids}',
+                 basis='판정 근거: {d}', all_ok='판정 항목 {ids} {n}개 모두 합격', by_flags=' — 판정({v})은 위 경고 알림에서 나옴', by_info=' — {ids} 항목이 있어도 경고 알림은 정보뿐이라 전체 판정은 합격', mix='판정 항목 {n}개 중 {c}', refs=' · 참고(판정 제외): {ids}',
                  jn={'pass_': '합격', 'pass': '합격', 'warn': '주의', 'fail': '불합격'},
                  set_tip='감축 설정은 변환 때 고른 값 — 괄호 안 감소율은 이 리포트가 두 파일의 면을 직접 세어 낸 실제 값이라 설정과 같지 않을 수 있음',
                  set_cad=' · 원본이 CAD(STEP 등)라 면이 없어 이 리포트가 직접 삼각형으로 나눠 셈(변환 도구가 나눈 면 수와 다를 수 있음)',
@@ -161,7 +161,7 @@ T8 = {'ko': dict(comp_l='원본 연결 덩어리(붙은 면끼리 묶은 수 · 
                  rel='{p}% of this point\'s part (size {L} mm)', relmax='largest share of part size',
                  src='OmniMetric default reference (not an industry standard) — pass your tolerance with --tol-mm to judge against it',
                  crit_rs='No customer tolerance · reference = {p}% of that part\'s size ({L} mm)', crit_rw='the limit differs per part: {w} — even the closest point is {q}% of its part size{at}', at=' (part size {L} mm)', crit_rx='the limit differs per part: {w} — largest share of part size {q}%{at}',
-                 basis='Verdict basis: {d}', all_ok='all {n} judged items pass ({ids})', by_flags=' — the {v} verdict comes from the warnings listed above', mix='{n} judged items: {c}', refs=' · reference only (not judged): {ids}',
+                 basis='Verdict basis: {d}', all_ok='all {n} judged items pass ({ids})', by_flags=' — the {v} verdict comes from the warnings listed above', by_info=' — the review on {ids} raised only an info note (no caution), so the overall verdict stays Pass', mix='{n} judged items: {c}', refs=' · reference only (not judged): {ids}',
                  jn={'pass_': 'pass', 'pass': 'pass', 'warn': 'review', 'fail': 'fail'},
                  set_tip='The reduction setting is the value chosen at conversion — the reduction in brackets is counted by this report from the faces of both files, so it can differ from the setting',
                  set_cad=' · the original is CAD (STEP etc.) with no faces, so this report triangulates it itself (can differ from the converter\'s face count)',
@@ -172,7 +172,7 @@ T8 = {'ko': dict(comp_l='원본 연결 덩어리(붙은 면끼리 묶은 수 · 
                  rel='この点の部品（寸法 {L} mm）比 {p}%', relmax='部品寸法比が最も大きい箇所',
                  src='OmniMetric 標準基準（業界標準ではありません）— --tol-mm で許容差を指定するとその値で判定',
                  crit_rs='お客様の許容差 未指定 · 参考基準 = その部品寸法（{L} mm）の {p}%', crit_rw='基準は部品ごとに異なる：{w} — 基準に最も近い箇所も部品寸法比 {q}%{at}', at='（寸法 {L} mm の部品）', crit_rx='基準は部品ごとに異なる：{w} — 部品寸法比が最も大きい箇所 {q}%{at}',
-                 basis='判定の根拠：{d}', all_ok='判定項目 {ids} の {n} 項目すべて合格', by_flags=' — 判定（{v}）は上の警告から', mix='判定項目 {n} 項目：{c}', refs=' · 参考（判定対象外）：{ids}',
+                 basis='判定の根拠：{d}', all_ok='判定項目 {ids} の {n} 項目すべて合格', by_flags=' — 判定（{v}）は上の警告から', by_info=' — {ids} の要確認は情報のみ（注意なし）のため、総合判定は合格', mix='判定項目 {n} 項目：{c}', refs=' · 参考（判定対象外）：{ids}',
                  jn={'pass_': '合格', 'pass': '合格', 'warn': '要確認', 'fail': '不合格'},
                  set_tip='削減設定は変換時に選んだ値 — 括弧内の削減率は本レポートが両ファイルの面を直接数えた実際の値のため、設定と一致しないことがある',
                  set_cad=' · 元モデルは CAD（STEP など）で面がないため、本レポートが自ら三角形に分割して数える（変換ツールの面数と異なる場合あり）',
@@ -520,6 +520,8 @@ def apply(t, r, lg, sample_id=None, setting=None, unset='—', jw=None):
         else: d8 = L8['mix'].format(n=len(jids), c=' · '.join(f"{w} {len(v)} ({sep.join(v)})" for w, v in cnt.items()))
         if r.get('verdict') in ('검토', '불합격') and all(j in ('pass', 'pass_') for k, j in jr if j != 'ref'):
             d8 += L8['by_flags'].format(v={'ko': r['verdict'], 'en': {'검토': 'Review', '불합격': 'Fail'}[r['verdict']], 'ja': {'검토': '要確認', '불합격': '不合格'}[r['verdict']]}[lg])
+        elif r.get('verdict') == '합격' and any(j == 'warn' for k, j in jr):   # I-224: 큰 글씨 '합격·주의 없음'과 근거 줄 '검토 1'이 엇갈려 보이던 것
+            d8 += L8['by_info'].format(ids=sep.join(k for k, j in jr if j == 'warn'))
         basis = L8['basis'].format(d=d8) + (L8['refs'].format(ids=sep.join(rids_ref)) if rids_ref else '')
         t = t.replace("<p class=hero-limit>", f"<p class=hero-basis>{X0}{e(basis)}{X1_}</p><p class=hero-limit>", 1)
 
