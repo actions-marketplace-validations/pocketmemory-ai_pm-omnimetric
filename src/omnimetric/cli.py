@@ -170,7 +170,7 @@ def _read_fail(e):
     """0.1.1: 입력 파일을 읽다가 난 오류(잘림·손상)면 그 파일 이름, 아니면 None.
     이미 쉬운 말이 있는 오류(파일 없음·빈 파일·확장자 바꾸기·압축 GLB 등)는 그대로 둔다."""
     import re
-    if isinstance(e, (MemoryError, OSError, KeyboardInterrupt)): return None   # not a damaged file: memory, permissions, disk
+    if isinstance(e, (MemoryError, OSError, KeyboardInterrupt, ImportError)): return None   # not a damaged file: memory, permissions, disk, missing module(0.2.3)
     m = str(e); known = any(re.match(p, m) for p, _ in ERR_EN)
     if known and not any(re.match(p, m) for p in READ_FAIL): return None
     path = None; tb = e.__traceback__
@@ -187,6 +187,10 @@ def _error(a, stage, e, out_hint=None):
                orig=os.path.basename(a.orig) if a is not None else None, opt=os.path.basename(a.opt) if a is not None else None,
                time=datetime.datetime.now().isoformat(timespec='seconds'), trace=traceback.format_exc().strip().splitlines()[-6:])
     rf = _read_fail(e) if stage == 'evaluate' else None
+    if isinstance(e, ImportError) and (getattr(e, 'name', '') or '').split('.')[0] == 'pxr':   # 0.2.3: USD 지원을 안 깐 경우 — '파일 손상'이 아님
+        err.update(reason='missing_usd_support',
+                   msg_ko='USD 파일을 읽으려면 USD 지원을 함께 설치해야 합니다: pip install "pm-omnimetric[usd]"',
+                   msg_en='Reading USD files needs the optional USD support: pip install "pm-omnimetric[usd]"')
     if rf:   # 0.1.1: plain words instead of the parser's error; the original message stays in 'msg' and 'detail'
         err.update(reason='file_unreadable', file=rf, detail=err['msg_en'], msg_ko=READ_FAIL_T['ko'].format(f=rf), msg_en=READ_FAIL_T['en'].format(f=rf))
     out = a.out if a is not None else out_hint

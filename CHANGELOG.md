@@ -2,6 +2,16 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## 0.2.3 — IFC vs USD/GLB, USD normals, OBJ names, clearer AI tool description (2026-12-21) · engine 2.9.9-rd31
+
+The six bundled example cases give the same verdicts and scores as in 0.2.2. Results can change for the pairs listed below.
+
+- IFC original vs USD or GLB result: the IFC is turned Y-up like the converted file, and IfcSpace (room volumes) and openings are left out, so a correct conversion is no longer failed for an axis or room mismatch. Parts split by material are compared as one part.
+- USD results: vertex normals are read, so a USD result that has normals no longer gets a false "normals lost" note. If USD support is not installed, the message says how to add it.
+- OBJ without materials: part names from `o`/`g` lines are kept, so the name retention score is no longer 0%.
+- Originals with flat (faceted) normals no longer get a "normals lost" note when the result keeps them flat.
+- MCP: `serverInfo.version` is the package version; the tool description now says when to use it (after converting, reducing or AI-editing a 3D file) and the server tells the agent to treat it as an exit gate. `SKILL.md` is at the repository top.
+
 ## 0.2.2 — gate command and GitHub Action (2026-12-20) · engine 2.9.9-rd31
 
 Verdicts, scores and report fingerprints are the same as in 0.2.1.

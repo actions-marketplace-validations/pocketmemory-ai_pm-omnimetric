@@ -10,7 +10,7 @@
 [![Try it on Hugging Face](https://huggingface.co/datasets/huggingface/badges/resolve/main/open-in-hf-spaces-sm.svg)](https://huggingface.co/spaces/pocketmemory-ai/omnimetric?utm_source=github&utm_medium=readme&utm_campaign=omnimetric-launch)
 [![pocketmemory-ai/pm-omnimetric MCP server](https://glama.ai/mcp/servers/pocketmemory-ai/pm-omnimetric/badges/score.svg)](https://glama.ai/mcp/servers/pocketmemory-ai/pm-omnimetric)
 
-PM OmniMetric compares an original 3D model with its converted or optimized copy and gives you a report of what was kept, what was lost and where: shape, parts, names and structure.
+PM OmniMetric compares an original 3D model with its converted, optimized or AI-edited copy and gives you a report of what was kept, what was lost and where: shape, parts, names and structure. Use it to validate a CAD-to-USD, IFC-to-USD or STEP-to-GLB conversion, to check a decimated mesh before release, or as an MCP server so an AI agent compares its own 3D output with the original before handing it on.
 
 **No install needed to try it:** drop two files into the [browser demo on Hugging Face](https://huggingface.co/spaces/pocketmemory-ai/omnimetric?utm_source=github&utm_medium=readme&utm_campaign=omnimetric-launch) (GLB, glTF, OBJ, STL or PLY, up to 50 MB each). For your own files, install it and everything runs on your computer.
 
@@ -153,7 +153,7 @@ omnimetric gate original.step converted.glb --allow-review --json-out verdict.js
 In GitHub Actions, the same gate is one step ([PM OmniMetric gate on GitHub Marketplace](https://github.com/marketplace/actions/pm-omnimetric-gate)). It writes the verdict to the job summary and keeps the full report as an artifact:
 
 ```yaml
-- uses: pocketmemory-ai/pm-omnimetric@v0.2.2
+- uses: pocketmemory-ai/pm-omnimetric@v0.2.3
   with:
     original: models/robot.step
     converted: build/robot.glb

@@ -26,14 +26,28 @@ from mcp.types import ToolAnnotations
 
 from omnimetric.checkapi import ALLOWED, TIMEOUT, _cmd, _env, check as _check  # noqa: F401  (shared with omnimetric batch)
 
-mcp = FastMCP("pm-omnimetric")
+mcp = FastMCP("pm-omnimetric", instructions=(
+    "PM OmniMetric checks that a 3D file still matches its original after it was converted, optimized or edited. "
+    "When another tool (Blender, a CAD or USD tool, a decimator, an AI model) has changed a 3D file, call omnimetric_check "
+    "with the original and the new file before using or delivering the new one. "
+    "If the verdict is fail, do not hand the file on: report the missing parts and flags, fix or redo the step, and check again. "
+    "For many results of one original use omnimetric_check_folder; to confirm a saved report was not altered use omnimetric_verify. "
+    "Everything runs on this computer; files are not uploaded."))
+try:   # 0.2.3: serverInfo.version 이 mcp 라이브러리 번호(1.30.0)로 나가던 것 → 우리 패키지 번호
+    from importlib.metadata import version as _pkg_version
+    mcp._mcp_server.version = _pkg_version("pm-omnimetric")
+except Exception:
+    pass
 
 
 @mcp.tool(annotations=ToolAnnotations(title="PM OmniMetric check", readOnlyHint=False, destructiveHint=False,
                                      idempotentHint=True, openWorldHint=False))
 def omnimetric_check(original_path: str, optimized_path: str, unit: str = None,
                      preset: str = "general", tol_mm: float = None, out_dir: str = None, judge: str = "score") -> dict:
-    """Check whether an optimized (lighter) 3D file still matches its original, with PM OmniMetric.
+    """Compare a converted, optimized or AI-edited 3D file with its original and return pass / review / fail, with missing parts by name.
+
+    Use it after any CAD/IFC/USD/GLB conversion, mesh decimation or AI edit, before the file is handed on
+    (to a simulator, a customer or the next tool). Works as an exit gate: on fail, do not pass the file on.
 
     Runs on this computer only; the files are not uploaded anywhere.
     Returns a one-sentence summary (verdict, missing part names, critical causes, tolerance), the verdict (pass / review / fail), the shape fidelity score (0-100), the information and
