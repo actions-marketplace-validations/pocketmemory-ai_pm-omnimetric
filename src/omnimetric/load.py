@@ -37,6 +37,7 @@ def _from_usd(path, tmpdir):
     st = Usd.Stage.Open(path)
     cache = UsdGeom.XformCache()
     Vs, Fs, cols, off, parts = [], [], [], 0, 0
+    Ns, has_n = [], True   # 0.2.3: USD 법선을 읽는다(전엔 안 읽어 USD 결과마다 NORMALS_LOST 오경보)
     has_c = False
     uniq = {}                                                                                
     for p in st.Traverse():                                       
@@ -59,6 +60,26 @@ def _from_usd(path, tmpdir):
         tris = np.asarray(tris, np.int64)
         uniq[str(p.GetPrimInPrototype().GetPath()) if p.IsInstanceProxy() else str(p.GetPath())] = int(len(tris))
         Vs.append(pts); Fs.append(tris + off); off += len(pts); parts += 1
+        nv = None
+        if has_n:
+            na = UsdGeom.PrimvarsAPI(p).GetPrimvar('normals')
+            if na and na.HasValue():
+                nval, interp, nidx = na.Get(), na.GetInterpolation(), na.GetIndices()
+            else:
+                nval, interp, nidx = m.GetNormalsAttr().Get(), m.GetNormalsInterpolation(), None
+            if nval is not None and len(nval):
+                nval = np.asarray(nval, np.float64)
+                if nidx is not None and len(nidx): nval = nval[np.asarray(nidx)]
+                if interp in ('vertex', 'varying') and len(nval) == len(pts):
+                    nv = nval
+                elif interp == 'faceVarying' and len(nval) == len(idx):
+                    nv = np.zeros((len(pts), 3)); np.add.at(nv, idx, nval)
+            if nv is None:
+                has_n = False
+            else:
+                nv = nv @ M[:3, :3]
+                ln = np.linalg.norm(nv, axis=1, keepdims=True); nv = np.divide(nv, ln, out=np.zeros_like(nv), where=ln > 0)
+                Ns.append(nv)
         dc = UsdGeom.PrimvarsAPI(p).GetPrimvar('displayColor')
         c = dc.Get() if dc and dc.HasValue() else None
         if c is not None and len(c): has_c = True
@@ -68,11 +89,14 @@ def _from_usd(path, tmpdir):
             cols.append(np.tile(np.asarray(c[0] if c is not None and len(c) else (0.7, 0.7, 0.7)), (len(pts), 1)))
     up = UsdGeom.GetStageUpAxis(st); mpu = UsdGeom.GetStageMetersPerUnit(st)
     V = np.vstack(Vs); F = np.vstack(Fs); C = np.vstack(cols)
+    N = np.vstack(Ns) if has_n and Ns else None
     if up == 'Z':                                                  
         V = V[:, [0, 2, 1]] * np.array([1, 1, -1])
-    tm = trimesh.Trimesh(V, F, vertex_colors=(np.clip(C, 0, 1) * 255).astype(np.uint8), process=False)
+        if N is not None: N = N[:, [0, 2, 1]] * np.array([1, 1, -1])
+    tm = trimesh.Trimesh(V, F, vertex_colors=(np.clip(C, 0, 1) * 255).astype(np.uint8), vertex_normals=N, process=False)
     out = os.path.join(tmpdir, os.path.basename(path) + '.glb'); tm.export(out)
     _from_usd.last_colors = np.clip(C, 0, 1)
+    _from_usd.last_normals = N
     return V, F, parts, out, int(sum(uniq.values())), has_c, [f'USD upAxis={up}, metersPerUnit={mpu}' + ('' if UsdGeom.StageHasAuthoredMetersPerUnit(st) else ' (파일에 없음 — 기본값)')]
 
 
@@ -85,7 +109,8 @@ def _ifc_to_glb(path, out):
         while True:
             sh = it.get(); g = sh.geometry
             V = np.asarray(g.verts, float).reshape(-1, 3); F = np.asarray(g.faces, int).reshape(-1, 3)
-            if len(F):
+            V = V[:, [0, 2, 1]] * np.array([1.0, 1.0, -1.0])   # I-217: IFC 는 Z 위 → 다른 형식(GLB·USD Y 위로 맞춤)과 같은 Y 위로(빠진 축 바꿈으로 IFC↔USD 거짓 불합격)
+            if len(F) and sh.type not in ('IfcSpace', 'IfcOpeningElement'):   # I-217: 방 부피·구멍 자리는 실제 형상이 아님(변환기도 숨김)
                 el = f.by_id(sh.id); nm = (el.Name or el.is_a()) if el else sh.type
                 sc.add_geometry(trimesh.Trimesh(V, F, process=False), node_name=f'{nm}#{sh.guid}', geom_name=sh.guid)
             if not it.next(): break
@@ -212,6 +237,8 @@ def load(path, tmpdir=None):
         V, F, parts, rp, nu, hc, n = _from_usd(path, tmpdir); notes += n
         m = Mesh(V, F, parts, hc, False, rp, _sha1(path), notes)
         m.VC, m.UV, m.FP, m.TEX, m.FAC = (_from_usd.last_colors if hc else np.full((len(V), 3), 0.7)), np.zeros((len(V), 2)), np.zeros(len(F), int), [None], [np.ones(3)]
+        _N = getattr(_from_usd, 'last_normals', None)   # 0.2.3: USD 법선(없으면 예전처럼 '없음')
+        m.VN = _N if _N is not None else np.zeros((len(V), 3)); m.HVN = np.array([_N is not None], bool)
         m.struct_src = path; m.unit_m = float(n[0].split('metersPerUnit=')[1].split()[0]) if 'metersPerUnit=' in n[0] else None
         m.unit_authored = '기본값' not in n[0]
         m.nF_unique = nu

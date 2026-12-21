@@ -1,6 +1,6 @@
 ---
 name: pm-omnimetric
-description: Check that an optimized (lighter, decimated, converted) 3D file still matches its original — shape, missing parts, holes, part names and structure — with PM OmniMetric, on this computer. Use after reducing polygons, converting CAD/IFC/USD to GLB or USD, or before handing a 3D asset to someone else.
+description: Compare a converted, optimized or AI-edited 3D file with its original — shape, missing parts, holes, part names and structure — with PM OmniMetric, on this computer. Use after reducing polygons, converting CAD/IFC/STEP/USD to GLB or USD, after another tool or AI model changed a 3D file, or before handing a 3D asset on. On fail, do not hand the file on.
 ---
 
 # PM OmniMetric check
