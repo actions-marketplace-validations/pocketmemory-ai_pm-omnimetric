@@ -91,6 +91,12 @@ def _mark(E, shapes, cam, cps, wv):
                 zoom=zoom, seen=best > 0)
 
 
+def _mapmiss(r, t):
+    """I-227: 빠진 부품은 색 지도에 점 하나로만 보임 → 이름을 지도 아래에 적는다."""
+    n = sorted({str(v.get('part') or '') for v in (r.get('collapsed_parts') or {}).values() if v.get('kind') == '사라짐'} - {''})
+    return f"<p class=s><b>{html.escape(t['mapmiss'].format(n=', '.join(n[:5]) + (' …' if len(n) > 5 else '')))}</b></p>" if n else ''
+
+
 def _tint(img, m, col=(242, 107, 58), a=0.6):
     """원본 그림에서 결과에 없는(달라진) 픽셀만 주황으로 — 무엇이 빠졌는지 한눈에."""
     out = img.astype(float).copy(); out[m] = out[m] * (1 - a) + np.array(col) * a; return out.round().astype(np.uint8)
@@ -187,7 +193,7 @@ TX = {
             total='종합 보존 점수', total_ex='위 7개 점수의 가중 평균(해당 없는 지표는 빼고 다시 나눔)',
             basis='오차 기준: 각 부품(연결된 덩어리)의 크기 대비. 한 덩어리 모델이면 전체 대각선 대비와 같음.',
             imp='밖에서 보이는 표면 {v:.1f}%만 색·법선 비교',
-            map='오차 지도', mapn='원본 표면을 차이 크기로 칠함: 회색(작음) → 호박 → 빨강(오차가 부품 크기의 2% 이상이거나, 얇은 부분 두께의 절반 이상 = 붕괴)', same='같은 방향 비교',
+            map='오차 지도', mapmiss='결과에 없는 부품(칠할 면이 없어 색으로 안 보임): {n} — 첫 장 동그라미 그림을 보세요', mapn='원본 표면을 차이 크기로 칠함: 회색(작음) → 호박 → 빨강(오차가 부품 크기의 2% 이상이거나, 얇은 부분 두께의 절반 이상 = 붕괴)', same='같은 방향 비교',
             repro='재현 정보', orig='원본', res='결과', faces='면', open='열린 모서리', color='색', tex='텍스처', set='설정',
             setv='표본 {n:,} · 씨앗 {s} · 계산 {t}초', notes='메모'),
  'en': dict(lang='en', title='PM OmniMetric Report', sub='Against the original · Purpose: {p} · {same}',
@@ -208,7 +214,7 @@ TX = {
             total='Overall retention score', total_ex='Weighted mean of the 7 scores above (N/A metrics are left out and the weights re-divided)',
             basis='Error basis: relative to the size of each part (connected piece). For a one-piece model this equals the overall diagonal.',
             imp='Color and normals are compared only on the {v:.1f}% of surface visible from outside',
-            map='Error map', mapn='Original surface colored by deviation: grey (small) → amber → red (error of 2% of part size or more, or at least half of the local thickness = collapse)', same='Same-view comparison',
+            map='Error map', mapmiss='Missing in the result (no surface left to color, so it does not show here): {n} — see the circled picture on the first page', mapn='Original surface colored by deviation: grey (small) → amber → red (error of 2% of part size or more, or at least half of the local thickness = collapse)', same='Same-view comparison',
             repro='Reproduction', faces='faces', open='open edges', color='color', tex='texture', set='Settings',
             setv='samples {n:,} · seed {s} · compute {t} s', notes='Engine notes (Korean original)'),
  'ja': dict(lang='ja', title='PM OmniMetric レポート', sub='原本との比較 · 用途基準：{p} · {same}',
@@ -229,7 +235,7 @@ TX = {
             total='総合保持スコア', total_ex='上の7つのスコアの加重平均（該当なしの指標は除いて重みを再配分）',
             basis='誤差の基準：各部品（つながった塊）の大きさに対する比。1つの塊のモデルなら全体の対角線に対する比と同じ。',
             imp='色・法線は外から見える表面 {v:.1f}% のみ比較',
-            map='誤差マップ', mapn='原本の表面を差の大きさで色分け：グレー（小）→ 琥珀 → 赤（誤差が部品サイズの2%以上、またはその部分の厚みの半分以上 = 崩れ）', same='同じ方向での比較',
+            map='誤差マップ', mapmiss='結果にない部品（塗る面がないため色では見えません）: {n} — 1ページ目の丸印の図を参照', mapn='原本の表面を差の大きさで色分け：グレー（小）→ 琥珀 → 赤（誤差が部品サイズの2%以上、またはその部分の厚みの半分以上 = 崩れ）', same='同じ方向での比較',
             repro='再現情報', faces='面', open='開いたエッジ', color='色', tex='テクスチャ', set='設定',
             setv='サンプル {n:,} · シード {s} · 計算 {t}秒', notes='エンジンのメモ（韓国語の原文）'),
 }
@@ -856,7 +862,7 @@ figure{{display:inline-block;margin:6px}}figure img{{max-width:520px;border:1px 
 <tr><td><b>{e(t["total"])}</b></td><td colspan=2 class=num><b>{r["fidelity"]:.2f}</b></td><td>{e(t["total_ex"])}</td></tr></table>
 <p class=s>{e(t["basis"])}<br>
 {e(t["imp"].format(v=imp["visible_pct"]))}</p></section>
-<section><h3>{e(mapt)}</h3><img src="data:image/png;base64,{_b64(hm)}" style="max-width:100%"><p class=s>{e(t["mapn"])}</p></section>
+<section><h3>{e(mapt)}</h3><img src="data:image/png;base64,{_b64(hm)}" style="max-width:100%"><p class=s>{e(t["mapn"])}</p>{_mapmiss(r, t)}</section>
 <section><h3>{e(t["same"])}</h3><div class=views>{views}</div></section>
 <section><h3>{e(t["repro"])}</h3><table>
 <tr><td>{e(orig_l)}</td><td>{e(os.path.basename(O["path"]))} · SHA-1 {_sha_full(O["path"], O["sha1"])} · {t["faces"]} {O["tris"]:,} · {t["open"]} {O["open_edges"]:,} · {t["color"]} {yn(O["color"])} · {t["tex"]} {yn(O["texture"])}</td></tr>

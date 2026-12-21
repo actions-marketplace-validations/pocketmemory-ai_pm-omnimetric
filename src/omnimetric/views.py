@@ -23,7 +23,7 @@ TXT = {
                cond='측정 조건 요약', uq='고유 형상',
                parts='부품별 최대 차이 순위', parts_s='원본 표면 표본 점 → 결과까지 거리, 부품(연결된 덩어리)별 최대 · 표본 점 기준 참고 값(측정 최대는 표 G1)',
                ph=('순위', '부품', '최대 차이', '표본 점', '상태'), only='불합격·주의만 보기', sort='차이 큰 순', g1here='G1 최대 지점 포함',
-               st=dict(fail='불합격', warn='주의', ref='참고'), noparts='부품별 값 없음(단위 정보 없음 또는 표본 없음)',
+               st=dict(fail='불합격', warn='주의', ref='참고'), miss='결과에 없음', noparts='부품별 값 없음(단위 정보 없음 또는 표본 없음)',
                fix='고칠 곳', nofix='고칠 곳 없음 — 치명·주의 항목이 없습니다.', fixh=('부품·항목', '이유', '고치는 방법(제안)'),
                aud='검수형 리포트', a_no='리포트 번호', a_date='날짜', a_eng='엔진', a_preset='용도 기준', a_draft='자체 점검 — 발행된 리포트 아님',
                a_tbl='1. 지표 표', a_over='2. 종합 판정', a_score='참고: 종합 점수 {s} / 100 (판정은 위 표와 판정 규칙으로 정함)',
@@ -48,7 +48,7 @@ TXT = {
                cond='Measurement summary', uq='Unique geometry',
                parts='Per-part max difference ranking', parts_s='Distance from original surface sample points to the result, max per part (connected piece) · sample-based reference (measured max is G1)',
                ph=('Rank', 'Part', 'Max difference', 'Sample points', 'Status'), only='Fail / review only', sort='Largest first', g1here='contains the G1 max point',
-               st=dict(fail='Fail', warn='Review', ref='Ref.'), noparts='No per-part values (no unit or no samples)',
+               st=dict(fail='Fail', warn='Review', ref='Ref.'), miss='Missing in result', noparts='No per-part values (no unit or no samples)',
                fix='What to fix', nofix='Nothing to fix — no fail or review items.', fixh=('Part / item', 'Reason', 'How to fix (suggestion)'),
                aud='Audit report', a_no='Report no.', a_date='Date', a_eng='Engine', a_preset='Use case', a_draft='Self-check — not an issued report',
                a_tbl='1. Metrics table', a_over='2. Overall verdict', a_score='Reference: overall score {s} / 100 (the verdict is set by the table and the verdict rules)',
@@ -73,7 +73,7 @@ TXT = {
                cond='測定条件の要約', uq='固有形状',
                parts='部品別 最大差ランキング', parts_s='元モデル表面のサンプル点から結果までの距離、部品（連結した塊）ごとの最大・サンプル点に基づく参考値（実測最大は表の G1）',
                ph=('順位', '部品', '最大差', 'サンプル点', '状態'), only='不合格・要確認のみ', sort='差の大きい順', g1here='G1 最大点を含む',
-               st=dict(fail='不合格', warn='要確認', ref='参考'), noparts='部品別の値なし（単位情報またはサンプルなし）',
+               st=dict(fail='不合格', warn='要確認', ref='参考'), miss='結果になし', noparts='部品別の値なし（単位情報またはサンプルなし）',
                fix='修正箇所', nofix='修正箇所なし — 不合格・要確認の項目はありません。', fixh=('部品・項目', '理由', '修正方法（提案）'),
                aud='検査用レポート', a_no='レポート番号', a_date='日付', a_eng='エンジン', a_preset='用途基準', a_draft='セルフチェック — 正式発行のレポートではありません',
                a_tbl='1. 指標表', a_over='2. 総合判定', a_score='参考：総合スコア {s} / 100（判定は上の表と判定規則で決まります）',
@@ -337,7 +337,7 @@ def part_rows(r):
         out.append(dict(id=int(c), name=str(v.get('part') or f'#{int(c)}'), mm=round(1000 * float(d[sel].max()) * um, 3),
                         pct=None if Lp is None else round(100 * float((d[sel] / Lp[sel]).max()), 3), n=int(sel.sum()), st=st,
                         kind=v.get('kind'), center=v.get('center'), worst=worst is not None and int(c) == int(worst)))
-    out.sort(key=lambda p: (-p['mm'], p['id']))
+    out.sort(key=lambda p: (p['kind'] != '사라짐', -p['mm'], p['id']))   # I-227: 빠진 부품은 거리 0 → 맨 위로
     return out
 
 
@@ -532,7 +532,7 @@ def apply(t, r, lg, sample_id=None, setting=None, unset='—', jw=None):
         return int(np.argmin(dd)) if dd else None
     prow = ''.join(f"<tr data-j={p['st']} data-mm={p['mm']:.3f}" + (f" data-scene={scene_of(p)}" if scene_of(p) is not None else '') +
                    f"><td class=num>{i + 1}</td><td>{e(p['name'])}" + (f" <span class=s>({T['g1here']})</span>" if p['worst'] else '') +
-                   f"</td><td class=num>{p['mm']:.3f} mm" + (f"<br><span class=s>{T['rel'].format(p['pct'])}</span>" if p.get('pct') is not None else '') + f"</td><td class=num>{p['n']:,}</td><td><b class='om-j om-j--{p['st']}'>{SYM[p['st']]} {T['st'][p['st']]}</b></td></tr>" for i, p in enumerate(P))
+                   (f"</td><td class=num><b>{T['miss']}</b>" if p.get('kind') == '사라짐' else f"</td><td class=num>{p['mm']:.3f} mm" + (f"<br><span class=s>{T['rel'].format(p['pct'])}</span>" if p.get('pct') is not None else '')) + f"</td><td class=num>{p['n']:,}</td><td><b class='om-j om-j--{p['st']}'>{SYM[p['st']]} {T['st'][p['st']]}</b></td></tr>" for i, p in enumerate(P))
     parts_sec = (f"<section class=parts data-v=e><h3>{T['parts']}</h3><p class=s>{T['parts_s']}</p>"
                  f"<div class=om-ctl><label><input type=checkbox data-om-only> {T['only']}</label> <button type=button class=om-btn data-om-sort>{T['sort']} ↕</button> "
                  f"<button type=button class=om-btn data-om-csv>{T['csv']}</button></div>"
