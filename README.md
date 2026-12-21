@@ -153,7 +153,7 @@ omnimetric gate original.step converted.glb --allow-review --json-out verdict.js
 In GitHub Actions, the same gate is one step ([PM OmniMetric gate on GitHub Marketplace](https://github.com/marketplace/actions/pm-omnimetric-gate)). It writes the verdict to the job summary and keeps the full report as an artifact:
 
 ```yaml
-- uses: pocketmemory-ai/pm-omnimetric@v0.2.2
+- uses: pocketmemory-ai/pm-omnimetric@v0.2.3
   with:
     original: models/robot.step
     converted: build/robot.glb
