@@ -10,7 +10,14 @@
     "info_score": {"type": ["number", "null"], "description": "structure and information kept, 0-100"},
     "top_issues": {"type": "array", "maxItems": 5, "items": {
       "type": "object", "required": ["code", "level"],
-      "properties": {"code": {"type": "string"}, "level": {"type": "string"}, "message": {"type": "string"}}}},
+      "properties": {"code": {"type": "string"}, "level": {"type": "string"}, "meaning": {"type": "string", "description": "what the code means, in plain words"}, "message": {"type": "string"}}}},
+    "missing_parts": {"type": "array", "maxItems": 20, "description": "parts of the original that are not in the result, by name", "items": {
+      "type": "object", "properties": {"part": {"type": "string"}, "where": {"type": "string"}, "pieces": {"type": "integer"}}}},
+    "missing_count": {"type": "integer", "minimum": 0},
+    "badly_changed_parts": {"type": "array", "maxItems": 20, "description": "parts still there but with their shape lost", "items": {
+      "type": "object", "properties": {"part": {"type": "string"}, "where": {"type": "string"}, "pieces": {"type": "integer"}}}},
+    "badly_changed_count": {"type": "integer", "minimum": 0},
+    "next_step": {"type": "string", "description": "what to do next, in one or two sentences"},
     "max_deviation_pct_part": {"type": ["number", "null"], "description": "largest deviation, % of the part size"},
     "report": {"type": "string", "description": "path or link to the full report (report.json / HTML)"},
     "fingerprint": {"type": "string", "pattern": "^OMF-", "description": "reproducibility fingerprint; omnimetric-verify checks it"},

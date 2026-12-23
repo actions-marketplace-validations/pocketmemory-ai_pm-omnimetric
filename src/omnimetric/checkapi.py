@@ -7,6 +7,7 @@ import sys
 import time
 
 from omnimetric import pieces
+from omnimetric.codes import meaning, next_step
 
 ALLOWED = {".glb", ".gltf", ".obj", ".stl", ".ply", ".usd", ".usda", ".usdc", ".usdz",
            ".step", ".stp", ".iges", ".igs", ".ifc", ".dae"}
@@ -144,12 +145,7 @@ def check(original_path: str, optimized_path: str, unit: str = None,
     um = rep.get("unit_m") or (rep.get("input") or {}).get("unit_m")
     if any(f.get("code") == "UNIT_SUSPECT" for f in flags) or (rep.get("unit_check") or {}).get("suspect"):
         um = None   # sizes would be far off; see unit_hint
-    missing = [dict(part=c.get("part"), size_mm=round(c["part_size"] * um * 1000, 1) if c.get("part_size") and um else None,
-                    where=_where(c), center_mm=[round(x * um * 1000, 1) for x in c["center"]] if c.get("center") and um else None
-                    , _kind=c.get("kind"), **({"pieces": len(c["_pieces"]), "piece_names": c["_pieces"]} if c.get("_pieces") else {}))
-               for c in pieces.group((rep.get("collapsed_parts") or {}).values())]   # 0.1.3: pieces of one part (STEP) shown once
-    changed = [{k: v for k, v in m.items() if k != "_kind"} for m in missing if m["_kind"] not in ("사라짐", "missing")]   # still there, shape badly changed
-    missing = [{k: v for k, v in m.items() if k != "_kind"} for m in missing if m["_kind"] in ("사라짐", "missing")]
+    missing, changed = _parts(rep, um)
     html = os.path.join(out_dir, "report_en.html")
     tol = _tolerance(rep)
     return {
@@ -160,8 +156,9 @@ def check(original_path: str, optimized_path: str, unit: str = None,
         "fidelity_score": rep.get("fidelity"),
         "information_score": round(info["score"], 1) if isinstance(info.get("score"), (int, float)) else None,
         "flags": [{"code": f.get("code"), "level": f.get("level_code") or f.get("level"),
-                   "message": _flag_msg(f, missing), "follow_on": bool(f.get("derived"))} for f in flags[:MAX_FLAGS]],
+                   "meaning": meaning(f.get("code")), "message": _flag_msg(f, missing), "follow_on": bool(f.get("derived"))} for f in flags[:MAX_FLAGS]],
         "more_flags": max(0, len(flags) - MAX_FLAGS),
+        "next_step": next_for(rep.get("verdict_code"), flags),
         "missing_parts": missing,
         "badly_changed_parts": changed,
         "top_deviations": _top_dev(rep),
@@ -179,6 +176,23 @@ def check(original_path: str, optimized_path: str, unit: str = None,
         "how_to_read": ("A critical flag means fail; a warning flag means at least review; info flags never change "
                         "the verdict. follow_on flags are consequences of an earlier cause."),
     }
+
+
+def _parts(rep, um):
+    """(missing, badly changed) parts by name; pieces of one part shown once. um: metres per file unit, None = sizes left out."""
+    missing = [dict(part=c.get("part"), size_mm=round(c["part_size"] * um * 1000, 1) if c.get("part_size") and um else None,
+                    where=_where(c), center_mm=[round(x * um * 1000, 1) for x in c["center"]] if c.get("center") and um else None
+                    , _kind=c.get("kind"), **({"pieces": len(c["_pieces"]), "piece_names": c["_pieces"]} if c.get("_pieces") else {}))
+               for c in pieces.group((rep.get("collapsed_parts") or {}).values())]   # 0.1.3: pieces of one part (STEP) shown once
+    changed = [{k: v for k, v in m.items() if k != "_kind"} for m in missing if m["_kind"] not in ("사라짐", "missing")]   # still there, shape badly changed
+    missing = [{k: v for k, v in m.items() if k != "_kind"} for m in missing if m["_kind"] in ("사라짐", "missing")]
+    return missing, changed
+
+
+def next_for(verdict, flags):
+    """0.2.4: what to do next, from the findings that are not just notes."""
+    return next_step(verdict, [f.get("code") for f in flags if f.get("code") == "UNIT_SUSPECT"
+                               or (f.get("level_code") or f.get("level")) in ("critical", "warning")])
 
 
 def _tolerance(rep):

@@ -2,6 +2,13 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## 0.2.4 — unreleased · engine 2.9.9-rd31
+
+Verdicts and scores are the same as in 0.2.3.
+
+- `omnimetric gate` (also used by the hosted MCP on Hugging Face) now names the missing and badly changed parts, says what each finding code means, and gives the next step. New fields: `missing_parts`, `missing_count`, `badly_changed_parts`, `badly_changed_count`, `next_step`, and `meaning` in each of `top_issues`. The earlier fields are unchanged.
+- The local MCP answer (`omnimetric_check`) also has `meaning` for each flag and `next_step`.
+
 ## 0.2.3.post1 — install fix for new Python (2026-12-21) · engine 2.9.9-rd31
 
 Packaging only; results are the same as 0.2.3.
