@@ -2,6 +2,13 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## 0.2.5 — unreleased
+
+The six bundled example cases give the same verdicts as in 0.2.4. Scores can rise slightly on assemblies.
+
+- USD per-corner (faceVarying) normals are read as written instead of being averaged at the shared point. Flat-shaded walls and boxes no longer get a false "shading" note. Where two faces touch back to back, shading is compared with the face that points the same way.
+- Largest error relative to part size: a deviation on a large part is no longer divided by the size of a small part touching it. A result point is matched to its own part (same name, otherwise the original part most of its body lies on). The check from original to result is unchanged, so damaged small parts are still caught.
+
 ## 0.2.4 — unreleased · engine 2.9.9-rd31
 
 Verdicts and scores are the same as in 0.2.3.

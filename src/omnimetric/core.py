@@ -117,6 +117,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
     A.V = A.V - origin; B.V = B.V - origin
     Fa, Fwa, inva, oka = G.clean(A.V, A.F); Fb, Fwb, invb, okb = G.clean(B.V, B.F)
     A.FP_clean, B.FP_clean = A.FP[oka], B.FP[okb]
+    for M_, ok_ in ((A, oka), (B, okb)): M_.VNF_clean = None if getattr(M_, 'VNF', None) is None else M_.VNF[ok_]   # RND-OM-1
     if len(Fa) == 0 or len(Fb) == 0: raise ValueError('유효한 면이 없음')
     lo, hi = A.V.min(0), A.V.max(0); diag = float(np.linalg.norm(hi - lo))
     dB = float(np.linalg.norm(B.V.max(0) - B.V.min(0)))
@@ -208,6 +209,24 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
         pk_s = pdg[0][fia]; use_ = named_[pk_s] & (pdg[1][pk_s] > 0)
         if use_.any(): Lc = np.where(use_, pdg[1][pk_s], Lc); part_basis = 'named_parts' if use_.all() else 'named_parts+components'
     La = np.clip(Lc, 0.01 * diag, diag); Lb_ = La[nn]
+    # RND-OM-2: 결과 표본은 '자기 부품'의 원본 크기로 나눔. 가장 가까운 원본 표본의 부품을 쓰면 큰 부품의 차이를 옆에 붙은
+    #   작은 부품 크기로 나눠 부풀렸음(배관 0.6%→3.4%, AGV 0.3%→1.05%). ① 이름 부품은 같은 이름의 원본 크기 ② 그 밖은 결과 덩어리의
+    #   표본 과반이 가장 가까운 원본 부품의 크기. 크기가 2배 넘게 달라진 부품·과반이 없는 덩어리는 예전 방식. 원본 쪽(ea)은 그대로.
+    if part_basis != 'named_parts':
+        cb_, cdb_ = G.comp_diag(B.V, Fb, Fwb); cb_ = cb_[fib]
+        ks_, kn_ = np.unique(np.column_stack([cb_, np.round(La[nn] / diag * 1e6)]).astype(np.int64), axis=0, return_counts=True)
+        top_ = np.zeros(len(cdb_)); np.maximum.at(top_, ks_[:, 0], kn_)
+        maj_ = np.zeros(len(cdb_)); w_ = (kn_ == top_[ks_[:, 0]]) & (kn_ > 0.5 * np.bincount(cb_, minlength=len(cdb_))[ks_[:, 0]])
+        maj_[ks_[w_, 0]] = ks_[w_, 1] * 1e-6 * diag
+        fl_ = np.clip(cdb_, 0.01 * diag, diag); maj_ = np.where((maj_ <= 2 * fl_) & (fl_ <= 2 * maj_), maj_, 0.0)[cb_]
+        Lb_ = np.where(maj_ > 0, maj_, Lb_)
+    if pdg is not None and part_basis != 'components':
+        pdb_ = _named_part_diag(B, Fb)
+        if pdb_ is not None:
+            da_ = {k: pdg[1][i] for i, k in enumerate(sorted(set(_part_keys(A.names, A.parts, getattr(A, 'chains', None))))) if not k.startswith('#')}
+            own_ = np.array([da_.get(k, 0.0) for k in sorted(set(_part_keys(B.names, B.parts, getattr(B, 'chains', None))))])
+            own_ = np.where((own_ <= 2 * pdb_[1]) & (pdb_[1] <= 2 * own_), own_, 0.0)[pdb_[0][fib]]
+            Lb_ = np.where(own_ > 0, np.clip(own_, 0.01 * diag, diag), Lb_)
     vis = G.visible(SA, Pa, Na, diag)                                             
                                                                            
     hid_c = [int(c) for c in np.unique(loc['comp']) if vis[loc['comp'] == c].mean() < 0.02]
@@ -423,7 +442,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
                                                                      
     shade = None
     try:
-        shade = SF.shading_normals(A, B, Fa, Fb, fia, bya, pidb, byab, Na, nab, wv)
+        shade = SF.shading_normals(A, B, Fa, Fb, fia, bya, *SF.same_side(B, Fb, SB, Pa, Na, dab, nab, pidb, byab, diag), wv)
         if shade and shade.get('bad_pct') is not None and shade['bad_pct'] > 2:
             flags.append(dict(level='주의' if preset == 'visual' else '정보', code='NORMAL_SHADING',
                               msg=f'꼭짓점 법선(음영) 어긋남 — 보이는 표면의 {shade["bad_pct"]:.1f}%에서 원본 음영 방향과 30° 넘게 다름(모양은 같아도 얼룩·검은 면으로 보일 수 있음)'))
