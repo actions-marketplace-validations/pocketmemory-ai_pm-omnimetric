@@ -2,7 +2,7 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
-## 0.2.5 — unreleased
+## 0.2.5 — unreleased · engine 2.9.9-rd32
 
 The six bundled example cases give the same verdicts as in 0.2.4. Scores can rise slightly on assemblies.
 
