@@ -59,7 +59,14 @@ def _mark(E, shapes, cam, cps, wv):
             a, b = (slice(int(y - q), int(y + q) + 1), slice(int(x - q), int(x + q) + 1))
             sc += int(diff(io_[a, b], ip_[a, b]).sum()) * (3 if j == 0 else 1)                 
         if sc > best: best, bi = sc, i
-    io_, ip_ = shapes[bi]; yy, xx = np.mgrid[0:n, 0:n]; near = np.zeros((n, n), bool); rings = []
+    v = cps[0]; sc3 = RD.crop_scenes(E['VA'], E['FA'], E['VB'], E['FB'])
+    lim = lambda h: min(max(h, R / 60), R / 3)
+    h, cut = lim(2.0 * v.get('local_size', 0)), None
+    if not best:   # behind a wall from every side (a room, a housing): cut the model open in front of the part, as far away as it can still be seen
+        for cut_ in (R / 2, R / 5, R / 12, 1.2 * h):
+            k, i = max((int(diff(*RD.crop_pair(sc3, cam, i, v['center'], h, n // 2, cut_)).sum()), -i) for i in range(len(shapes)))
+            if k >= 40: cut, bi = cut_, -i; break
+    io_, ip_ = RD.cut_pair(sc3, cam, bi, v['center'], cut) if cut else shapes[bi]; yy, xx = np.mgrid[0:n, 0:n]; near = np.zeros((n, n), bool); rings = []
     for j, v in enumerate(cps):
         x, y = RD.project(cam, bi, v['center'])
         if -20 < x < n + 20 and -20 < y < n + 20:
@@ -67,15 +74,12 @@ def _mark(E, shapes, cam, cps, wv):
     pair = Image.fromarray(np.hstack([_tint(io_, diff(io_, ip_) & near), ip_])); dr = ImageDraw.Draw(pair)
     for x, y, rr, w in rings:
         for o in (0, n): _ring(dr, x + o, y, rr, w)
-    v = cps[0]; sc3 = RD.crop_scenes(E['VA'], E['FA'], E['VB'], E['FB'])
-    lim = lambda h: min(max(h, R / 60), R / 3)                                               
-    h = lim(2.0 * v.get('local_size', 0))
-    co, cp = RD.crop_pair(sc3, cam, bi, v['center'], h, n); m = diff(co, cp) & ((xx - n / 2) ** 2 + (yy - n / 2) ** 2 <= (0.45 * n) ** 2)
+    co, cp = RD.crop_pair(sc3, cam, bi, v['center'], h, n, cut); m = diff(co, cp) & ((xx - n / 2) ** 2 + (yy - n / 2) ** 2 <= (0.45 * n) ** 2)
     if m.sum() >= 4:                                                                                                              
         ext = max(np.ptp(xx[m]), np.ptp(yy[m]), abs(xx[m] - n / 2).max() * 2, abs(yy[m] - n / 2).max() * 2) + 1
         h2 = lim(h * ext / (0.33 * n))
         if not 0.67 < h2 / h < 1.5:
-            h = h2; co, cp = RD.crop_pair(sc3, cam, bi, v['center'], h, n)
+            h = h2; co, cp = RD.crop_pair(sc3, cam, bi, v['center'], h, n, cut)
             m = diff(co, cp) & ((xx - n / 2) ** 2 + (yy - n / 2) ** 2 <= (0.45 * n) ** 2)
     zoom = R / h
     zrad = max(16.0, (max(abs(xx[m] - n / 2).max(), abs(yy[m] - n / 2).max()) * 1.25 + 8) if m.any() else 0.6 * v.get('local_size', 0) * n / (2 * h) + 8)
@@ -88,7 +92,7 @@ def _mark(E, shapes, cam, cps, wv):
         dz.rectangle([o + 4, 4, o + 62, 32], fill=(255, 255, 255)); dz.text((o + 10, 6), f'x{zoom:.0f}', fill=NAVY, font=font)
     gap = 8; hero = Image.new('RGB', (2 * n, 2 * n + gap), (255, 255, 255)); hero.paste(pair, (0, 0)); hero.paste(zr, (0, n + gap))
     return dict(i=bi, pair=np.asarray(pair), hero=np.asarray(hero), names=[c.get('part') or '' for c in cps], kinds=[c.get('kind', '') for c in cps],
-                zoom=zoom, seen=best > 0)
+                zoom=zoom, seen=best > 0 or bool(cut), cut=bool(cut))
 
 
 def _mapmiss(r, t):
@@ -821,6 +825,7 @@ def _page(r, lg, hm, work, no, scn=(), sample_id=None, setting=None):
             nm = [x for x in hv['names'] if x]; ks = {kind(k) for k in hv['kinds'] if k}
             who = ', '.join(nm[:3]) + (f' +{len(nm) - 3}' if len(nm) > 3 else '') + (f" ({', '.join(sorted(ks))})" if ks else '')
             cap = HERO_T.get(lg, HERO_T['en']).format(p=who, z=f"{hv['zoom']:.0f}")
+            if hv.get('cut'): cap += {'ko': ' · 가까이 가린 벽은 빼고 그림', 'ja': '・手前を遮る面は省略'}.get(lg, ' · surfaces in front of it are left out')
             views = f'<!--om-hero data:image/png;base64,{_b64(hv["hero"])} {e(cap)}-->' + views                              
     else: views = f'<p class=na>{e(t["noview"])}</p>'
     inp = r['inputs']; vc = {'합격': 'var(--om-pass)', '검토': 'var(--om-warn)', '불합격': 'var(--om-fail)'}[r['verdict']]

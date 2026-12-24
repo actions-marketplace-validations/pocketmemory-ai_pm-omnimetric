@@ -12,6 +12,7 @@ The six bundled example cases give the same verdicts as in 0.2.5. Results can ch
 - IFC original against a USD result with BIM data (`ifc:psets:…`, `ifc:qtos:…`): every property value is now really compared, whatever the language of the property name. Before, they were skipped. If all property sets are lost, the information score drops.
 - BIM elements that are not in the result are named (matched by GlobalId). If the result format holds no BIM properties at all, the report says how many were not compared; the score does not count them.
 - Reports: when a part is missing, the score line now says that the missing part is not in the score, and a result that is not a pass no longer rounds up to 100.00. A small change in the face count is shown as a number ("40 fewer faces") instead of "no change".
+- Reports: when the changed part is hidden behind walls (a room, a building, a housing), the pictures leave out the surfaces in front of it, so the part can be seen. Before, they showed only the outside wall.
 - UVs: a part that the converter split into pieces, one per material, is counted as one part. Before, its UVs were reported as lost although they were there (a 555-part model got an information score of 94.8 instead of 99.98). A real UV loss is still found.
 - `omnimetric gate` passes on the reason when a pair cannot be measured (for example a compressed GLB without the decoder).
 
