@@ -18,7 +18,7 @@ a, b = assembly(os.path.join(d, 'a.glb'), 11.5), assembly(os.path.join(d, 'b.glb
 for tol, want in ((1.8, '불합격'), (3.0, '합격')):
     r = core.evaluate(a, b, render=False, tol_mm=tol); bp, t = r['by_part'], r['tolerance']
     ok = abs(1000 * bp['max'] - 2.0) < 0.02 and bp['part'] == 'FLANGE' and bp['agree'] and t['verdict'] == want and abs(t['max_mm'] - 2.0) < 0.02
-    print('ok  ' if ok else 'FAIL', f"tolerance {tol} mm: {t['verdict']} (want {want}), max {t['max_mm']:.3f} mm, whole model {1000 * bp['whole']:.3f} mm, part {bp['part']}"); bad += not ok
+    print('ok  ' if ok else 'FAIL', f"tolerance {tol} mm: {'within' if t['verdict'] == '합격' else 'over'} (want {'within' if want == '합격' else 'over'}), max {t['max_mm']:.3f} mm, whole model {1000 * bp['whole']:.3f} mm, part {bp['part']}"); bad += not ok
 r = core.evaluate(a, a, render=False, tol_mm=1.8); ok = r['by_part']['max'] == 0 and r['verdict'] == '합격'
 print('ok  ' if ok else 'FAIL', 'same file: 0 mm'); bad += not ok
 sys.exit(1 if bad else 0)
