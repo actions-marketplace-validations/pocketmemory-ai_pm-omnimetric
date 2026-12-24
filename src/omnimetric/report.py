@@ -503,6 +503,24 @@ def flag_order(flags):
     return top, [f for f in fs if id(f) not in ids]
 
 
+def score_text(P, r, lg):
+    """Score line of page 1. A fully missing part has no surface left to score, so the line says the score leaves it out."""
+    t = P['score'].format(s=r['fidelity'])
+    n = sum(1 for c in (r.get('collapsed_parts') or {}).values() if c.get('kind') == '사라짐')
+    if not n: return t
+    note = {'ko': f'(겉면이 맞는 정도 — 빠진 부품 {n}개는 이 점수에 들어 있지 않음. 판정이 우선)',
+            'ja': f'（表面の一致度 — なくなった部品{n}個はこのスコアに含まれません。判定を優先）'}.get(
+            lg, f'(surface match only — {n} missing part{"s are" if n > 1 else " is"} not in this score; the verdict decides)')
+    return t[:t.index('/ 100') + 5] + ' ' + note
+
+
+def red_text(t, lg, o, z, pct):
+    """Face count change. A few faces out of many rounds to 0.0%, so show the number instead of "no change"."""
+    n = o - z
+    if n <= 0 or round(pct, 1) != 0: return t["red"].format(p=pct)
+    return {'ko': f'면 {n:,}개 감소', 'ja': f'{n:,}面削減'}.get(lg, f'{n:,} fewer face{"s" if n > 1 else ""}')
+
+
 def verdict_reason(r, lg):
     P = P1[lg]
     for lv in ('치명', '주의'):
@@ -577,7 +595,7 @@ def page1(r, lg, sc):
         mx = r['metrics']['2_max_shape_error']; figs = f"<p><b>{e(P[('novis_miss' if any(c.get('kind') == '사라짐' for c in r['collapsed_parts'].values()) else 'novis_coll') if r.get('collapsed_parts') else ('novis' if r.get('verdict') == '합격' else 'novis_rev')].format(v=_fmt(mx['value'], um), p=mx['pct_part']))}</b></p>"
     rp = r.get('repro') or {}
     return (f"<section class=p1><h3>{e(P['pg'])}</h3><div id=verdict-line class='vline v-{JC[vk]}'><b class=vword>{e(vt)}</b><span class=vreason>{e(verdict_tag(r, lg).strip(' ()（）') + ' · ' if verdict_tag(r, lg) else '')}{e(verdict_reason(r, lg))}</span></div>"
-            f"<p class=s>{e(P['score'].format(s=r['fidelity']))}</p>"
+            f"<p class=s>{e(score_text(P, r, lg))}</p>"
             f"<table class=ind><tr>{''.join(f'<th class=num>{e(x)}</th>' if 2 <= i_ <= 5 else f'<th>{e(x)}</th>' for i_, x in enumerate(P['head']))}</tr>{trs}</table>"
             f"<p class=s>{e(mth)}</p>{aline}"
             f"<h3 id=problem-scenes>{e(P['scenes'])}</h3>{figs}"
@@ -617,7 +635,7 @@ def web_page1(r, langs=('ko', 'en', 'ja')):
         P = P1[lg]; al = r.get('alignment') or {}
         aline = P['align'].format(v=_fmt(al['shift_len'], um), ax=P['axis'].get(al.get('axis'), al.get('axis')), u=format(al.get('unit_scale', 1), 'g'), r=_fmt(al.get('residual'), um)) if al.get('applied') else ''
         mx = r['metrics']['2_max_shape_error']
-        out[lg] = dict(head=P['head'], J=P['J'], reason=verdict_reason(r, lg), score=P['score'].format(s=r['fidelity']),
+        out[lg] = dict(head=P['head'], J=P['J'], reason=verdict_reason(r, lg), score=score_text(P, r, lg),
                        method=P['method'].get(mx.get('method'), ''), align=aline, fp=P['fp'], fpn=P['fpn'], scenes=P['scenes'],
                        novis=P[('novis_miss' if any(c.get('kind') == '사라짐' for c in r['collapsed_parts'].values()) else 'novis_coll') if r.get('collapsed_parts') else ('novis' if r.get('verdict') == '합격' else 'novis_rev')].format(v=_fmt(mx['value'], um), p=mx['pct_part']),
                        cap=[P['cap'].format(i=i + 1, v=_fmt(h['dist'], um)) for i, h in enumerate(hot[:3])],
@@ -852,7 +870,7 @@ figure{{display:inline-block;margin:6px}}figure img{{max-width:520px;border:1px 
 {_unit_box(r, lg, e)}{page1(r, lg, scn)}
 <section><h3>{e(P1[lg]['head'][-1])}: <span style="color:{vc}">{e(vtxt)}</span> · {r["fidelity"]:.2f} / 100</h3>
 <p class=s>{e(t["rule"])}</p>
-<div class=grid><div>{e(t["of"])}<br><b>{O["tris"]:,}</b>{uq(O)}</div><div>{e(t["rf"])}<br><b>{Z["tris"]:,}</b> ({e(t["red"].format(p=inp["tri_reduction_pct"]))}){uq(Z)}</div>
+<div class=grid><div>{e(t["of"])}<br><b>{O["tris"]:,}</b>{uq(O)}</div><div>{e(t["rf"])}<br><b>{Z["tris"]:,}</b> ({e(red_text(t, lg, O["tris"], Z["tris"], inp["tri_reduction_pct"]))}){uq(Z)}</div>
 <div>{e(comp)}<br><b>{r["importance"]["components"]:,}</b></div><div>{e(smp)}<br><b>{r["run"]["samples"]:,}</b> {e(t["dirs"])}</div></div>
 {f'<p class=s>{e(t["uqn"])}</p>' if inst(O) or inst(Z) else ''}</section>
 {_phys_section(r, lg)}

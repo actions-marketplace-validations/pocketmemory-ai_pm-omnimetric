@@ -244,14 +244,14 @@ def compare(A, B):
     gone_el = [n['name'] for n in A if n['attrs'].get('GlobalId') and n['attrs']['GlobalId'] not in idb and n['attrs'].get('type') != 'IfcSpace'] if len(idb) > 1 else []
     pset_absent = 0 if pset_ok else sum(k.startswith('pset:') for n in A for k in n['attrs'])   # not compared: the result format has none
     tool_meta = sum(_is_tool_meta(n, k, v) for n in A for k, v in n['attrs'].items())
-    uA = [norm(n['name']) for n in A if n['uv']]; uB = [norm(n['name']) for n in B if n['uv']]
+    uA, uB = _uv_parts(A), _uv_parts(B)
     mA = [(_mat_owner(n), m) for n in A for m in n['materials']]; mB = [(_mat_owner(n), m) for n in B for m in n['materials']]
     iA = sum(n['instanced'] for n in A); iB = sum(n['instanced'] for n in B)
     items = dict(
         names=dict(keep=_ms(nA, nB), orig=len(nA), result=len(nB)),
         hierarchy=dict(keep=_ms(hA, hB), orig=len(hA), result=len(hB)),
         attributes=dict(keep=_ms(aA, aB), orig=len(aA), result=len(aB)),
-        uv=dict(keep=_ms(uA, uB), orig=len(uA), result=len(uB)),
+        uv=dict(keep=sum(min(v, uB[k]) for k, v in uA.items()) / sum(uA.values()) if uA else None, orig=round(sum(uA.values())), result=round(sum(uB.values()))),
         materials=dict(keep=_ms(mA, mB), orig=len(mA), result=len(mB)),
         instances=dict(keep=None if iA == 0 else min(1.0, iB / iA), orig=iA, result=iB))
     used = [(ITEM_W[k] * min(1.0, v['orig'] / FEW_N), v['keep']) for k, v in items.items() if v['keep'] is not None]
@@ -262,6 +262,18 @@ def compare(A, B):
     bval = {(o, k): v for o, k, v in aB if k.startswith('pset:')}; nm = {_owner(n): n['name'] for n in A}
     pset_diff = dict(n=sum(gone.values()), ex=[dict(el=nm.get(o, o), id=o, key=k[5:], orig=v, result=bval.get((o, k))) for (o, k, v) in sorted(gone)[:20]])
     return dict(score=score, items=items, tool_meta_excluded=tool_meta, pset_diff=pset_diff, pset_absent=pset_absent, elements_gone=gone_el[:200], elements_gone_n=len(gone_el), **({'root_renamed': root_renamed} if root_renamed else {}), method='가중 평균(이름·계층 3, 속성 2, UV·재질·인스턴스 1, 원본 10개 미만이면 개수 비율만큼 가볍게)', parts=[part_count(A), part_count(B)], parts_raw=[sum(n['mesh'] for n in A), sum(n['mesh'] for n in B)], nodes=[len(A), len(B)])
+
+
+def _uv_parts(nodes):
+    """UV per part name. A part split into pieces (one per material) is still one part: its pieces count together, by the share that has UVs."""
+    c, fr, names = Counter(), {}, Counter(norm(n['name']) for n in nodes if n['name'])
+    for n in nodes:
+        if _is_frag(n):
+            h = fr.setdefault(norm(n['parent']), [0, 0]); h[0] += bool(n['uv']); h[1] += 1
+        elif n['uv']: c[norm(n['name'])] += 1
+    for o, (u, t) in fr.items():
+        if u: c[o] += max(1, names[o]) * u / t
+    return c
 
 
 def _is_frag(n):

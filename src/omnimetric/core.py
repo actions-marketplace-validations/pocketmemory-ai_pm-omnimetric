@@ -936,7 +936,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
         jdg = dict(asked='tolerance', applied=why is None, reason=why, verdict_by_score=verdict)
         if why is None: verdict = '합격'                                  
     out = dict(
-        tool=f'PM OmniMetric {VERSION}', preset=preset, weights_used=used, fidelity=round(fid, 2), verdict=verdict, verdict_code={'합격': 'pass', '검토': 'review', '불합격': 'fail'}[verdict], **({'judge': jdg} if jdg else {}), flags=[dict(f, level_code={'치명': 'critical', '주의': 'warning', '정보': 'info'}.get(f['level'], 'info')) for f in flags], notes=notes,
+        tool=f'PM OmniMetric {VERSION}', preset=preset, weights_used=used, fidelity=round(fid, 2) if verdict == '합격' else min(round(fid, 2), 99.99), verdict=verdict, verdict_code={'합격': 'pass', '검토': 'review', '불합격': 'fail'}[verdict], **({'judge': jdg} if jdg else {}), flags=[dict(f, level_code={'치명': 'critical', '주의': 'warning', '정보': 'info'}.get(f['level'], 'info')) for f in flags], notes=notes,
         metrics={
             '1_mean_shape_error': dict(value=cd, plain=float(cd_plain), pct_diag=100 * cd / diag, pct_part=100 * cd_rel, score=S['chamfer']),
             '2_max_shape_error': dict(value=hd, p999=hd99, p95=hd95, pct_diag=100 * hd / diag, pct_part=100 * hd_rel, worst_part=worst_comp, score=S['hausdorff'],
