@@ -541,7 +541,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
             pp_ = A.FP_clean[fia]
             kpp_ = np.asarray(ka_s, dtype=object)[pp_]                                                                             
             hidp_ = {k for k in set(kpp_.tolist()) if hid[kpp_ == k].all()} if preset != 'simulation' else set()
-            gone_s = sorted({k for k in ka_s if k not in kb_s} - seen_ - hidp_)
+            gone_s = sorted({k for k in ka_s if k not in kb_s} - seen_)
             kept_ = len(set(ka_s) & kb_s) / max(len(set(ka_s)), 1)
             small_ = []
             if gone_s and kept_ >= 0.5 and len(gone_s) <= 50:
@@ -553,7 +553,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
                     if size_k <= 0: continue
                     sel_k = np.isin(A.FP_clean, [j for j, kk in enumerate(ka_s) if kk == k])
                     if sel_k.all(): continue
-                    eps_k = max(0.005 * size_k, 0.0002 * diag)
+                    eps_k = 0.0002 * diag   # not tied to the part size: a 5 m floor can sit 5 mm above the next panel
                     pk = G.sample(A.V, Fk, 300, seed=G.SEED + 11)[0]
                     do_ = G.Surf(A.V, Fa[~sel_k]).closest(pk)[0]; use_ = do_ > eps_k                          
                     if use_.sum() < 30: continue
@@ -562,8 +562,18 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
                     if far_k >= 0.9:
                         cen_k = pk.mean(0)
                         small_.append(dict(pct_of_part=round(100 * far_k, 1), pct_visible=round(100 * far_k, 1), median_rel=float(np.median(dk) / size_k),
-                                           max_err=float(dk.max()), local_size=size_k, part_size=size_k, center=cen_k.round(3).tolist(), kind='사라짐', part=k,
+                                           max_err=float(dk.max()), local_size=size_k, part_size=size_k, center=cen_k.round(3).tolist(), kind='사라짐', part=k, **({'hidden': True} if k in hidp_ else {}),
                                            box=np.clip((cen_k - lo_s) / ext_s, 0, 1).round(2).tolist(), method='name+part_samples'))
+            hid_gone = [v for v in small_ if v.get('hidden')]; small_ = [v for v in small_ if not v.get('hidden')]
+            if hid_gone:   # a whole named part is gone but nothing of it could be seen from outside: say so by name, review instead of fail
+                base_ = max([int(c) for c in comps] + [-1]) + 1
+                for j, v in enumerate(hid_gone): comps[base_ + j] = v
+                nm_ = ', '.join(v['part'] for v in hid_gone[:5]) + (' …' if len(hid_gone) > 5 else '')
+                flags[:] = [f for f in flags if f['code'] != 'HIDDEN']
+                flags.append(dict(level='주의' if preset == 'general' else '정보', code='HIDDEN', args=dict(n=len(hid_gone)),
+                                  msg=f'밖에서 보이지 않는 부품 {len(hid_gone)}개가 결과에 없음: {nm_} — 일부러 뺀 것이 맞는지 확인',
+                                  msgs=dict(en=f'{len(hid_gone)} part(s) that cannot be seen from outside are not in the result: {nm_} — check that they were removed on purpose',
+                                            ja=f'外から見えない部品 {len(hid_gone)}個が結果にありません: {nm_} — 意図して削除したものか確認してください')))
             if small_:
                 base_ = max([int(c) for c in comps] + [-1]) + 1
                 for j, v in enumerate(small_): comps[base_ + j] = v

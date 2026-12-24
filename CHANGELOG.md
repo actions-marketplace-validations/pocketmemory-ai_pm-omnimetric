@@ -2,6 +2,11 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## Unreleased
+- A part that cannot be seen from outside and is missing in the result is now named, and the default preset says "review" (it said "pass" without a word). `simulation` already failed it; `visual` still passes but names the part.
+- A large panel lost next to another panel a few millimetres away is now reported as missing, not as collapsed.
+- `omnimetric gate` passes on the reason when a pair cannot be measured (for example a compressed GLB without the decoder).
+
 ## 0.2.5 — tolerance check in assemblies fixed (2026-12-24) · engine 2.9.9-rd33
 
 The six bundled example cases give the same verdicts as in 0.2.3. Scores can rise slightly on assemblies. 0.2.4 was not released on its own; its changes are included here.
