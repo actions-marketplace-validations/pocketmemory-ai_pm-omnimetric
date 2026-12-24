@@ -8,13 +8,13 @@
     "source": "github"
   },
   "websiteUrl": "https://github.com/pocketmemory-ai/pm-omnimetric",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "packages": [
     {
       "registryType": "pypi",
       "registryBaseUrl": "https://pypi.org",
       "identifier": "pm-omnimetric",
-      "version": "0.2.5",
+      "version": "0.2.6",
       "runtimeHint": "uvx",
       "runtimeArguments": [{ "type": "named", "name": "--python", "value": "3.12" }],
       "transport": { "type": "stdio" }

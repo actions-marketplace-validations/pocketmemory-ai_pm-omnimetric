@@ -2,6 +2,20 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## 0.2.6 — missing parts and BIM properties are named (2026-12-24) · engine 2.9.9-rd34
+
+The six bundled example cases give the same verdicts as in 0.2.5. Results can change for IFC originals and for results that lost hidden parts.
+
+- A part that cannot be seen from outside and is missing in the result is now named, and the default preset says "review" (it said "pass" without a word). `simulation` already failed it; `visual` still passes but names the part.
+- A large panel lost next to another panel a few millimetres away is now reported as missing, not as collapsed.
+- IFC originals: openings (the empty volumes cut for doors and windows) are no longer counted as parts whose names were lost. A correct IFC to USD conversion of a house got an information score of 84 and a "review" because of this.
+- IFC original against a USD result with BIM data (`ifc:psets:…`, `ifc:qtos:…`): every property value is now really compared, whatever the language of the property name. Before, they were skipped. If all property sets are lost, the information score drops.
+- BIM elements that are not in the result are named (matched by GlobalId). If the result format holds no BIM properties at all, the report says how many were not compared; the score does not count them.
+- Reports: when a part is missing, the score line now says that the missing part is not in the score, and a result that is not a pass no longer rounds up to 100.00. A small change in the face count is shown as a number ("40 fewer faces") instead of "no change".
+- Reports: when the changed part is hidden behind walls (a room, a building, a housing), the pictures leave out the surfaces in front of it, so the part can be seen. Before, they showed only the outside wall.
+- UVs: a part that the converter split into pieces, one per material, is counted as one part. Before, its UVs were reported as lost although they were there (a 555-part model got an information score of 94.8 instead of 99.98). A real UV loss is still found.
+- `omnimetric gate` passes on the reason when a pair cannot be measured (for example a compressed GLB without the decoder).
+
 ## 0.2.5 — tolerance check in assemblies fixed (2026-12-24) · engine 2.9.9-rd33
 
 The six bundled example cases give the same verdicts as in 0.2.3. Scores can rise slightly on assemblies. 0.2.4 was not released on its own; its changes are included here.

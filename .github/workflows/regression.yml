@@ -21,5 +21,11 @@ jobs:
         run: python tests/check_examples.py
       - name: Bolt in a hole (part-by-part maximum)
         run: python tests/check_by_part.py
+      - name: Every finding code has a plain-word meaning
+        run: python tests/check_codes.py
+      - name: IFC original against a USD result (openings, property values, missing elements)
+        run: python -m pip install ifcopenshell usd-core && python tests/check_bim.py
+      - name: UVs of a part split per material are not counted as lost
+        run: python tests/check_uv.py
       - name: SKILL.md copies match
         run: python tests/check_skill_copy.py

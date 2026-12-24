@@ -5,7 +5,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 from . import load as L, geom as G, render as R, structure as ST, surface as SF, par as _par
 
-VERSION = '2.9.9-rd33'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+VERSION = '2.9.9-rd34'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
 
                                    
 PRESETS = {
@@ -541,7 +541,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
             pp_ = A.FP_clean[fia]
             kpp_ = np.asarray(ka_s, dtype=object)[pp_]                                                                             
             hidp_ = {k for k in set(kpp_.tolist()) if hid[kpp_ == k].all()} if preset != 'simulation' else set()
-            gone_s = sorted({k for k in ka_s if k not in kb_s} - seen_ - hidp_)
+            gone_s = sorted({k for k in ka_s if k not in kb_s} - seen_)
             kept_ = len(set(ka_s) & kb_s) / max(len(set(ka_s)), 1)
             small_ = []
             if gone_s and kept_ >= 0.5 and len(gone_s) <= 50:
@@ -553,7 +553,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
                     if size_k <= 0: continue
                     sel_k = np.isin(A.FP_clean, [j for j, kk in enumerate(ka_s) if kk == k])
                     if sel_k.all(): continue
-                    eps_k = max(0.005 * size_k, 0.0002 * diag)
+                    eps_k = 0.0002 * diag   # not tied to the part size: a 5 m floor can sit 5 mm above the next panel
                     pk = G.sample(A.V, Fk, 300, seed=G.SEED + 11)[0]
                     do_ = G.Surf(A.V, Fa[~sel_k]).closest(pk)[0]; use_ = do_ > eps_k                          
                     if use_.sum() < 30: continue
@@ -562,8 +562,18 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
                     if far_k >= 0.9:
                         cen_k = pk.mean(0)
                         small_.append(dict(pct_of_part=round(100 * far_k, 1), pct_visible=round(100 * far_k, 1), median_rel=float(np.median(dk) / size_k),
-                                           max_err=float(dk.max()), local_size=size_k, part_size=size_k, center=cen_k.round(3).tolist(), kind='사라짐', part=k,
+                                           max_err=float(dk.max()), local_size=size_k, part_size=size_k, center=cen_k.round(3).tolist(), kind='사라짐', part=k, **({'hidden': True} if k in hidp_ else {}),
                                            box=np.clip((cen_k - lo_s) / ext_s, 0, 1).round(2).tolist(), method='name+part_samples'))
+            hid_gone = [v for v in small_ if v.get('hidden')]; small_ = [v for v in small_ if not v.get('hidden')]
+            if hid_gone:   # a whole named part is gone but nothing of it could be seen from outside: say so by name, review instead of fail
+                base_ = max([int(c) for c in comps] + [-1]) + 1
+                for j, v in enumerate(hid_gone): comps[base_ + j] = v
+                nm_ = ', '.join(v['part'] for v in hid_gone[:5]) + (' …' if len(hid_gone) > 5 else '')
+                flags[:] = [f for f in flags if f['code'] != 'HIDDEN']
+                flags.append(dict(level='주의' if preset == 'general' else '정보', code='HIDDEN', args=dict(n=len(hid_gone)),
+                                  msg=f'밖에서 보이지 않는 부품 {len(hid_gone)}개가 결과에 없음: {nm_} — 일부러 뺀 것이 맞는지 확인',
+                                  msgs=dict(en=f'{len(hid_gone)} part(s) that cannot be seen from outside are not in the result: {nm_} — check that they were removed on purpose',
+                                            ja=f'外から見えない部品 {len(hid_gone)}個が結果にありません: {nm_} — 意図して削除したものか確認してください')))
             if small_:
                 base_ = max([int(c) for c in comps] + [-1]) + 1
                 for j, v in enumerate(small_): comps[base_ + j] = v
@@ -807,6 +817,17 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
         flags.append(dict(level='주의', code='ATTR_VALUE', msg=f"속성 값 {pd_['n']:,}개가 원본과 다르거나 없음(장비 태그·번호 등 Pset) — 예: {ex_}" + (f" 외 {pd_['n'] - 1:,}개" if pd_['n'] > 1 else ''),
                           msgs=dict(en=f"{pd_['n']:,} property value(s) differ from the original or are missing (Pset values such as equipment tags) — e.g. {ex_en}" + (f" and {pd_['n'] - 1:,} more" if pd_['n'] > 1 else ''),
                                     ja=f"属性値 {pd_['n']:,}件が原本と異なるか欠落（機器タグなどPset）— 例: {ex_ja}" + (f" ほか{pd_['n'] - 1:,}件" if pd_['n'] > 1 else ''))))
+    el_ = (st_cmp or {}).get('elements_gone') or []
+    if info and el_:   # named BIM elements that are not in the result (matched by GlobalId)
+        n_el = st_cmp['elements_gone_n']; nm_el = ', '.join(el_[:3]) + (' …' if n_el > 3 else '')
+        flags.append(dict(level='주의', code='ATTR_VALUE', args=dict(n=n_el), msg=f'원본의 BIM 요소 {n_el:,}개가 결과에 없음(GlobalId로 확인): {nm_el}',
+                          msgs=dict(en=f'{n_el:,} BIM element(s) of the original are not in the result (matched by GlobalId): {nm_el}',
+                                    ja=f'原本のBIM要素 {n_el:,}件が結果にありません（GlobalIdで確認）: {nm_el}')))
+    ab_ = (st_cmp or {}).get('pset_absent') or 0
+    if info and ab_:
+        flags.append(dict(level='정보', code='ATTR_VALUE', args=dict(n=ab_), msg=f'원본의 BIM 속성 값 {ab_:,}개가 결과 파일에 없음 — 점수에는 넣지 않음',
+                          msgs=dict(en=f'{ab_:,} BIM property value(s) of the original are not in the result file; the score does not count them',
+                                    ja=f'原本のBIM属性値 {ab_:,}件が結果ファイルにありません（点数には含めません）')))
     if info_r and info_r['score'] is not None:
         sc_i = info_r['score']; info_r['verdict'] = '합격' if sc_i >= 95 else ('검토' if sc_i >= 80 else '불합격')
         low = [k for k, v in info_r['items'].items() if v['keep'] is not None and v['keep'] < 0.95]
@@ -915,7 +936,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
         jdg = dict(asked='tolerance', applied=why is None, reason=why, verdict_by_score=verdict)
         if why is None: verdict = '합격'                                  
     out = dict(
-        tool=f'PM OmniMetric {VERSION}', preset=preset, weights_used=used, fidelity=round(fid, 2), verdict=verdict, verdict_code={'합격': 'pass', '검토': 'review', '불합격': 'fail'}[verdict], **({'judge': jdg} if jdg else {}), flags=[dict(f, level_code={'치명': 'critical', '주의': 'warning', '정보': 'info'}.get(f['level'], 'info')) for f in flags], notes=notes,
+        tool=f'PM OmniMetric {VERSION}', preset=preset, weights_used=used, fidelity=round(fid, 2) if verdict == '합격' else min(round(fid, 2), 99.99), verdict=verdict, verdict_code={'합격': 'pass', '검토': 'review', '불합격': 'fail'}[verdict], **({'judge': jdg} if jdg else {}), flags=[dict(f, level_code={'치명': 'critical', '주의': 'warning', '정보': 'info'}.get(f['level'], 'info')) for f in flags], notes=notes,
         metrics={
             '1_mean_shape_error': dict(value=cd, plain=float(cd_plain), pct_diag=100 * cd / diag, pct_part=100 * cd_rel, score=S['chamfer']),
             '2_max_shape_error': dict(value=hd, p999=hd99, p95=hd95, pct_diag=100 * hd / diag, pct_part=100 * hd_rel, worst_part=worst_comp, score=S['hausdorff'],

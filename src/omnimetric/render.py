@@ -125,11 +125,18 @@ def crop_scenes(Vo, Fo, Vp, Fp):
     return scn(Vo, Fo), scn(Vp, Fp)
 
 
-def crop_pair(sc, cam, i, P, h, size=320):
+def crop_pair(sc, cam, i, P, h, size=320, cut=None):
     """그림 i와 같은 방향에서 점 P 둘레(반폭 h)만 크게 다시 그림(원본, 결과). 카메라 자리·조명은 전체 그림과 같음. sc = crop_scenes()."""
     d = DIRS[cam['dirs'][i]]; x, y = _basis(d); q = np.asarray(P, float) - cam['c']
-    c2 = cam['c'] + (q @ x) * x + (q @ y) * y
-    io, _ = _ray_img(sc[0], c2, d, h / 1.05, size, far=cam['r']); ip, _ = _ray_img(sc[1], c2, d, h / 1.05, size, far=cam['r'])
+    c2 = np.asarray(P, float) if cut else cam['c'] + (q @ x) * x + (q @ y) * y   # cut: start this far in front of P, leaving out walls between the camera and P
+    io, _ = _ray_img(sc[0], c2, d, h / 1.05, size, far=cut / 3 if cut else cam['r']); ip, _ = _ray_img(sc[1], c2, d, h / 1.05, size, far=cut / 3 if cut else cam['r'])
+    return np.repeat(io[..., None], 3, 2), np.repeat(ip[..., None], 3, 2)
+
+
+def cut_pair(sc, cam, i, P, cut):
+    """The whole model from view i, cut open this far in front of P (original, result)."""
+    d = DIRS[cam['dirs'][i]]; c2 = cam['c'] + ((np.asarray(P, float) - cam['c']) @ d) * d
+    io, _ = _ray_img(sc[0], c2, d, cam['r'], cam['size'], far=cut / 3); ip, _ = _ray_img(sc[1], c2, d, cam['r'], cam['size'], far=cut / 3)
     return np.repeat(io[..., None], 3, 2), np.repeat(ip[..., None], 3, 2)
 
 

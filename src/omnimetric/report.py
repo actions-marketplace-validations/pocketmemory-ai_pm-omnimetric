@@ -59,7 +59,14 @@ def _mark(E, shapes, cam, cps, wv):
             a, b = (slice(int(y - q), int(y + q) + 1), slice(int(x - q), int(x + q) + 1))
             sc += int(diff(io_[a, b], ip_[a, b]).sum()) * (3 if j == 0 else 1)                 
         if sc > best: best, bi = sc, i
-    io_, ip_ = shapes[bi]; yy, xx = np.mgrid[0:n, 0:n]; near = np.zeros((n, n), bool); rings = []
+    v = cps[0]; sc3 = RD.crop_scenes(E['VA'], E['FA'], E['VB'], E['FB'])
+    lim = lambda h: min(max(h, R / 60), R / 3)
+    h, cut = lim(2.0 * v.get('local_size', 0)), None
+    if not best:   # behind a wall from every side (a room, a housing): cut the model open in front of the part, as far away as it can still be seen
+        for cut_ in (R / 2, R / 5, R / 12, 1.2 * h):
+            k, i = max((int(diff(*RD.crop_pair(sc3, cam, i, v['center'], h, n // 2, cut_)).sum()), -i) for i in range(len(shapes)))
+            if k >= 40: cut, bi = cut_, -i; break
+    io_, ip_ = RD.cut_pair(sc3, cam, bi, v['center'], cut) if cut else shapes[bi]; yy, xx = np.mgrid[0:n, 0:n]; near = np.zeros((n, n), bool); rings = []
     for j, v in enumerate(cps):
         x, y = RD.project(cam, bi, v['center'])
         if -20 < x < n + 20 and -20 < y < n + 20:
@@ -67,15 +74,12 @@ def _mark(E, shapes, cam, cps, wv):
     pair = Image.fromarray(np.hstack([_tint(io_, diff(io_, ip_) & near), ip_])); dr = ImageDraw.Draw(pair)
     for x, y, rr, w in rings:
         for o in (0, n): _ring(dr, x + o, y, rr, w)
-    v = cps[0]; sc3 = RD.crop_scenes(E['VA'], E['FA'], E['VB'], E['FB'])
-    lim = lambda h: min(max(h, R / 60), R / 3)                                               
-    h = lim(2.0 * v.get('local_size', 0))
-    co, cp = RD.crop_pair(sc3, cam, bi, v['center'], h, n); m = diff(co, cp) & ((xx - n / 2) ** 2 + (yy - n / 2) ** 2 <= (0.45 * n) ** 2)
+    co, cp = RD.crop_pair(sc3, cam, bi, v['center'], h, n, cut); m = diff(co, cp) & ((xx - n / 2) ** 2 + (yy - n / 2) ** 2 <= (0.45 * n) ** 2)
     if m.sum() >= 4:                                                                                                              
         ext = max(np.ptp(xx[m]), np.ptp(yy[m]), abs(xx[m] - n / 2).max() * 2, abs(yy[m] - n / 2).max() * 2) + 1
         h2 = lim(h * ext / (0.33 * n))
         if not 0.67 < h2 / h < 1.5:
-            h = h2; co, cp = RD.crop_pair(sc3, cam, bi, v['center'], h, n)
+            h = h2; co, cp = RD.crop_pair(sc3, cam, bi, v['center'], h, n, cut)
             m = diff(co, cp) & ((xx - n / 2) ** 2 + (yy - n / 2) ** 2 <= (0.45 * n) ** 2)
     zoom = R / h
     zrad = max(16.0, (max(abs(xx[m] - n / 2).max(), abs(yy[m] - n / 2).max()) * 1.25 + 8) if m.any() else 0.6 * v.get('local_size', 0) * n / (2 * h) + 8)
@@ -88,7 +92,7 @@ def _mark(E, shapes, cam, cps, wv):
         dz.rectangle([o + 4, 4, o + 62, 32], fill=(255, 255, 255)); dz.text((o + 10, 6), f'x{zoom:.0f}', fill=NAVY, font=font)
     gap = 8; hero = Image.new('RGB', (2 * n, 2 * n + gap), (255, 255, 255)); hero.paste(pair, (0, 0)); hero.paste(zr, (0, n + gap))
     return dict(i=bi, pair=np.asarray(pair), hero=np.asarray(hero), names=[c.get('part') or '' for c in cps], kinds=[c.get('kind', '') for c in cps],
-                zoom=zoom, seen=best > 0)
+                zoom=zoom, seen=best > 0 or bool(cut), cut=bool(cut))
 
 
 def _mapmiss(r, t):
@@ -503,6 +507,24 @@ def flag_order(flags):
     return top, [f for f in fs if id(f) not in ids]
 
 
+def score_text(P, r, lg):
+    """Score line of page 1. A fully missing part has no surface left to score, so the line says the score leaves it out."""
+    t = P['score'].format(s=r['fidelity'])
+    n = sum(1 for c in (r.get('collapsed_parts') or {}).values() if c.get('kind') == '사라짐')
+    if not n: return t
+    note = {'ko': f'(겉면이 맞는 정도 — 빠진 부품 {n}개는 이 점수에 들어 있지 않음. 판정이 우선)',
+            'ja': f'（表面の一致度 — なくなった部品{n}個はこのスコアに含まれません。判定を優先）'}.get(
+            lg, f'(surface match only — {n} missing part{"s are" if n > 1 else " is"} not in this score; the verdict decides)')
+    return t[:t.index('/ 100') + 5] + ' ' + note
+
+
+def red_text(t, lg, o, z, pct):
+    """Face count change. A few faces out of many rounds to 0.0%, so show the number instead of "no change"."""
+    n = o - z
+    if n <= 0 or round(pct, 1) != 0: return t["red"].format(p=pct)
+    return {'ko': f'면 {n:,}개 감소', 'ja': f'{n:,}面削減'}.get(lg, f'{n:,} fewer face{"s" if n > 1 else ""}')
+
+
 def verdict_reason(r, lg):
     P = P1[lg]
     for lv in ('치명', '주의'):
@@ -577,7 +599,7 @@ def page1(r, lg, sc):
         mx = r['metrics']['2_max_shape_error']; figs = f"<p><b>{e(P[('novis_miss' if any(c.get('kind') == '사라짐' for c in r['collapsed_parts'].values()) else 'novis_coll') if r.get('collapsed_parts') else ('novis' if r.get('verdict') == '합격' else 'novis_rev')].format(v=_fmt(mx['value'], um), p=mx['pct_part']))}</b></p>"
     rp = r.get('repro') or {}
     return (f"<section class=p1><h3>{e(P['pg'])}</h3><div id=verdict-line class='vline v-{JC[vk]}'><b class=vword>{e(vt)}</b><span class=vreason>{e(verdict_tag(r, lg).strip(' ()（）') + ' · ' if verdict_tag(r, lg) else '')}{e(verdict_reason(r, lg))}</span></div>"
-            f"<p class=s>{e(P['score'].format(s=r['fidelity']))}</p>"
+            f"<p class=s>{e(score_text(P, r, lg))}</p>"
             f"<table class=ind><tr>{''.join(f'<th class=num>{e(x)}</th>' if 2 <= i_ <= 5 else f'<th>{e(x)}</th>' for i_, x in enumerate(P['head']))}</tr>{trs}</table>"
             f"<p class=s>{e(mth)}</p>{aline}"
             f"<h3 id=problem-scenes>{e(P['scenes'])}</h3>{figs}"
@@ -617,7 +639,7 @@ def web_page1(r, langs=('ko', 'en', 'ja')):
         P = P1[lg]; al = r.get('alignment') or {}
         aline = P['align'].format(v=_fmt(al['shift_len'], um), ax=P['axis'].get(al.get('axis'), al.get('axis')), u=format(al.get('unit_scale', 1), 'g'), r=_fmt(al.get('residual'), um)) if al.get('applied') else ''
         mx = r['metrics']['2_max_shape_error']
-        out[lg] = dict(head=P['head'], J=P['J'], reason=verdict_reason(r, lg), score=P['score'].format(s=r['fidelity']),
+        out[lg] = dict(head=P['head'], J=P['J'], reason=verdict_reason(r, lg), score=score_text(P, r, lg),
                        method=P['method'].get(mx.get('method'), ''), align=aline, fp=P['fp'], fpn=P['fpn'], scenes=P['scenes'],
                        novis=P[('novis_miss' if any(c.get('kind') == '사라짐' for c in r['collapsed_parts'].values()) else 'novis_coll') if r.get('collapsed_parts') else ('novis' if r.get('verdict') == '합격' else 'novis_rev')].format(v=_fmt(mx['value'], um), p=mx['pct_part']),
                        cap=[P['cap'].format(i=i + 1, v=_fmt(h['dist'], um)) for i, h in enumerate(hot[:3])],
@@ -803,6 +825,7 @@ def _page(r, lg, hm, work, no, scn=(), sample_id=None, setting=None):
             nm = [x for x in hv['names'] if x]; ks = {kind(k) for k in hv['kinds'] if k}
             who = ', '.join(nm[:3]) + (f' +{len(nm) - 3}' if len(nm) > 3 else '') + (f" ({', '.join(sorted(ks))})" if ks else '')
             cap = HERO_T.get(lg, HERO_T['en']).format(p=who, z=f"{hv['zoom']:.0f}")
+            if hv.get('cut'): cap += {'ko': ' · 가까이 가린 벽은 빼고 그림', 'ja': '・手前を遮る面は省略'}.get(lg, ' · surfaces in front of it are left out')
             views = f'<!--om-hero data:image/png;base64,{_b64(hv["hero"])} {e(cap)}-->' + views                              
     else: views = f'<p class=na>{e(t["noview"])}</p>'
     inp = r['inputs']; vc = {'합격': 'var(--om-pass)', '검토': 'var(--om-warn)', '불합격': 'var(--om-fail)'}[r['verdict']]
@@ -852,7 +875,7 @@ figure{{display:inline-block;margin:6px}}figure img{{max-width:520px;border:1px 
 {_unit_box(r, lg, e)}{page1(r, lg, scn)}
 <section><h3>{e(P1[lg]['head'][-1])}: <span style="color:{vc}">{e(vtxt)}</span> · {r["fidelity"]:.2f} / 100</h3>
 <p class=s>{e(t["rule"])}</p>
-<div class=grid><div>{e(t["of"])}<br><b>{O["tris"]:,}</b>{uq(O)}</div><div>{e(t["rf"])}<br><b>{Z["tris"]:,}</b> ({e(t["red"].format(p=inp["tri_reduction_pct"]))}){uq(Z)}</div>
+<div class=grid><div>{e(t["of"])}<br><b>{O["tris"]:,}</b>{uq(O)}</div><div>{e(t["rf"])}<br><b>{Z["tris"]:,}</b> ({e(red_text(t, lg, O["tris"], Z["tris"], inp["tri_reduction_pct"]))}){uq(Z)}</div>
 <div>{e(comp)}<br><b>{r["importance"]["components"]:,}</b></div><div>{e(smp)}<br><b>{r["run"]["samples"]:,}</b> {e(t["dirs"])}</div></div>
 {f'<p class=s>{e(t["uqn"])}</p>' if inst(O) or inst(Z) else ''}</section>
 {_phys_section(r, lg)}

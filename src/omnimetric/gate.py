@@ -66,6 +66,18 @@ def verdict_from_report(r, report_path):
     }
 
 
+def _reason(out):
+    """The reason the measuring run printed (last JSON line with "msg"), or ''."""
+    for line in reversed(out.decode('utf-8', 'replace').splitlines()):
+        try:
+            d = json.loads(line)
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get('msg'):
+            return str(d['msg'])
+    return ''
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='omnimetric gate', description=__doc__.split('\n\n')[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -95,12 +107,15 @@ def main(argv=None):
         cmd += ['--unit', a.unit]
     if a.tol_mm is not None:
         cmd += ['--tol-mm', str(a.tol_mm)]
-    subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL)
+    p = subprocess.run(cmd, check=False, stdout=subprocess.PIPE, env=dict(os.environ, PYTHONIOENCODING='utf-8'))
     report_path = os.path.join(out, 'report.json')
     try:
         with open(report_path, encoding='utf-8') as fh:
             r = json.load(fh)
     except (OSError, ValueError):
+        why = _reason(p.stdout)
+        if why:
+            return error('OmniMetric could not measure this pair: ' + why)
         return error('OmniMetric could not measure this pair (no report). Check that both files open, '
                      'then run omnimetric on them to see the message.')
     v = verdict_from_report(r, report_path)
