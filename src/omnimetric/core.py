@@ -762,7 +762,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
     if byp and byp['part'] and byp['agree'] and byp['max'] >= 0.99 * hd and (byp['larger'] or (tolr and tolr['verdict'] == '불합격')):
         f_ = lambda x: f'{x:.4g}' if unit_m is None else f'{1000 * x * unit_m:.3f} mm'
         w_ = byp['larger']; a_, b_, n_ = f_(byp['max']), f_(byp['whole']), byp['part']
-        flags.append(dict(level='정보', code='PART_MAX', args=dict(part=n_, max=byp['max'], whole=byp['whole']),
+        flags.insert(next((i_ for i_, x_ in enumerate(flags) if x_['level'] == '정보'), len(flags)), dict(level='정보', code='PART_MAX', args=dict(part=n_, max=byp['max'], whole=byp['whole']),
                           msg=f"가장 큰 차이가 난 부품: '{n_}' ({a_})" + (f'. 옆 부품과 붙어 있어 모델 전체로는 {b_}로 작게 보이는 곳이라, 같은 부품끼리 다시 잰 값을 씀' if w_ else ''),
                           msgs=dict(ko=f"가장 큰 차이가 난 부품: '{n_}' ({a_})" + (f'. 옆 부품과 붙어 있어 모델 전체로는 {b_}로 작게 보이는 곳이라, 같은 부품끼리 다시 잰 값을 씀' if w_ else ''),
                                     en=f"Largest difference is on part '{n_}' ({a_})" + (f'. A neighbouring part sits so close that the whole model shows only {b_} here, so the value measured part against the same part is used' if w_ else ''),
