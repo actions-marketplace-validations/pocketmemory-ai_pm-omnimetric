@@ -12,6 +12,8 @@
 
 PM OmniMetric compares an original 3D model with its converted, optimized or AI-edited copy and gives you a report of what was kept, what was lost and where: shape, parts, names and structure. Use it to validate a CAD-to-USD, IFC-to-USD or STEP-to-GLB conversion, to check a decimated mesh before release, or as an MCP server so an AI agent compares its own 3D output with the original before handing it on.
 
+**한국어:** 변환하거나 가볍게 만든 3D 모델이 원본의 형상·부품·이름·구조를 지켰는지 확인해 리포트로 보여 줍니다. 한국어 리포트: `omnimetric original.glb converted.glb --out result --lang ko`
+
 **No install needed to try it:** drop two files into the [browser demo on Hugging Face](https://huggingface.co/spaces/pocketmemory-ai/omnimetric?utm_source=github&utm_medium=readme&utm_campaign=omnimetric-launch) (GLB, glTF, OBJ, STL or PLY, up to 50 MB each). For your own files, install it and everything runs on your computer.
 
 ```bash
@@ -93,7 +95,7 @@ pip install "pm-omnimetric[cad]"     # + STEP/IGES input
 | IFC | `pm-omnimetric[ifc]` | taken from the file |
 | STEP / IGES | `pm-omnimetric[cad]` | taken from the file |
 
-Python 3.10 or newer. Tested on Windows, macOS (Apple Silicon) and Ubuntu. The first install takes about 2 minutes and pulls in about 90 packages (mainly the 3D libraries open3d and vtk); in CI, cache the pip folder.
+Python 3.10 or newer. Tested on Windows, macOS (Apple Silicon) and Ubuntu. The first install takes about 2 minutes and pulls in about 90 packages (mainly the 3D libraries open3d and vtk), about 1 GB on disk on Windows. On Linux the download is larger, because the open3d package there is about 400 MB. In CI, cache the pip folder.
 
 On Linux, Open3D needs the system graphics libraries even on a server without a screen:
 
@@ -118,6 +120,8 @@ Without it, these files stop with exit code `2` and a message that says so. To k
 ```bash
 omnimetric original.glb optimized.glb --out result --lang en --brief
 ```
+
+For a report in Korean, use `--lang ko` (`report.html`); in Japanese, `--lang ja` (`report_ja.html`).
 
 `--brief` prints one summary line, plus one line per missing part, or per part whose shape changed beyond the limit, with its name and where it is (for example `missing part: cap_screw_M8_07 (right part of the model)`; with several places, first `N places found`, then up to 8 lines, parts with the same name numbered `#1`, `#2`; the rest are in the report), a `unit:` line when the sizes look like millimetres read as metres or the unit you chose looks wrong, and an `order:` line when the result has more parts than the original and nothing is missing (the two files may be swapped). Without it, the whole result is printed as JSON (useful for tools, long for people).
 
