@@ -5,7 +5,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 from . import load as L, geom as G, render as R, structure as ST, surface as SF, par as _par
 
-VERSION = '2.9.9-rd33'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
+VERSION = '2.9.9-rd34'                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      
 
                                    
 PRESETS = {
@@ -817,6 +817,17 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
         flags.append(dict(level='주의', code='ATTR_VALUE', msg=f"속성 값 {pd_['n']:,}개가 원본과 다르거나 없음(장비 태그·번호 등 Pset) — 예: {ex_}" + (f" 외 {pd_['n'] - 1:,}개" if pd_['n'] > 1 else ''),
                           msgs=dict(en=f"{pd_['n']:,} property value(s) differ from the original or are missing (Pset values such as equipment tags) — e.g. {ex_en}" + (f" and {pd_['n'] - 1:,} more" if pd_['n'] > 1 else ''),
                                     ja=f"属性値 {pd_['n']:,}件が原本と異なるか欠落（機器タグなどPset）— 例: {ex_ja}" + (f" ほか{pd_['n'] - 1:,}件" if pd_['n'] > 1 else ''))))
+    el_ = (st_cmp or {}).get('elements_gone') or []
+    if info and el_:   # named BIM elements that are not in the result (matched by GlobalId)
+        n_el = st_cmp['elements_gone_n']; nm_el = ', '.join(el_[:3]) + (' …' if n_el > 3 else '')
+        flags.append(dict(level='주의', code='ATTR_VALUE', args=dict(n=n_el), msg=f'원본의 BIM 요소 {n_el:,}개가 결과에 없음(GlobalId로 확인): {nm_el}',
+                          msgs=dict(en=f'{n_el:,} BIM element(s) of the original are not in the result (matched by GlobalId): {nm_el}',
+                                    ja=f'原本のBIM要素 {n_el:,}件が結果にありません（GlobalIdで確認）: {nm_el}')))
+    ab_ = (st_cmp or {}).get('pset_absent') or 0
+    if info and ab_:
+        flags.append(dict(level='정보', code='ATTR_VALUE', args=dict(n=ab_), msg=f'원본의 BIM 속성 값 {ab_:,}개가 결과 파일에 없음 — 점수에는 넣지 않음',
+                          msgs=dict(en=f'{ab_:,} BIM property value(s) of the original are not in the result file; the score does not count them',
+                                    ja=f'原本のBIM属性値 {ab_:,}件が結果ファイルにありません（点数には含めません）')))
     if info_r and info_r['score'] is not None:
         sc_i = info_r['score']; info_r['verdict'] = '합격' if sc_i >= 95 else ('검토' if sc_i >= 80 else '불합격')
         low = [k for k, v in info_r['items'].items() if v['keep'] is not None and v['keep'] < 0.95]

@@ -2,9 +2,15 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
-## Unreleased
+## 0.2.6 — missing parts and BIM properties are named (2026-12-24) · engine 2.9.9-rd34
+
+The six bundled example cases give the same verdicts as in 0.2.5. Results can change for IFC originals and for results that lost hidden parts.
+
 - A part that cannot be seen from outside and is missing in the result is now named, and the default preset says "review" (it said "pass" without a word). `simulation` already failed it; `visual` still passes but names the part.
 - A large panel lost next to another panel a few millimetres away is now reported as missing, not as collapsed.
+- IFC originals: openings (the empty volumes cut for doors and windows) are no longer counted as parts whose names were lost. A correct IFC to USD conversion of a house got an information score of 84 and a "review" because of this.
+- IFC original against a USD result with BIM data (`ifc:psets:…`, `ifc:qtos:…`): every property value is now really compared, whatever the language of the property name. Before, they were skipped. If all property sets are lost, the information score drops.
+- BIM elements that are not in the result are named (matched by GlobalId). If the result format holds no BIM properties at all, the report says how many were not compared; the score does not count them.
 - `omnimetric gate` passes on the reason when a pair cannot be measured (for example a compressed GLB without the decoder).
 
 ## 0.2.5 — tolerance check in assemblies fixed (2026-12-24) · engine 2.9.9-rd33

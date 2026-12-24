@@ -65,14 +65,19 @@ def _from_usd(p):
         for k_ in [k for k in attrs if k.startswith('extras:')]:
             if k_[7:] not in attrs: attrs[k_[7:]] = attrs.pop(k_)
                                                                                                                         
+        bim = any(k.startswith('ifc:') for k in attrs)
         for k_, t_ in (('ifc:globalId', 'GlobalId'), ('ifc:ifcClass', 'type')):
             if k_ in attrs and t_ not in attrs: attrs[t_] = attrs.pop(k_)
+        # BIM property sets and quantities written by the IFC converter: the same key form as on the IFC side
+        for k_ in [k for k in attrs if k.startswith(('ifc:psets:', 'ifc:qtos:'))]:
+            ps_, _, key_ = k_.split(':', 2)[2].partition(':')
+            if key_ and key_ != 'globalId': attrs[f'pset:{ps_}.{key_}'] = attrs.pop(k_)
                                                                                                               
         cont_ = attrs.get('ifc:container:name') or attrs.get('ifc:container:ifcClass')
         ifc_mats = list(x.GetAttribute('ifc:materials').Get() or []) if x.HasAttribute('ifc:materials') else []
         out.append(dict(name=_orig_name(x), parent=cont_ if cont_ else _orig_name(x.GetParent()) if x.GetParent() and str(x.GetParent().GetPath()) != '/' else None,
                         mesh=is_mesh, uv=x.IsA(UsdGeom.Mesh) and any(pv.GetPrimvarName() in ('st', 'UVMap', 'st0') for pv in UsdGeom.PrimvarsAPI(x).GetPrimvars()),
-                        materials=([_orig_name(mat.GetPrim())] if mat else []) + sorted(set(ifc_mats)), attrs=attrs,
+                        materials=([_orig_name(mat.GetPrim())] if mat else []) + sorted(set(ifc_mats)), attrs=attrs, bim=bim,
                         instanced=x.IsInstance() and proto[str(x.GetPrototype().GetPath())] > 1))
     return out
 
@@ -83,6 +88,7 @@ def _from_ifc(p):
     f = ifcopenshell.open(p); out = []
     for el in f.by_type('IfcProduct'):
         if not getattr(el, 'Representation', None): continue
+        if el.is_a('IfcFeatureElementSubtraction'): continue   # openings and voids are already cut into the wall; they are not parts
         cont = E.get_container(el); mats = E.get_materials(el) or []
         out.append(dict(name=el.Name or el.is_a(), parent=(cont.Name or cont.is_a()) if cont else None, mesh=True, uv=False,
                         materials=sorted({m.Name for m in mats if getattr(m, 'Name', None)}),
@@ -155,6 +161,28 @@ def _owner(n):
     return norm(n['name'])
 
 
+def _pset_kv(k, v):
+    """BIM property in a form that survives USD naming rules: 'Rebar Cover - Top' = 'Rebar_Cover___Top', 30.1416 = 30.14160000001."""
+    try: v = '%.6g' % float(v)
+    except (TypeError, ValueError): v = str(v).strip()
+    ps, _, key = k[5:].partition('.')
+    return 'pset:' + '.'.join(re.sub(r'\W+|_+', '_', re.sub(r'\W+', '_', x)).strip('_').lower() for x in (ps, key)), v
+
+
+def _attr_rows(nodes, pset_ok):
+    out = []
+    for n in nodes:
+        o = _owner(n); seen = Counter()
+        for k, v in n['attrs'].items():
+            if _is_tool_meta(n, k, v): continue
+            if k.startswith('pset:'):
+                if not pset_ok: continue
+                k, v = _pset_kv(k, v); seen[k] += 1
+                if seen[k] > 1: k = f'{k}_{seen[k]}'   # 'Line No' and 'Line No.' in one set: numbered like the converter does
+            out.append((o, k, v))
+    return out
+
+
 GENERIC_MESH = {'mesh', 'geom', 'geometry', 'shape', 'primitive', 'surface', 'body'}
 
 
@@ -210,9 +238,11 @@ def compare(A, B):
     hA = [(norm(n['parent']), norm(n['name'])) for n in A if n['parent'] is not None and not _is_frag(n)]
     hB = [(norm(n['parent']), norm(n['name'])) for n in B if n['parent'] is not None and not _is_frag(n)]
                                                                                              
-    pset_ok = any(k.startswith('pset:') for n in B for k in n['attrs'])
-    aA = [(_owner(n), k, v) for n in A for k, v in n['attrs'].items() if not _is_tool_meta(n, k, v) and (pset_ok or not k.startswith('pset:'))]
-    aB = [(_owner(n), k, v) for n in B for k, v in n['attrs'].items() if not _is_tool_meta(n, k, v)]
+    pset_ok = any(n.get('bim') or any(k.startswith('pset:') for k in n['attrs']) for n in B)   # the result carries BIM data, so missing property sets count as lost
+    aA, aB = _attr_rows(A, pset_ok), _attr_rows(B, True)
+    idb = {n['attrs'].get('GlobalId') for n in B} - {None, ''}   # elements known by their IFC GlobalId that are not in the result at all
+    gone_el = [n['name'] for n in A if n['attrs'].get('GlobalId') and n['attrs']['GlobalId'] not in idb and n['attrs'].get('type') != 'IfcSpace'] if len(idb) > 1 else []
+    pset_absent = 0 if pset_ok else sum(k.startswith('pset:') for n in A for k in n['attrs'])   # not compared: the result format has none
     tool_meta = sum(_is_tool_meta(n, k, v) for n in A for k, v in n['attrs'].items())
     uA = [norm(n['name']) for n in A if n['uv']]; uB = [norm(n['name']) for n in B if n['uv']]
     mA = [(_mat_owner(n), m) for n in A for m in n['materials']]; mB = [(_mat_owner(n), m) for n in B for m in n['materials']]
@@ -231,7 +261,7 @@ def compare(A, B):
     gone = Counter(x for x in aA if x[1].startswith('pset:')) - Counter(aB)
     bval = {(o, k): v for o, k, v in aB if k.startswith('pset:')}; nm = {_owner(n): n['name'] for n in A}
     pset_diff = dict(n=sum(gone.values()), ex=[dict(el=nm.get(o, o), id=o, key=k[5:], orig=v, result=bval.get((o, k))) for (o, k, v) in sorted(gone)[:20]])
-    return dict(score=score, items=items, tool_meta_excluded=tool_meta, pset_diff=pset_diff, **({'root_renamed': root_renamed} if root_renamed else {}), method='가중 평균(이름·계층 3, 속성 2, UV·재질·인스턴스 1, 원본 10개 미만이면 개수 비율만큼 가볍게)', parts=[part_count(A), part_count(B)], parts_raw=[sum(n['mesh'] for n in A), sum(n['mesh'] for n in B)], nodes=[len(A), len(B)])
+    return dict(score=score, items=items, tool_meta_excluded=tool_meta, pset_diff=pset_diff, pset_absent=pset_absent, elements_gone=gone_el[:200], elements_gone_n=len(gone_el), **({'root_renamed': root_renamed} if root_renamed else {}), method='가중 평균(이름·계층 3, 속성 2, UV·재질·인스턴스 1, 원본 10개 미만이면 개수 비율만큼 가볍게)', parts=[part_count(A), part_count(B)], parts_raw=[sum(n['mesh'] for n in A), sum(n['mesh'] for n in B)], nodes=[len(A), len(B)])
 
 
 def _is_frag(n):
