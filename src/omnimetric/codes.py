@@ -31,6 +31,7 @@ MEANING = {
     "MAX_CHECK": "a second measurement of the largest difference did not agree with the first",
     "STUDIO_TOL": "the largest difference is more than 0.5% of the size of its part; a note, it does not change the verdict",
     "TOLERANCE": "at least one place is farther from the original than your tolerance",
+    "PART_MAX": "names the part with the largest difference, measured against the same part in the original",
     "TOLERANCE_BORDER": "the measured maximum is within your tolerance, but that could not be fully confirmed",
     "INFO_LOSS": "part names, hierarchy or attributes were lost",
     "ATTR_VALUE": "attribute values such as equipment tags are missing or different",

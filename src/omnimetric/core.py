@@ -117,6 +117,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
     A.V = A.V - origin; B.V = B.V - origin
     Fa, Fwa, inva, oka = G.clean(A.V, A.F); Fb, Fwb, invb, okb = G.clean(B.V, B.F)
     A.FP_clean, B.FP_clean = A.FP[oka], B.FP[okb]
+    for M_, ok_ in ((A, oka), (B, okb)): M_.PI_clean = None if getattr(M_, 'PI', None) is None else M_.PI[ok_]   # I-257
     for M_, ok_ in ((A, oka), (B, okb)): M_.VNF_clean = None if getattr(M_, 'VNF', None) is None else M_.VNF[ok_]   # RND-OM-1
     if len(Fa) == 0 or len(Fb) == 0: raise ValueError('유효한 면이 없음')
     lo, hi = A.V.min(0), A.V.max(0); diag = float(np.linalg.norm(hi - lo))
@@ -727,8 +728,19 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
         pass
     except Exception as e:
         notes.append(f'관통 구멍 비교 실패: {type(e).__name__}')
+    byp = None   # I-257: 같은 부품끼리 잰 최대 거리(옆 부품 면이 끼어들지 않음). 점수에는 안 씀, 허용 오차 판정에는 큰 쪽을 씀
+    if not gross:
+        try:
+            from . import partdist as PD
+            byp = PD.measure(A, Fa, B, Fb, _part_index, keepA=keepA, tol=None if (tol_mm is None or unit_m is None) else tol_mm / 1000 / unit_m)
+            if byp:
+                byp.update(whole=hd, unit_m=unit_m, larger=bool(byp['agree'] and byp['max'] > hd + max(1e-5 * diag, 5e-3 * hd)))
+                if not byp['agree']: notes.append(f"부품끼리 잰 최대 거리는 두 방법이 달라 판정에 쓰지 않음({byp['max']:.4g} / {byp['check']:.4g})")
+        except Exception as e:
+            notes.append(f'부품끼리 최대 거리 계산 실패: {type(e).__name__}')
     try:
-        tolr = SF.tolerance(dab, dba, unit_m, tol_mm, clear, max_abs=hd, ub_abs=cert['ub'] if cert else None)
+        pmax_ = byp['max'] if byp and byp['larger'] else 0.0; pub_ = byp['ub'] if byp and byp['larger'] else 0.0
+        tolr = SF.tolerance(dab, dba, unit_m, tol_mm, clear, max_abs=max(hd, pmax_), ub_abs=max(cert['ub'], pub_) if cert else None)
         if tolr and tolr['verdict'] is None: notes.append(f'허용 오차 {tol_mm}mm 판정 불가 — 파일에 단위 정보가 없음(OBJ·STL·PLY)')
         elif tolr and tolr['verdict'] == '합격' and tolr.get('border'):                                           
             flags.append(dict(level='정보', code='TOLERANCE_BORDER', msg=f'고객 허용 오차 {tol_mm:g}mm — 실제로 잰 최대 {tolr["max_mm"]:.3f}mm는 안이지만 계산 상한 {tolr["ub_mm"]:.3f}mm까지는 좁히지 못해 전면 확인은 아직'))
@@ -736,6 +748,25 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
             flags.append(dict(level='주의', code='TOLERANCE', msg=f'고객 허용 오차 {tol_mm:g}mm 넘음 — 최대 형상 차이 {tolr["max_mm"]:.3f}mm' + ('' if tolr['gap_max_mm'] is None else f', 부품 간격 변화 최대 {tolr["gap_max_mm"]:.3f}mm')))
     except Exception as e:
         notes.append(f'허용 오차 판정 실패: {type(e).__name__}')
+    dab_show = dab
+    if byp and byp['larger']:   # 보여 주는 최대 = 부품끼리 잰 큰 쪽(두 방법 일치할 때만). 점수(hd_rel)는 그대로
+        chk_ = byp['_chk']; max_rng = [byp['max'], max(byp['ub'], max_rng[1] or 0)]
+        if mchk: mchk = dict(mchk, value=max(chk_['value'], mchk['value']), at_main=chk_['at_main'], main=byp['max'], range=max_rng, diff=byp['max'] - chk_['value'], tol=chk_['tol'])
+        if byp['side'] == 'A': o2r_max = byp['max']
+        else: r2o_max = byp['max']
+        hotspots.insert(0, dict(pos=byp['point'], dist=byp['max'], pct_diag=100 * byp['max'] / diag, side='orig' if byp['side'] == 'A' else 'result', mm=None if unit_m is None else 1000 * byp['max'] * unit_m))
+        hd = byp['max']
+        own_ = np.flatnonzero(byp['_ia'][fia] == byp['_a'])   # 부품 표(표시용)에도 같은 값
+        if len(own_): dab_show = dab.copy(); dab_show[own_[np.argmin(np.linalg.norm(Pa[own_] - np.asarray(byp['point']), axis=1))]] = hd
+    if byp: [byp.pop(k_, None) for k_ in ('_chk', '_a', '_ia')]
+    if byp and byp['part'] and byp['agree'] and byp['max'] >= 0.99 * hd and (byp['larger'] or (tolr and tolr['verdict'] == '불합격')):
+        f_ = lambda x: f'{x:.4g}' if unit_m is None else f'{1000 * x * unit_m:.3f} mm'
+        w_ = byp['larger']; a_, b_, n_ = f_(byp['max']), f_(byp['whole']), byp['part']
+        flags.append(dict(level='정보', code='PART_MAX', args=dict(part=n_, max=byp['max'], whole=byp['whole']),
+                          msg=f"가장 큰 차이가 난 부품: '{n_}' ({a_})" + (f'. 옆 부품과 붙어 있어 모델 전체로는 {b_}로 작게 보이는 곳이라, 같은 부품끼리 다시 잰 값을 씀' if w_ else ''),
+                          msgs=dict(ko=f"가장 큰 차이가 난 부품: '{n_}' ({a_})" + (f'. 옆 부품과 붙어 있어 모델 전체로는 {b_}로 작게 보이는 곳이라, 같은 부품끼리 다시 잰 값을 씀' if w_ else ''),
+                                    en=f"Largest difference is on part '{n_}' ({a_})" + (f'. A neighbouring part sits so close that the whole model shows only {b_} here, so the value measured part against the same part is used' if w_ else ''),
+                                    ja=f"最大差がある部品: '{n_}'（{a_}）" + (f'。隣の部品が近く、モデル全体では {b_} と小さく見えるため、同じ部品どうしで測った値を使用' if w_ else ''))))
                                  
     na_, nb_ = getattr(A, 'names', None), getattr(B, 'names', None)
     kept = None
@@ -897,7 +928,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
             '7_texture_visual': (dict(score=S['texture_visual'], **{k: v for k, v in tv.items() if k != 'score'}) if tv else None),
             '8_fidelity': fid},
         importance=dict(imp, visible_pct=100 * float(vis.mean()), part_basis=part_basis), hidden_parts=hidden_info, info=info_r, hotspots=hotspots, step_props=stepc, certified=None if not cert else dict(lb=cert['lb'], ub=cert['ub'], gap_pct=cert['gap_pct'], done=cert['done'],
-            lb_mm=None if unit_m is None else 1000 * cert['lb'] * unit_m, ub_mm=None if unit_m is None else 1000 * cert['ub'] * unit_m), mass=mass, clearance=clear, uv_material=uvm, collision=iou, tolerance=tolr, topology=topo, gap_filled=gapf, hidden_extra=hidden_x, mesh_quality=mesh_q, shading=shade, transform_check=xform, unit_m=unit_m, unit=unit_info, structure=dict(parts=src_parts, parts_raw=[A.parts, B.parts], names_kept_pct=kept),
+            lb_mm=None if unit_m is None else 1000 * cert['lb'] * unit_m, ub_mm=None if unit_m is None else 1000 * cert['ub'] * unit_m), mass=mass, clearance=clear, uv_material=uvm, collision=iou, tolerance=tolr, by_part=byp, topology=topo, gap_filled=gapf, hidden_extra=hidden_x, mesh_quality=mesh_q, shading=shade, transform_check=xform, unit_m=unit_m, unit=unit_info, structure=dict(parts=src_parts, parts_raw=[A.parts, B.parts], names_kept_pct=kept),
         size_check=dict(ratio=size_ratio), position=dict(offset=shift * diag, pct_diag=100 * shift, mm=None if getattr(A, 'unit_m', None) is None else 1000 * shift * diag * A.unit_m),
         alignment=alignment, part_shift=pshift, max_check=None if not mchk else {k: v for k, v in mchk.items()},
         evidence=dict(orig_to_result=[float(np.quantile(dab[~hid] if (preset != 'simulation' and (~hid).any()) else dab, q)) for q in (.5, .9, .99)] + [o2r_max],
@@ -907,7 +938,7 @@ def _evaluate(orig, opt, preset, n, render, weights, align, info, tol_mm, total_
                     tri_reduction_pct=100 * (1 - len(Fb) / len(Fa)), reduction=_reduction(A, Fa, B, Fb, orig, opt), studio_tol=studio_tol),
         run=dict(samples=n, seed=G.SEED, sec=round(time.time() - t0, 1), certify_sec=None if not cert else cert['sec'], python=platform.python_version(),
                  input_check=[round(float(A.V.sum()), 6), round(float(B.V.sum()), 6), int(len(Fa)), int(len(Fb))] + ichk),                                               
-        _imgs=imgs, _err=dict(Pa=Pa, dab=dab, diag=diag, VA=A.V, FA=Fa, VB=B.V, FB=Fb, La=La, comp=loc['comp'], max_pts=max_pts, keepA=keepA,
+        _imgs=imgs, _err=dict(Pa=Pa, dab=dab_show, diag=diag, VA=A.V, FA=Fa, VB=B.V, FB=Fb, La=La, comp=loc['comp'], max_pts=max_pts, keepA=keepA,
                    sev=np.maximum(ea / 0.02, np.where(dab > 0.0005 * diag, dab / (0.5 * local), 0))))
     out['_err']['scA'], out['_err']['scB'] = SA.sc, SB.sc                                                                               
     if phys: out['physics'] = phys                                                                                        
@@ -946,6 +977,27 @@ def _part_keys(names, n, chains=None):
         if p_ != nm and (p_ in known or (chains and i_ < len(chains) and chains[i_] and chains[i_][0] == p_)): keys.append(p_); continue                                 
         seen[nm] = seen.get(nm, 0) + 1; keys.append(nm if seen[nm] == 1 else f'{nm}#{seen[nm]}')
     return keys
+
+
+def _part_index(M, F, level=0):
+    """부품끼리 재기용. 돌려줌: (면마다 부품 번호, 부품마다 (짝 맞출 이름, 보여 줄 이름)) — 이름이 없으면 None.
+    level 0 = 메시(노드) 이름, 1 = 바로 윗단 이름(USD 는 부품 이름이 윗단에 있고 메시 이름은 모두 같은 파일이 많음).
+    USD 는 이름에 쓸 수 있는 글자가 적어 짝 맞출 때는 기호를 모두 _ 로 봄. 조각 노드는 부모 부품으로 묶음(_part_keys)."""
+    import re as _re
+    pn = getattr(M, 'PN', None)
+    if pn is not None: raw, fp = [x[level] for x in pn], M.PI_clean
+    elif getattr(M, 'names', None) and hasattr(M, 'FP_clean'):
+        ch = getattr(M, 'chains', None) or []
+        raw = list(M.names) if level == 0 else [(ch[i][0] if i < len(ch) and ch[i] else n) for i, n in enumerate(M.names)]; fp = M.FP_clean
+    else: return None
+    nrm = [_re.sub(r'\W', '_', str(x)) for x in raw]; show = dict(zip(nrm[::-1], raw[::-1]))
+    ch = [[_re.sub(r'\W', '_', str(c[0]))] if c else [] for c in (getattr(M, 'chains', None) or [])] if level == 0 else None
+    keys = _part_keys(nrm, len(nrm), ch); uk = sorted(set(keys)); idx = {k: i for i, k in enumerate(uk)}
+    lab = [(k.split('#')[0], show.get(k.split('#')[0], k.split('#')[0])) for k in uk]
+    if pn is not None and level == 0:   # USD 메시 이름은 'Mesh' 처럼 되풀이됨 → 보여 줄 때만 윗단 이름을 붙임
+        up = {k: pn[i][1] for i, k in reversed(list(enumerate(keys)))}; many = {n for n, c in zip(*np.unique(nrm, return_counts=True)) if c > 1}
+        lab = [(a, f'{up[k]}/{b}' if a in many else b) for k, (a, b) in zip(uk, lab)]
+    return np.array([idx[k] for k in keys], np.int64)[fp], lab
 
 
 def _tmin(T): return np.minimum(np.minimum(T[:, 0], T[:, 1]), T[:, 2])                                                   

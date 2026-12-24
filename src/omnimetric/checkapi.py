@@ -203,6 +203,9 @@ def _tolerance(rep):
     ok = t.get("verdict") in ("합격", "pass")
     out = {"tol_mm": t.get("tol_mm"), "max_mm": round(t["max_mm"], 3) if isinstance(t.get("max_mm"), (int, float)) else None,
            "within_pct": t.get("within_pct"), "all_within": ok}
+    bp = rep.get("by_part") or {}
+    if bp.get("part") and bp.get("agree") and (bp.get("larger") or bp["max"] >= 0.99 * bp["whole"]):
+        out["part"] = bp["part"]   # I-256: which part has the largest distance
     asked = (rep.get("judge") or {}).get("asked") == "tolerance"
     if asked and not (rep.get("judge") or {}).get("applied"):
         out["note"] = _judge_note(rep)
@@ -269,7 +272,7 @@ def _summary(rep, missing, flags, tol):
     if hh:
         parts.append(hh.rstrip("."))
     if tol and tol.get("max_mm") is not None:
-        parts.append(f"largest distance {tol['max_mm']:g} mm, your tolerance {tol['tol_mm']:g} mm")
+        parts.append(f"largest distance {tol['max_mm']:g} mm, your tolerance {tol['tol_mm']:g} mm" + (f", on part {tol['part']}" if tol.get("part") and not tol["all_within"] else ""))
     j = rep.get("judge") or {}
     if j.get("asked") == "tolerance" and not j.get("applied"):
         parts.append(_judge_note(rep).rstrip("."))
