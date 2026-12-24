@@ -191,6 +191,17 @@ def edge_samples(Vpos, sharp, step):
     return a[rep] + (b[rep] - a[rep]) * t[:, None]
 
 
+def comp_diag(V, F, Fw):
+    """RND-OM-2: 용접 기준 연결 덩어리 — (면마다 덩어리 번호, 덩어리마다 상자 대각선). importance()의 부품 크기와 같은 방법."""
+    import scipy.sparse as sp, scipy.sparse.csgraph as cg
+    nv = int(Fw.max()) + 1
+    g = sp.coo_matrix((np.ones(len(Fw) * 2), (np.r_[Fw[:, 0], Fw[:, 1]], np.r_[Fw[:, 1], Fw[:, 2]])), shape=(nv, nv))
+    lab = np.unique(cg.connected_components(g, directed=False)[1][Fw[:, 0]], return_inverse=True)[1]
+    T = V[F]; k = lab.max() + 1; mn = np.full((k, 3), np.inf); mx = np.full((k, 3), -np.inf)
+    np.minimum.at(mn, lab, T.min(1)); np.maximum.at(mx, lab, T.max(1))
+    return lab, np.linalg.norm(mx - mn, axis=1)
+
+
 def importance(P, Nrm, surf, Fw, inv, V, F, fi, diag, k=16):
     """부품 덩어리·두께(공개판: 측정 가중치는 모두 같음)."""
     eps = diag * 1e-5

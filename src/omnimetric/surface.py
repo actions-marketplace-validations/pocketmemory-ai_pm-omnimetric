@@ -100,6 +100,22 @@ def tolerance(dab, dba, unit_m, tol_mm, clear=None, max_abs=None, ub_abs=None):
                 gap_max_mm=gap, verdict='합격' if ok else '불합격')
 
 
+def same_side(B, Fb, SB, P, Na, d, nab, pid, by, diag):
+    """RND-OM-1: 맞붙은 벽처럼 같은 자리에 반대 방향 면이 둘 있으면 최근접이 반대쪽 면을 고를 수 있음(같은 파일끼리도 180°) → 같은 거리에 같은 방향 면이 있으면 그 면으로."""
+    from . import geom as G
+    opp = np.where(np.einsum('ij,ij->i', Na, nab) < 0)[0]
+    if not len(opp): return pid, by, Na, nab
+    nab, pid, by = nab.copy(), pid.copy(), by.copy(); ax = np.abs(Na[opp]).argmax(1); sg = np.sign(Na[opp, ax])
+    for a in range(3):
+        for s in (1, -1):
+            k = opp[(ax == a) & (sg == s)]; ids = np.where(SB.N[:, a] * s > 0.3)[0]
+            if not len(k) or not len(ids): continue
+            d2, n2, p2, b2 = G.Surf(B.V, Fb[ids]).closest(P[k], full=True)
+            g = (d2 <= d[k] + 1e-6 * diag) & (np.einsum('ij,ij->i', Na[k], n2) > 0); k = k[g]
+            nab[k], pid[k], by[k] = n2[g], ids[p2[g]], b2[g]
+    return pid, by, Na, nab
+
+
 def shading_normals(A, B, Fa, Fb, fia, bya, pidb, byab, Na, nab, w, deg=30.0):
     """꼭짓점 법선(파일에 적힌 음영 방향) 비교(2.8): 원본 표본 자리의 법선 vs 결과의 같은 자리 법선.
     두 파일 모두 그 부품에 법선이 있을 때만. 면 방향 자체가 달라진 곳(모서리 건너편 등, 면 법선 20° 넘게 차이)은 형상 지표 몫이라 뺌."""
@@ -107,15 +123,19 @@ def shading_normals(A, B, Fa, Fb, fia, bya, pidb, byab, Na, nab, w, deg=30.0):
     if ha is None or not ha.any(): return None
     if hb is None or not hb.any():
         try:   # I-218: 원본 법선이 면마다 각진 법선(면 법선과 0.5° 안)이면 빠져도 뷰어가 같은 음영으로 그림
-            F_ = np.asarray(A.F); VN_ = np.asarray(A.VN, float); VN_ = VN_ / np.maximum(np.linalg.norm(VN_, axis=1, keepdims=True), 1e-30)
-            ok = ha[np.asarray(A.FP)] & (np.abs(VN_[F_[:, 0]]).sum(1) > 0); c_ = np.cos(np.radians(0.5))   # 면의 세 꼭짓점 법선이 같으면 각진 법선
-            same = (np.einsum('ij,ij->i', VN_[F_[:, 0]], VN_[F_[:, 1]]) > c_) & (np.einsum('ij,ij->i', VN_[F_[:, 0]], VN_[F_[:, 2]]) > c_)
+            F_ = np.asarray(A.F); T_ = getattr(A, 'VNF', None); T_ = np.asarray(A.VN, float)[F_] if T_ is None else T_   # RND-OM-1: 모서리마다 법선이 있으면 그것으로
+            T_ = T_ / np.maximum(np.linalg.norm(T_, axis=2, keepdims=True), 1e-30)
+            ok = ha[np.asarray(A.FP)] & (np.abs(T_[:, 0]).sum(1) > 0); c_ = np.cos(np.radians(0.5))   # 면의 세 꼭짓점 법선이 같으면 각진 법선
+            same = (np.einsum('ij,ij->i', T_[:, 0], T_[:, 1]) > c_) & (np.einsum('ij,ij->i', T_[:, 0], T_[:, 2]) > c_)
             if ok.sum() >= 100 and float(same[ok].mean()) >= 0.95:
                 return dict(lost=False, bad_pct=None, flat_src=True)
         except Exception: pass
         return dict(lost=True, bad_pct=None)
     pa, pb = A.FP_clean[fia], B.FP_clean[pidb]
-    na = _interp(A.VN, Fa, fia, bya); nb = _interp(B.VN, Fb, pidb, byab)
+    def _vn(M, F, fi, by):   # RND-OM-1: 모서리마다 법선이 있으면 그것으로
+        c = getattr(M, 'VNF_clean', None)
+        return _interp(M.VN, F, fi, by) if c is None else (c[fi] * by[:, :, None]).sum(1)
+    na = _vn(A, Fa, fia, bya); nb = _vn(B, Fb, pidb, byab)
     la, lb = np.linalg.norm(na, axis=1), np.linalg.norm(nb, axis=1)
     ok = ha[pa] & hb[pb] & (la > 1e-9) & (lb > 1e-9) & (np.abs(np.einsum('ij,ij->i', Na, nab)) > np.cos(np.radians(20)))
     if ok.sum() < 100: return dict(lost=False, bad_pct=None, compared_pct=100 * float(ok.mean()))

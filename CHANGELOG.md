@@ -2,6 +2,21 @@
 
 Package version (pip) · engine version (shown in every report). Newest first.
 
+## 0.2.5 — tolerance check in assemblies fixed (2026-12-24) · engine 2.9.9-rd33
+
+The six bundled example cases give the same verdicts as in 0.2.3. Scores can rise slightly on assemblies. 0.2.4 was not released on its own; its changes are included here.
+
+- **Tolerance check in assemblies (please re-check results close to your tolerance).** The largest difference used the nearest surface of the whole model. When a neighbouring part sat very close, such as a bolt inside a hole, that neighbour could hide part of the change: a hole reduced from 23 to 19 mm (2.0 mm per side) around a 20 mm bolt was reported as 1.5 mm and passed a 1.8 mm tolerance. Every part is now also measured against the same part in the other file, with the same two independent methods, and the larger value is used for the tolerance verdict and the reported maximum. It needs part names that match in both files; without them the earlier whole-model value is used. Scores do not change. New JSON field: `by_part`. New note `PART_MAX` names the part with the largest difference. The check takes longer on large assemblies.
+- USD per-corner (faceVarying) normals are read as written instead of being averaged at the shared point. Flat-shaded walls and boxes no longer get a false "shading" note. Where two faces touch back to back, shading is compared with the face that points the same way.
+- Largest error relative to part size: a deviation on a large part is no longer divided by the size of a small part touching it. A result point is matched to its own part (same name, otherwise the original part most of its body lies on). The check from original to result is unchanged, so damaged small parts are still caught.
+
+## 0.2.4 — not released separately, included in 0.2.5 · engine 2.9.9-rd31
+
+Verdicts and scores are the same as in 0.2.3.
+
+- `omnimetric gate` (also used by the hosted MCP on Hugging Face) now names the missing and badly changed parts, says what each finding code means, and gives the next step. New fields: `missing_parts`, `missing_count`, `badly_changed_parts`, `badly_changed_count`, `next_step`, and `meaning` in each of `top_issues`. The earlier fields are unchanged.
+- The local MCP answer (`omnimetric_check`) also has `meaning` for each flag and `next_step`.
+
 ## 0.2.3.post1 — install fix for new Python (2026-12-21) · engine 2.9.9-rd31
 
 Packaging only; results are the same as 0.2.3.

@@ -23,7 +23,7 @@ TXT = {
                cond='측정 조건 요약', uq='고유 형상',
                parts='부품별 최대 차이 순위', parts_s='원본 표면 표본 점 → 결과까지 거리, 부품(연결된 덩어리)별 최대 · 표본 점 기준 참고 값(측정 최대는 표 G1)',
                ph=('순위', '부품', '최대 차이', '표본 점', '상태'), only='불합격·주의만 보기', sort='차이 큰 순', g1here='G1 최대 지점 포함',
-               st=dict(fail='불합격', warn='주의', ref='참고'), noparts='부품별 값 없음(단위 정보 없음 또는 표본 없음)',
+               st=dict(fail='불합격', warn='주의', ref='참고'), miss='결과에 없음', noparts='부품별 값 없음(단위 정보 없음 또는 표본 없음)',
                fix='고칠 곳', nofix='고칠 곳 없음 — 치명·주의 항목이 없습니다.', fixh=('부품·항목', '이유', '고치는 방법(제안)'),
                aud='검수형 리포트', a_no='리포트 번호', a_date='날짜', a_eng='엔진', a_preset='용도 기준', a_draft='자체 점검 — 발행된 리포트 아님',
                a_tbl='1. 지표 표', a_over='2. 종합 판정', a_score='참고: 종합 점수 {s} / 100 (판정은 위 표와 판정 규칙으로 정함)',
@@ -48,7 +48,7 @@ TXT = {
                cond='Measurement summary', uq='Unique geometry',
                parts='Per-part max difference ranking', parts_s='Distance from original surface sample points to the result, max per part (connected piece) · sample-based reference (measured max is G1)',
                ph=('Rank', 'Part', 'Max difference', 'Sample points', 'Status'), only='Fail / review only', sort='Largest first', g1here='contains the G1 max point',
-               st=dict(fail='Fail', warn='Review', ref='Ref.'), noparts='No per-part values (no unit or no samples)',
+               st=dict(fail='Fail', warn='Review', ref='Ref.'), miss='Missing in result', noparts='No per-part values (no unit or no samples)',
                fix='What to fix', nofix='Nothing to fix — no fail or review items.', fixh=('Part / item', 'Reason', 'How to fix (suggestion)'),
                aud='Audit report', a_no='Report no.', a_date='Date', a_eng='Engine', a_preset='Use case', a_draft='Self-check — not an issued report',
                a_tbl='1. Metrics table', a_over='2. Overall verdict', a_score='Reference: overall score {s} / 100 (the verdict is set by the table and the verdict rules)',
@@ -73,7 +73,7 @@ TXT = {
                cond='測定条件の要約', uq='固有形状',
                parts='部品別 最大差ランキング', parts_s='元モデル表面のサンプル点から結果までの距離、部品（連結した塊）ごとの最大・サンプル点に基づく参考値（実測最大は表の G1）',
                ph=('順位', '部品', '最大差', 'サンプル点', '状態'), only='不合格・要確認のみ', sort='差の大きい順', g1here='G1 最大点を含む',
-               st=dict(fail='不合格', warn='要確認', ref='参考'), noparts='部品別の値なし（単位情報またはサンプルなし）',
+               st=dict(fail='不合格', warn='要確認', ref='参考'), miss='結果になし', noparts='部品別の値なし（単位情報またはサンプルなし）',
                fix='修正箇所', nofix='修正箇所なし — 不合格・要確認の項目はありません。', fixh=('部品・項目', '理由', '修正方法（提案）'),
                aud='検査用レポート', a_no='レポート番号', a_date='日付', a_eng='エンジン', a_preset='用途基準', a_draft='セルフチェック — 正式発行のレポートではありません',
                a_tbl='1. 指標表', a_over='2. 総合判定', a_score='参考：総合スコア {s} / 100（判定は上の表と判定規則で決まります）',
@@ -150,7 +150,7 @@ T8 = {'ko': dict(comp_l='원본 연결 덩어리(붙은 면끼리 묶은 수 · 
                  rel='이 점의 부품(크기 {L} mm) 대비 {p}%', relmax='부품 크기 대비 비율이 가장 큰 곳',
                  src='OmniMetric 기본 기준(업계 표준 아님) — --tol-mm 으로 공차를 주면 그 값으로 판정',
                  crit_rs='고객 공차 미지정 · 참고 기준 = 그 부품 크기({L} mm)의 {p}%', crit_rw='부품마다 기준이 다름: {w} — 기준에 가장 가까운 곳도 부품 크기 대비 {q}%{at}', at='(크기 {L} mm 부품)', crit_rx='부품마다 기준이 다름: {w} — 부품 크기 대비 비율이 가장 큰 곳 {q}%{at}',
-                 basis='판정 근거: {d}', all_ok='판정 항목 {ids} {n}개 모두 합격', by_flags=' — 판정({v})은 위 경고 알림에서 나옴', mix='판정 항목 {n}개 중 {c}', refs=' · 참고(판정 제외): {ids}',
+                 basis='판정 근거: {d}', all_ok='판정 항목 {ids} {n}개 모두 합격', by_flags=' — 판정({v})은 위 경고 알림에서 나옴', by_info=' — {ids} 항목이 있어도 경고 알림은 정보뿐이라 전체 판정은 합격', mix='판정 항목 {n}개 중 {c}', refs=' · 참고(판정 제외): {ids}',
                  jn={'pass_': '합격', 'pass': '합격', 'warn': '주의', 'fail': '불합격'},
                  set_tip='감축 설정은 변환 때 고른 값 — 괄호 안 감소율은 이 리포트가 두 파일의 면을 직접 세어 낸 실제 값이라 설정과 같지 않을 수 있음',
                  set_cad=' · 원본이 CAD(STEP 등)라 면이 없어 이 리포트가 직접 삼각형으로 나눠 셈(변환 도구가 나눈 면 수와 다를 수 있음)',
@@ -161,7 +161,7 @@ T8 = {'ko': dict(comp_l='원본 연결 덩어리(붙은 면끼리 묶은 수 · 
                  rel='{p}% of this point\'s part (size {L} mm)', relmax='largest share of part size',
                  src='OmniMetric default reference (not an industry standard) — pass your tolerance with --tol-mm to judge against it',
                  crit_rs='No customer tolerance · reference = {p}% of that part\'s size ({L} mm)', crit_rw='the limit differs per part: {w} — even the closest point is {q}% of its part size{at}', at=' (part size {L} mm)', crit_rx='the limit differs per part: {w} — largest share of part size {q}%{at}',
-                 basis='Verdict basis: {d}', all_ok='all {n} judged items pass ({ids})', by_flags=' — the {v} verdict comes from the warnings listed above', mix='{n} judged items: {c}', refs=' · reference only (not judged): {ids}',
+                 basis='Verdict basis: {d}', all_ok='all {n} judged items pass ({ids})', by_flags=' — the {v} verdict comes from the warnings listed above', by_info=' — the review on {ids} raised only an info note (no caution), so the overall verdict stays Pass', mix='{n} judged items: {c}', refs=' · reference only (not judged): {ids}',
                  jn={'pass_': 'pass', 'pass': 'pass', 'warn': 'review', 'fail': 'fail'},
                  set_tip='The reduction setting is the value chosen at conversion — the reduction in brackets is counted by this report from the faces of both files, so it can differ from the setting',
                  set_cad=' · the original is CAD (STEP etc.) with no faces, so this report triangulates it itself (can differ from the converter\'s face count)',
@@ -172,7 +172,7 @@ T8 = {'ko': dict(comp_l='원본 연결 덩어리(붙은 면끼리 묶은 수 · 
                  rel='この点の部品（寸法 {L} mm）比 {p}%', relmax='部品寸法比が最も大きい箇所',
                  src='OmniMetric 標準基準（業界標準ではありません）— --tol-mm で許容差を指定するとその値で判定',
                  crit_rs='お客様の許容差 未指定 · 参考基準 = その部品寸法（{L} mm）の {p}%', crit_rw='基準は部品ごとに異なる：{w} — 基準に最も近い箇所も部品寸法比 {q}%{at}', at='（寸法 {L} mm の部品）', crit_rx='基準は部品ごとに異なる：{w} — 部品寸法比が最も大きい箇所 {q}%{at}',
-                 basis='判定の根拠：{d}', all_ok='判定項目 {ids} の {n} 項目すべて合格', by_flags=' — 判定（{v}）は上の警告から', mix='判定項目 {n} 項目：{c}', refs=' · 参考（判定対象外）：{ids}',
+                 basis='判定の根拠：{d}', all_ok='判定項目 {ids} の {n} 項目すべて合格', by_flags=' — 判定（{v}）は上の警告から', by_info=' — {ids} の要確認は情報のみ（注意なし）のため、総合判定は合格', mix='判定項目 {n} 項目：{c}', refs=' · 参考（判定対象外）：{ids}',
                  jn={'pass_': '合格', 'pass': '合格', 'warn': '要確認', 'fail': '不合格'},
                  set_tip='削減設定は変換時に選んだ値 — 括弧内の削減率は本レポートが両ファイルの面を直接数えた実際の値のため、設定と一致しないことがある',
                  set_cad=' · 元モデルは CAD（STEP など）で面がないため、本レポートが自ら三角形に分割して数える（変換ツールの面数と異なる場合あり）',
@@ -337,7 +337,7 @@ def part_rows(r):
         out.append(dict(id=int(c), name=str(v.get('part') or f'#{int(c)}'), mm=round(1000 * float(d[sel].max()) * um, 3),
                         pct=None if Lp is None else round(100 * float((d[sel] / Lp[sel]).max()), 3), n=int(sel.sum()), st=st,
                         kind=v.get('kind'), center=v.get('center'), worst=worst is not None and int(c) == int(worst)))
-    out.sort(key=lambda p: (-p['mm'], p['id']))
+    out.sort(key=lambda p: (p['kind'] != '사라짐', -p['mm'], p['id']))   # I-227: 빠진 부품은 거리 0 → 맨 위로
     return out
 
 
@@ -520,6 +520,8 @@ def apply(t, r, lg, sample_id=None, setting=None, unset='—', jw=None):
         else: d8 = L8['mix'].format(n=len(jids), c=' · '.join(f"{w} {len(v)} ({sep.join(v)})" for w, v in cnt.items()))
         if r.get('verdict') in ('검토', '불합격') and all(j in ('pass', 'pass_') for k, j in jr if j != 'ref'):
             d8 += L8['by_flags'].format(v={'ko': r['verdict'], 'en': {'검토': 'Review', '불합격': 'Fail'}[r['verdict']], 'ja': {'검토': '要確認', '불합격': '不合格'}[r['verdict']]}[lg])
+        elif r.get('verdict') == '합격' and any(j == 'warn' for k, j in jr):   # I-224: 큰 글씨 '합격·주의 없음'과 근거 줄 '검토 1'이 엇갈려 보이던 것
+            d8 += L8['by_info'].format(ids=sep.join(k for k, j in jr if j == 'warn'))
         basis = L8['basis'].format(d=d8) + (L8['refs'].format(ids=sep.join(rids_ref)) if rids_ref else '')
         t = t.replace("<p class=hero-limit>", f"<p class=hero-basis>{X0}{e(basis)}{X1_}</p><p class=hero-limit>", 1)
 
@@ -530,7 +532,7 @@ def apply(t, r, lg, sample_id=None, setting=None, unset='—', jw=None):
         return int(np.argmin(dd)) if dd else None
     prow = ''.join(f"<tr data-j={p['st']} data-mm={p['mm']:.3f}" + (f" data-scene={scene_of(p)}" if scene_of(p) is not None else '') +
                    f"><td class=num>{i + 1}</td><td>{e(p['name'])}" + (f" <span class=s>({T['g1here']})</span>" if p['worst'] else '') +
-                   f"</td><td class=num>{p['mm']:.3f} mm" + (f"<br><span class=s>{T['rel'].format(p['pct'])}</span>" if p.get('pct') is not None else '') + f"</td><td class=num>{p['n']:,}</td><td><b class='om-j om-j--{p['st']}'>{SYM[p['st']]} {T['st'][p['st']]}</b></td></tr>" for i, p in enumerate(P))
+                   (f"</td><td class=num><b>{T['miss']}</b>" if p.get('kind') == '사라짐' else f"</td><td class=num>{p['mm']:.3f} mm" + (f"<br><span class=s>{T['rel'].format(p['pct'])}</span>" if p.get('pct') is not None else '')) + f"</td><td class=num>{p['n']:,}</td><td><b class='om-j om-j--{p['st']}'>{SYM[p['st']]} {T['st'][p['st']]}</b></td></tr>" for i, p in enumerate(P))
     parts_sec = (f"<section class=parts data-v=e><h3>{T['parts']}</h3><p class=s>{T['parts_s']}</p>"
                  f"<div class=om-ctl><label><input type=checkbox data-om-only> {T['only']}</label> <button type=button class=om-btn data-om-sort>{T['sort']} ↕</button> "
                  f"<button type=button class=om-btn data-om-csv>{T['csv']}</button></div>"

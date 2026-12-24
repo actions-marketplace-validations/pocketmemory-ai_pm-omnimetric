@@ -15,8 +15,12 @@ import subprocess
 import sys
 import tempfile
 
+from omnimetric.checkapi import _parts, next_for
+from omnimetric.codes import meaning
+
 LEVEL = {'치명': 'critical', '주의': 'warning', '정보': 'info'}   # report.json keeps the original level words
 ORDER = ['critical', 'warning', 'info']
+MAX_PARTS = 20   # names listed in the short verdict; the counts say how many there are
 
 
 def _emit(v, json_out):
@@ -42,12 +46,19 @@ def verdict_from_report(r, report_path):
     if f is None or r.get('verdict_code') is None:
         return None
     info = (r.get('info') or {}).get('score') if isinstance(r.get('info'), dict) else None
-    issues = ({'code': x.get('code'), 'level': LEVEL.get(x.get('level'), x.get('level'))} for x in (r.get('flags') or []))
+    issues = [{'code': x.get('code'), 'level': LEVEL.get(x.get('level'), x.get('level')), 'meaning': meaning(x.get('code'))}
+              for x in (r.get('flags') or [])]
+    missing, changed = ([{k: m[k] for k in ('part', 'where', 'pieces') if m.get(k)} for m in ms] for ms in _parts(r, None))
     return {
         'verdict': r.get('verdict_code'),
         'score': round(float(f), 2),
         'info_score': round(float(info), 2) if info is not None else None,
         'top_issues': sorted(issues, key=lambda x: ORDER.index(x['level']) if x['level'] in ORDER else 3)[:5],
+        'missing_parts': missing[:MAX_PARTS],
+        'missing_count': len(missing),
+        'badly_changed_parts': changed[:MAX_PARTS],
+        'badly_changed_count': len(changed),
+        'next_step': next_for(r.get('verdict_code'), issues),
         'max_deviation_pct_part': round(float(((r.get('metrics') or {}).get('2_max_shape_error') or {}).get('pct_part', 0)), 2),
         'report': report_path,
         'fingerprint': (r.get('repro') or {}).get('id') or r.get('id', ''),

@@ -157,7 +157,7 @@ omnimetric gate original.step converted.glb --allow-review --json-out verdict.js
 In GitHub Actions, the same gate is one step ([PM OmniMetric gate on GitHub Marketplace](https://github.com/marketplace/actions/pm-omnimetric-gate)). It writes the verdict to the job summary and keeps the full report as an artifact:
 
 ```yaml
-- uses: pocketmemory-ai/pm-omnimetric@v0.2.3
+- uses: pocketmemory-ai/pm-omnimetric@v0.2.5
   with:
     original: models/robot.step
     converted: build/robot.glb
@@ -329,6 +329,7 @@ For the checks in this package, yes. Studio runs a few more checks, so for some 
 ## Limits
 
 - A few checks that PM AutoTwin Studio runs are not in this package (see above).
+- The largest difference is measured part against the same part only when part names match in both files. Without matching names it uses the nearest surface of the whole model, so a part that sits very close (a bolt in a hole) can make a change look smaller. Results of 0.2.3 and earlier always used the whole model.
 - Large originals are slow: 10 minutes or more above 3 million faces with thousands of parts.
 - The browser demo reads GLB, glTF, OBJ, STL and PLY up to 50 MB. USD, IFC and STEP need the installed package.
 - Compressed GLB (Draco, meshopt) needs the optional Node.js decoder (see Install).

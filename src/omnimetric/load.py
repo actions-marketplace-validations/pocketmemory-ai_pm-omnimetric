@@ -38,8 +38,9 @@ def _from_usd(path, tmpdir):
     cache = UsdGeom.XformCache()
     Vs, Fs, cols, off, parts = [], [], [], 0, 0
     Ns, has_n = [], True   # 0.2.3: USD 법선을 읽는다(전엔 안 읽어 USD 결과마다 NORMALS_LOST 오경보)
+    Nc, any_fv = [], False   # RND-OM-1: 삼각형 모서리마다의 법선(faceVarying) — 꼭짓점 하나로 평균 내면 각진 상자 음영이 45°쯤 기운 것으로 읽힘
     has_c = False
-    uniq = {}                                                                                
+    uniq = {}; PN, PI = [], []   # I-257: 부품 이름(메시, 윗단)과 면마다의 부품 번호 — 부품끼리 재기에만 씀(점수·구조 비교에는 안 씀)
     for p in st.Traverse():                                       
         pass
     it = iter(Usd.PrimRange(st.GetPseudoRoot(), Usd.TraverseInstanceProxies()))
@@ -53,14 +54,15 @@ def _from_usd(path, tmpdir):
         pts = np.asarray(pts, np.float64); cnt = np.asarray(cnt); idx = np.asarray(idx)
         M = np.asarray(cache.GetLocalToWorldTransform(p), np.float64)           
         pts = (np.c_[pts, np.ones(len(pts))] @ M)[:, :3]
-        tris, s = [], 0
+        cor, s = [], 0
         for c in cnt:                                             
-            for k in range(1, c - 1): tris.append((idx[s], idx[s + k], idx[s + k + 1]))
+            for k in range(1, c - 1): cor.append((s, s + k, s + k + 1))
             s += c
-        tris = np.asarray(tris, np.int64)
+        cor = np.asarray(cor, np.int64).reshape(-1, 3); tris = idx[cor].astype(np.int64)
         uniq[str(p.GetPrimInPrototype().GetPath()) if p.IsInstanceProxy() else str(p.GetPath())] = int(len(tris))
         Vs.append(pts); Fs.append(tris + off); off += len(pts); parts += 1
-        nv = None
+        PN.append((p.GetName(), p.GetParent().GetName() or p.GetName())); PI.append(np.full(len(tris), len(PN) - 1))
+        nv = fv = None
         if has_n:
             na = UsdGeom.PrimvarsAPI(p).GetPrimvar('normals')
             if na and na.HasValue():
@@ -73,13 +75,17 @@ def _from_usd(path, tmpdir):
                 if interp in ('vertex', 'varying') and len(nval) == len(pts):
                     nv = nval
                 elif interp == 'faceVarying' and len(nval) == len(idx):
-                    nv = np.zeros((len(pts), 3)); np.add.at(nv, idx, nval)
+                    nv = np.zeros((len(pts), 3)); np.add.at(nv, idx, nval); fv = nval[cor]; any_fv = True
             if nv is None:
                 has_n = False
             else:
                 nv = nv @ M[:3, :3]
                 ln = np.linalg.norm(nv, axis=1, keepdims=True); nv = np.divide(nv, ln, out=np.zeros_like(nv), where=ln > 0)
                 Ns.append(nv)
+                if fv is None: fv = nv[tris]
+                else:
+                    fv = fv @ M[:3, :3]; ln = np.linalg.norm(fv, axis=2, keepdims=True); fv = np.divide(fv, ln, out=np.zeros_like(fv), where=ln > 0)
+                Nc.append(fv)
         dc = UsdGeom.PrimvarsAPI(p).GetPrimvar('displayColor')
         c = dc.Get() if dc and dc.HasValue() else None
         if c is not None and len(c): has_c = True
@@ -90,13 +96,16 @@ def _from_usd(path, tmpdir):
     up = UsdGeom.GetStageUpAxis(st); mpu = UsdGeom.GetStageMetersPerUnit(st)
     V = np.vstack(Vs); F = np.vstack(Fs); C = np.vstack(cols)
     N = np.vstack(Ns) if has_n and Ns else None
+    NF = np.concatenate(Nc) if has_n and any_fv else None
     if up == 'Z':                                                  
         V = V[:, [0, 2, 1]] * np.array([1, 1, -1])
         if N is not None: N = N[:, [0, 2, 1]] * np.array([1, 1, -1])
+        if NF is not None: NF = NF[:, :, [0, 2, 1]] * np.array([1, 1, -1])
     tm = trimesh.Trimesh(V, F, vertex_colors=(np.clip(C, 0, 1) * 255).astype(np.uint8), vertex_normals=N, process=False)
     out = os.path.join(tmpdir, os.path.basename(path) + '.glb'); tm.export(out)
     _from_usd.last_colors = np.clip(C, 0, 1)
-    _from_usd.last_normals = N
+    _from_usd.last_parts = (PN, np.concatenate(PI))
+    _from_usd.last_normals = N; _from_usd.last_corner_normals = NF
     return V, F, parts, out, int(sum(uniq.values())), has_c, [f'USD upAxis={up}, metersPerUnit={mpu}' + ('' if UsdGeom.StageHasAuthoredMetersPerUnit(st) else ' (파일에 없음 — 기본값)')]
 
 
@@ -239,6 +248,8 @@ def load(path, tmpdir=None):
         m.VC, m.UV, m.FP, m.TEX, m.FAC = (_from_usd.last_colors if hc else np.full((len(V), 3), 0.7)), np.zeros((len(V), 2)), np.zeros(len(F), int), [None], [np.ones(3)]
         _N = getattr(_from_usd, 'last_normals', None)   # 0.2.3: USD 법선(없으면 예전처럼 '없음')
         m.VN = _N if _N is not None else np.zeros((len(V), 3)); m.HVN = np.array([_N is not None], bool)
+        m.VNF = getattr(_from_usd, 'last_corner_normals', None)   # RND-OM-1
+        m.PN, m.PI = _from_usd.last_parts
         m.struct_src = path; m.unit_m = float(n[0].split('metersPerUnit=')[1].split()[0]) if 'metersPerUnit=' in n[0] else None
         m.unit_authored = '기본값' not in n[0]
         m.nF_unique = nu
@@ -348,12 +359,16 @@ def _sanitize(m):
     bad = ~np.isfinite(m.V).all(1)
     if bad.any():
         keep = ~bad[m.F].any(1); m.notes.append(f'깨진 숫자(NaN 등) 정점 {int(bad.sum())}개 → 그 정점을 쓰는 면 {int((~keep).sum())}개 제외')
+        if getattr(m, 'VNF', None) is not None: m.VNF = m.VNF[keep]
+        if getattr(m, 'PI', None) is not None: m.PI = m.PI[keep]
         m.F, m.FP = m.F[keep], m.FP[keep]; m.V = np.where(bad[:, None], 0.0, m.V)
     key = np.sort(m.F, axis=1)
     from .par import urows as _urows
     _, first, _ = _urows(key)                                                                                                                         
     if len(first) < len(m.F):
         first = np.sort(first); m.notes.append(f'완전히 겹친 중복 면 {len(m.F) - len(first)}개 제거')
+        if getattr(m, 'VNF', None) is not None: m.VNF = m.VNF[first]
+        if getattr(m, 'PI', None) is not None: m.PI = m.PI[first]
         m.F, m.FP = m.F[first], m.FP[first]
     if len(m.F) == 0: raise ValueError('쓸 수 있는 면이 없음(정점이 모두 깨짐)')
     return m
